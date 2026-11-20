@@ -9,6 +9,7 @@ import 'package:http/testing.dart';
 import 'package:brilliant/cuenta/almacen_de_sesion.dart';
 import 'package:brilliant/cuenta/buscador_de_servidores.dart';
 import 'package:brilliant/cuenta/cliente_cuentas.dart';
+import 'package:brilliant/cuenta/modo_de_juego.dart';
 import 'package:brilliant/cuenta/reglas_de_cuenta.dart';
 
 /// Una contraseña que el servidor acepta.
@@ -55,6 +56,24 @@ class AlmacenEnMemoria implements AlmacenDeSesion {
 
   @override
   Future<void> guardarUltimoUsuario(String? usuario) async => ultimoUsuario = usuario;
+
+  /// El nombre con que se entró sin conexión, si se entró así.
+  String? nombreSinConexion;
+
+  @override
+  Future<String?> leerNombreSinConexion() async => nombreSinConexion;
+
+  @override
+  Future<void> guardarNombreSinConexion(String? nombre) async => nombreSinConexion = nombre;
+
+  /// El último modo con que se entró.
+  ModoDeJuego? ultimoModo;
+
+  @override
+  Future<ModoDeJuego?> leerUltimoModo() async => ultimoModo;
+
+  @override
+  Future<void> guardarUltimoModo(ModoDeJuego modo) async => ultimoModo = modo;
 }
 
 /// Un buscador de servidores que "encuentra" los [anunciados], como si se

@@ -1,0 +1,31 @@
+import 'package:flutter/widgets.dart';
+
+/// Cómo se sale del multijugador, para todo lo que está adentro: rendirse, "Salir" del
+/// resultado, "Volver" cuando la sala se cerró...
+///
+/// Sin conexión, el multijugador se abre encima de "Elige un mapa", y salir lo cierra. En
+/// línea, el multijugador **es** el inicio (la pantalla de abajo de todo): salir de la sala
+/// no cierra nada, vuelve a "sin sala" con [volverAlInicio].
+class SalidaDelMultijugador extends InheritedWidget {
+  final VoidCallback? volverAlInicio;
+
+  const SalidaDelMultijugador({super.key, this.volverAlInicio, required super.child});
+
+  /// Si el multijugador es el inicio en línea.
+  bool get esInicio => volverAlInicio != null;
+
+  static SalidaDelMultijugador? de(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<SalidaDelMultijugador>();
+
+  @override
+  bool updateShouldNotify(SalidaDelMultijugador oldWidget) =>
+      oldWidget.volverAlInicio != volverAlInicio;
+}
+
+/// Se va de la sala: cierra lo que haya encima (un diálogo, la hoja de reglas) y vuelve a
+/// la primera pantalla. En el inicio en línea, además, vuelve a "sin sala".
+void irseDelMultijugador(BuildContext context) {
+  final volver = SalidaDelMultijugador.de(context)?.volverAlInicio;
+  Navigator.of(context).popUntil((ruta) => ruta.isFirst);
+  volver?.call();
+}

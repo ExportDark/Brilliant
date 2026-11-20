@@ -21,16 +21,17 @@ Ver también: [[Puntuación]] · [[Servidor de cuentas]] · [[Cuentas en la app]
 
 ## Cómo se juega
 
-1. **Crear o unirse.** Desde "Elige un mapa", el botón de personas abre "Jugar con otros":
-   "Crear sala" da un código de 6 caracteres, sin los que se confunden al dictarlo (0/O,
+1. **Crear o unirse.** Con la cuenta, **el multijugador es el inicio** (desde el
+   2026-11-20; ver [[Modos de juego]]): "Jugar con otros", sin flecha atrás y con "Mi
+   cuenta" arriba. "Crear sala" da un código de 6 caracteres, sin los que se confunden al dictarlo (0/O,
    1/I/L). Quien lo recibe lo escribe en "Código de la sala" y toca "Unirme".
 2. **El lobby.** El código en fichas (con botón para copiarlo), la meta de puntos ("Gana el
    primero que llegue a 26 puntos.", que baja al entrar más jugadores), los jugadores (el
    anfitrión con estrella, hasta 6) y el mapa. **El mapa se elige con las mismas tarjetas de "Elige
    un mapa"**, con su tablero en miniatura (`TarjetaDeMapa`); la elegida lleva un borde de
    amarilla. Quien no es el anfitrión ve solo la tarjeta del mapa elegido. "Empezar" se
-   habilita con 2 o más. **Salir del lobby** (o la flecha de atrás) vuelve directo a
-   "Elige un mapa"; el anfitrión antes confirma ("¿Cerrar la sala? Los demás quedarán
+   habilita con 2 o más. **Salir del lobby** (o la flecha de atrás) vuelve directo al
+   inicio; el anfitrión antes confirma ("¿Cerrar la sala? Los demás quedarán
    fuera.", desde el 2026-11-18), porque cerrarla deja fuera a todos. Si el anfitrión
    cierra la sala, los demás ven "El anfitrión cerró la sala." (no un resultado: no hubo
    partida). Si mientras sale la partida ya empezó, salir no hace nada: no se rinde sin
@@ -56,8 +57,7 @@ Ver también: [[Puntuación]] · [[Servidor de cuentas]] · [[Cuentas en la app]
 20 con 5 o 6. Se fija al empezar. Ver [[Puntuación#La meta (2026-11-17)]].
 
 "Rendirme" y la flecha de atrás, durante el reparto o la partida, preguntan lo mismo:
-"¿Rendirte? Quedarás fuera de la partida.". **Quien se rinde vuelve directo a "Elige un
-mapa"** (desde el 2026-11-18), con 2 o con más jugadores: no ve el resultado, y la
+"¿Rendirte? Quedarás fuera de la partida.". **Quien se rinde vuelve directo al inicio** (desde el 2026-11-18), con 2 o con más jugadores: no ve el resultado, y la
 partida de los demás sigue. Si la partida termina con el diálogo abierto, el "sí" ya no
 rinde a nadie. Quien quedó fuera por desconexión ve "Te desconectaste de la partida." y
 sale sin que se le pregunte. Quien se rinde o se desconecta conserva sus puntos, pero no

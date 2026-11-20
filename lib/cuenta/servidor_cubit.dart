@@ -73,6 +73,24 @@ class ServidorCubit extends Cubit<ServidorState> {
         return _revisarAhora();
       });
 
+  /// Si se vuelve a revisar solo cada tanto mientras no hay servidor. Sin conexión no hace
+  /// falta: la app la apaga para no buscar en la red por nada.
+  bool _reintentosAutomaticos = true;
+
+  set reintentosAutomaticos(bool encendidos) {
+    if (_reintentosAutomaticos == encendidos) return;
+    _reintentosAutomaticos = encendidos;
+    _programarReintento();
+  }
+
+  /// La revisión que se hace sola cada tanto: si ya estaba "Sin servidor", no pasa por
+  /// "Buscando…" (eso hacía parpadear el indicador cada 10 segundos). Solo se ve si cambia.
+  Future<void> _revisarEnSilencio() => _revisionEnEspera ??= _enOrden(() async {
+        _revisionEnEspera = null;
+        await _revisarAhora(enSilencio: true);
+        _programarReintento();
+      });
+
   /// Para cuando un pedido de la sesión a [intentada] no llegó: busca el
   /// servidor en la red. Si contesta uno solo, se cambia a él. Devuelve los
   /// que contestaron, para que la sesión sepa si puede repetir el pedido.
@@ -167,9 +185,11 @@ class ServidorCubit extends Cubit<ServidorState> {
     _cambiarA(elegida);
   }
 
-  Future<void> _revisarAhora() async {
+  Future<void> _revisarAhora({bool enSilencio = false}) async {
     await cargar();
-    _emitir(state.con(disponibilidad: Disponibilidad.revisando));
+    if (!enSilencio || state.disponibilidad != Disponibilidad.noDisponible) {
+      _emitir(state.con(disponibilidad: Disponibilidad.revisando));
+    }
     if (await _contesta(state.direccion)) {
       return _emitir(state.con(disponibilidad: Disponibilidad.disponible));
     }
@@ -214,12 +234,20 @@ class ServidorCubit extends Cubit<ServidorState> {
   /// servidor, deja programada otra revisión.
   void _emitir(ServidorState nuevo) {
     if (isClosed || nuevo == state) return;
-    _reintento?.cancel();
-    final cada = _reintentarCada;
-    if (nuevo.disponibilidad == Disponibilidad.noDisponible && cada != null) {
-      _reintento = Timer(cada, revisar);
-    }
     emit(nuevo);
+    _programarReintento();
+  }
+
+  /// Mientras no hay servidor (y los reintentos están encendidos), deja programada la
+  /// próxima revisión, en silencio. Si no, cancela la que hubiera.
+  void _programarReintento() {
+    _reintento?.cancel();
+    _reintento = null;
+    final cada = _reintentarCada;
+    if (isClosed || cada == null || !_reintentosAutomaticos) return;
+    if (state.disponibilidad == Disponibilidad.noDisponible) {
+      _reintento = Timer(cada, _revisarEnSilencio);
+    }
   }
 
   /// Hace [trabajo] después de lo que ya estaba en curso.

@@ -17,7 +17,7 @@ void main() {
       almacen: almacen,
       latidoCada: const Duration(minutes: 2),
     );
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioEnLinea, findsOneWidget);
 
     // Mientras este no la usaba, se entró con la cuenta en otro celular.
     servidor.sesiones.clear();

@@ -26,9 +26,30 @@ final class CuentaPedida extends SesionEvent {
   const CuentaPedida({required this.usuario, required this.contrasena, required this.repetida});
 }
 
-/// Cerrar la sesión.
+/// Cerrar la sesión. Sin conexión, deja el nombre y vuelve a "Entrar".
 final class SalidaPedida extends SesionEvent {
   const SalidaPedida();
+}
+
+/// Entrar sin conexión, solo con un [nombre]: con las mismas reglas que el usuario de una
+/// cuenta, sin contraseña ni servidor.
+final class EntradaSinConexion extends SesionEvent {
+  final String nombre;
+
+  const EntradaSinConexion(this.nombre);
+}
+
+/// Con la sesión de la cuenta abierta, pasar a jugar sin conexión: se cierra la sesión de
+/// la cuenta y se entra sin conexión con el mismo nombre.
+final class PasoASinConexion extends SesionEvent {
+  const PasoASinConexion();
+}
+
+/// Sin conexión, cambiar el nombre con que se juega.
+final class NombreCambiado extends SesionEvent {
+  final String nombre;
+
+  const NombreCambiado(this.nombre);
 }
 
 /// Borrar la cuenta, confirmando con la contraseña actual.

@@ -25,6 +25,6 @@ void main() {
     final aviso = servidor.pedidos.single;
     expect(aviso.url.path, '/auth/users/me/');
     expect(aviso.headers['Authorization'], 'Token ${almacen.sesion!.token}');
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioEnLinea, findsOneWidget);
   });
 }

@@ -1,9 +1,12 @@
 // Ayudantes compartidos por los tests de pantallas. No termina en
 // `_test.dart`, así que `flutter test` no lo corre: solo lo importan los tests.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:brilliant/cuenta/buscador_de_servidores.dart';
+import 'package:brilliant/cuenta/modo_de_juego.dart';
 import 'package:brilliant/cuenta/direccion_del_servidor.dart';
 import 'package:brilliant/cuenta/servidor_cubit.dart';
 import 'package:brilliant/multijugador/cliente_salas.dart';
@@ -43,8 +46,9 @@ void _superficie(WidgetTester tester, Size tamano) {
 /// Abre la app entera, como al lanzarla, con dados que decide [tirarDado]
 /// (sin él, al azar). Habla con [servidor] (por defecto, uno falso nuevo).
 ///
-/// Con [conSesion], la app ya tiene guardada una sesión de "ana" y arranca
-/// directo en "Elige un mapa"; sin ella, en "Iniciar sesión". Con [almacen],
+/// Con [conSesion], la app ya tiene guardada una sesión de la cuenta "ana" y arranca
+/// directo en el inicio en línea (las salas); sin ella, en "Entrar". Con [sinConexion],
+/// "ana" ya entró sin conexión y arranca en "Elige un mapa". Con [almacen],
 /// usa ese, con lo que tenga guardado. Con [buscador], busca servidores en la
 /// red con ese; sin él, no busca. Con [cambiosDeRed], cada evento es como si
 /// el aparato cambiara de red; con [revisarCada], revisa solo el servidor
@@ -56,6 +60,7 @@ Future<void> abrirApp(
   Size tamano = const Size(1000, 1400),
   ServidorFalso? servidor,
   bool conSesion = true,
+  bool sinConexion = false,
   AlmacenEnMemoria? almacen,
   BuscadorDeServidores buscador = const SinBuscar(),
   Stream<Object?>? cambiosDeRed,
@@ -66,7 +71,11 @@ Future<void> abrirApp(
   _superficie(tester, tamano);
   final elServidor = servidor ?? ServidorFalso();
   final elAlmacen = almacen ??
-      AlmacenEnMemoria(conSesion ? elServidor.sesionIniciada('ana') : null);
+      (sinConexion
+          ? (AlmacenEnMemoria()
+            ..nombreSinConexion = 'ana'
+            ..ultimoModo = ModoDeJuego.sinConexion)
+          : AlmacenEnMemoria(conSesion ? elServidor.sesionIniciada('ana') : null));
   await tester.pumpWidget(
     BrilliantApp(
       cuentas: elServidor.cliente(),
@@ -209,6 +218,13 @@ const sinServidor = 'Sin servidor · No contesta. Toca para buscar otro.';
 /// cambia la dirección a mano.
 const sinServidorSinBuscar = 'Sin servidor · No contesta. Toca para cambiar la dirección.';
 
+/// Que la app revise el servidor ahora (como al volver a ella) y espere a que termine. El
+/// `Future` no se espera directo: los relojes de la prueba solo corren con `pump`.
+Future<void> revisarElServidor(WidgetTester tester) async {
+  unawaited(tester.element(find.byType(MaterialApp)).read<ServidorCubit>().revisar());
+  await tester.pumpAndSettle();
+}
+
 /// Escribe [direccion] en el diálogo del servidor y la guarda.
 Future<void> cambiarServidor(WidgetTester tester, String direccion) async {
   await tocar(tester, botonServidor);
@@ -262,17 +278,18 @@ Future<void> tirarYElegirAncla(WidgetTester tester, int indice) async {
   await tocar(tester, dadoEn(indice));
 }
 
-final botonMultijugador = find.byKey(const ValueKey('boton-multijugador'));
-
-/// Abre la app con [salas] (una sala falsa) y entra al multijugador desde "Elige un mapa".
+/// Abre la app con la cuenta y [salas] (una sala falsa): en línea, el inicio es el
+/// multijugador.
 Future<void> abrirMultijugador(
   WidgetTester tester,
   SalasFalsas salas, {
   Size tamano = const Size(1000, 1400),
 }) async {
   await abrirApp(tester, salas: salas, tamano: tamano);
-  await tocar(tester, botonMultijugador);
 }
+
+/// El inicio en línea, sin sala: "Crear sala" a la vista.
+final inicioEnLinea = find.byKey(const ValueKey('boton-crear-sala'));
 
 /// Abre solo la pantalla del multijugador, sin la app alrededor, para controlar cada
 /// cuánto pregunta y la hora ([ahora]).

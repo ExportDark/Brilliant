@@ -49,7 +49,7 @@ void main() {
     'Con "Quitar animaciones", "Inicio" entra sin iris y salir vuelve sin iris',
     (tester) async {
       conMovimientoReducido(tester);
-      await abrirApp(tester, tirarDado: () => 4);
+      await abrirApp(tester, sinConexion: true, tirarDado: () => 4);
       await tocarSinMovimiento(tester, tarjetaDe(nivel1));
       await tocarSinMovimiento(
         tester,

@@ -15,7 +15,7 @@ void main() {
   });
 
   testWidgets('Elige un mapa', (tester) async {
-    await abrirApp(tester);
+    await abrirApp(tester, sinConexion: true);
     await tester.pumpAndSettle();
     expectQuieto(tester);
   });

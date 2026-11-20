@@ -7,6 +7,20 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
 
 ---
 
+## 2026-11-20 — Dos modos: "Sin conexión" y "En línea"
+
+- **Sin conexión** (casual): se entra solo con un nombre, sin contraseña ni servidor, y
+  nada queda registrado. Ahí está Jugar solo. **En línea** (competitivo): con la cuenta,
+  el inicio es el multijugador del servidor; sin Jugar solo, porque lo que corre en el
+  celular no se puede comprobar y a futuro el servidor dará ELO e historial.
+- **"Entrar" con dos caras** que cambian sin saltos: el mismo campo "Usuario", solo con un
+  resultado firme del servidor, nunca a mitad de algo, y lo que elige el jugador se
+  respeta. "Mi cuenta" suma "Jugar sin conexión"; sin conexión, "Tu nombre".
+- **El indicador ya no parpadea**: la revisión automática cada 10 s no pasa por
+  "Buscando…" si ya estaba sin servidor, y sin conexión no se hace.
+- En el inicio en línea, dentro de una sala hay flecha atrás (no había pantalla de abajo),
+  y salir de la sala vuelve a "sin sala". Ver [[Modos de juego]].
+
 ## 2026-11-18 — Cuarta revisión: rendirse, los mensajes y los botones
 
 - **Rendirse** (app): quien se rinde vuelve siempre a "Elige un mapa" (antes, en una
@@ -22,7 +36,7 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
   siempre; una página de otro programa no cuenta como el servidor (`7b86238`).
 - **Mensajes cortos y que dicen lo que pasó** (app y servidor `1a89173`): una situación,
   un mensaje, de tú, sin datos de adentro; los del servidor, escritos en el servidor; en la
-  sala, ninguno cuando la pantalla ya lo muestra. Ver
+  sala, ninguno cuando la pantalla ya lo muestra (`2e3815c`). Ver
   [[Revisión de lógica#Cuarta revisión: rendirse, los mensajes y los botones (2026-11-18)]].
 
 ## 2026-11-18 — Los botones pedían dos toques

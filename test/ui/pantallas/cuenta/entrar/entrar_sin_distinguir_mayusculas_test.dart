@@ -10,6 +10,6 @@ void main() {
 
     await entrarCon(tester, 'ANA', contrasenaDePrueba);
 
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioEnLinea, findsOneWidget);
   });
 }

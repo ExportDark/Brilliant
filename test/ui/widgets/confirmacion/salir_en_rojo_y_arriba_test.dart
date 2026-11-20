@@ -8,7 +8,7 @@ import '../../pantallas/ayudantes_pantallas.dart';
 void main() {
   testWidgets('Salir de la partida va en rojo con letra clara, y en un celular chico, donde '
       'los botones no caben en fila, va arriba de "Seguir jugando" y centrado', (tester) async {
-    await abrirApp(tester, tamano: tamanosDePantalla['celular chico']!);
+    await abrirApp(tester, sinConexion: true, tamano: tamanosDePantalla['celular chico']!);
     await tocar(tester, tarjetaDe(nivel1));
     await tocar(tester, find.widgetWithText(TextButton, 'Aleatorio'));
     await tocar(tester, find.widgetWithText(FilledButton, 'Inicio'));

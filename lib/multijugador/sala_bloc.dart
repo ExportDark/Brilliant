@@ -23,6 +23,9 @@ class SalaBloc extends Bloc<SalaEvent, SalaState> {
   static const segundosParaReconectar = 3;
   static const segundosParaPerder = 10;
 
+  /// Lo que se dice si un pedido no llegó al servidor.
+  static const errorSinConexion = 'Sin conexión. Intenta de nuevo.';
+
   final ClienteSalas _cliente;
   final Duration? _intervalo;
   final DateTime Function() _ahora;
@@ -119,7 +122,7 @@ class SalaBloc extends Bloc<SalaEvent, SalaState> {
       // Si ya se ve "Reconectando…" o "Se perdió la conexión.", no se repite.
       emit(state.copiaCon(
         ocupado: false,
-        error: () => state.conexion == Conexion.conectada ? 'Sin conexión. Intenta de nuevo.' : null,
+        error: () => state.conexion == Conexion.conectada ? errorSinConexion : null,
       ));
     } on SesionVencida {
       // La sesión se cierra sola (ver SesionBloc.conToken): aquí no queda nada que hacer.

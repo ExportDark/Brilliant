@@ -40,6 +40,25 @@ void main() {
         expect(tester.takeException(), isNull, reason: 'crear cuenta, con los errores largos');
       });
 
+      testWidgets('entrar sin conexión (con el error largo del nombre) y "Tu nombre", en '
+          '$nombre ($medidas)', (tester) async {
+        await abrirApp(
+          tester,
+          servidor: ServidorFalso()..apagado = true,
+          conSesion: false,
+          tamano: tamano,
+        );
+        await escribir(tester, 'campo-usuario', 'ana pérez');
+        await tocar(tester, find.widgetWithText(FilledButton, 'Jugar sin conexión'));
+        expect(tester.takeException(), isNull, reason: 'la cara sin conexión, con el error');
+
+        await escribir(tester, 'campo-usuario', 'ana');
+        await tocar(tester, find.widgetWithText(FilledButton, 'Jugar sin conexión'));
+        await tocar(tester, botonMiCuenta);
+        expect(find.byKey(const ValueKey('campo-nombre')), findsOneWidget);
+        expect(tester.takeException(), isNull, reason: '"Tu nombre"');
+      });
+
       testWidgets('mi cuenta y el diálogo de borrar, en $nombre ($medidas)', (tester) async {
         await abrirApp(tester, tamano: tamano);
 

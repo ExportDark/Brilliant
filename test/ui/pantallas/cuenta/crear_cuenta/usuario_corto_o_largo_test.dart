@@ -26,7 +26,7 @@ void main() {
     expect(campo.controller!.text, 'gema-brillante-de-la');
 
     await tocar(tester, botonCrearCuenta);
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioEnLinea, findsOneWidget);
     expect(servidor.cuentas.keys, ['gema-brillante-de-la']);
   });
 }

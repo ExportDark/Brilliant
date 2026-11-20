@@ -8,7 +8,7 @@ void main() {
   testWidgets('PantallaPartida: a mitad de partida, la flecha de atrás pregunta antes de salir', (
     tester,
   ) async {
-    await abrirApp(tester);
+    await abrirApp(tester, sinConexion: true);
     await tocar(tester, tarjetaDe(nivel1));
     await tocar(tester, find.widgetWithText(TextButton, 'Aleatorio'));
     await tocar(tester, find.widgetWithText(FilledButton, 'Inicio'));

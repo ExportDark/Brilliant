@@ -6,7 +6,7 @@ import '../ayudantes_pantallas.dart';
 
 void main() {
   testWidgets('PantallaPreparacion: la flecha de atrás vuelve a elegir el mapa', (tester) async {
-    await abrirApp(tester);
+    await abrirApp(tester, sinConexion: true);
     await tocar(tester, tarjetaDe(nivel2));
     expect(find.text('Nivel 2'), findsOneWidget);
 

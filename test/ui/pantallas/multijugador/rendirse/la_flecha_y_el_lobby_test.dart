@@ -22,7 +22,7 @@ void expectDialogoDeRendirse() {
 void main() {
   testWidgets(
     'La flecha en la partida pregunta lo mismo que el botón "Rendirme", y '
-    'confirmar vuelve a "Elige un mapa"',
+    'confirmar vuelve al inicio',
     (tester) async {
       final salas = SalasFalsas();
       await abrirMultijugador(tester, salas);
@@ -37,7 +37,7 @@ void main() {
       await tocar(tester, find.widgetWithText(FilledButton, 'Rendirme'));
 
       expect(salas.llamadas, contains('rendirse'));
-      expect(find.text('Elige un mapa'), findsOneWidget);
+      expect(inicioEnLinea, findsOneWidget);
     },
   );
 
@@ -56,7 +56,7 @@ void main() {
       expectDialogoDeRendirse();
       await tocar(tester, find.widgetWithText(FilledButton, 'Rendirme'));
 
-      expect(find.text('Elige un mapa'), findsOneWidget);
+      expect(inicioEnLinea, findsOneWidget);
     },
   );
 
@@ -76,17 +76,16 @@ void main() {
 
       await atras(tester);
       expect(find.text('¿Rendirte?'), findsNothing);
-      expect(find.text('Elige un mapa'), findsOneWidget);
+      expect(inicioEnLinea, findsOneWidget);
       expect(salas.llamadas, isNot(contains('rendirse')));
 
       // Y otra vez, con el botón.
-      await tocar(tester, botonMultijugador);
       await crearSala(tester, salas, fuera);
       await tocar(
         tester,
         find.byKey(const ValueKey('boton-salir-de-la-partida')),
       );
-      expect(find.text('Elige un mapa'), findsOneWidget);
+      expect(inicioEnLinea, findsOneWidget);
     },
   );
 
@@ -108,7 +107,7 @@ void main() {
       await tocar(tester, find.widgetWithText(FilledButton, 'Cerrar'));
 
       expect(salas.llamadas, contains('rendirse'));
-      expect(find.text('Elige un mapa'), findsOneWidget);
+      expect(inicioEnLinea, findsOneWidget);
     },
   );
 
@@ -125,7 +124,7 @@ void main() {
 
       expect(find.text('¿Cerrar la sala?'), findsNothing);
       expect(salas.llamadas, contains('rendirse'));
-      expect(find.text('Elige un mapa'), findsOneWidget);
+      expect(inicioEnLinea, findsOneWidget);
     },
   );
 }

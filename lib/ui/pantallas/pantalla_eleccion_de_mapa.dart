@@ -3,12 +3,11 @@ import 'package:flutter/material.dart';
 import '../../modelo/mapa.dart';
 import '../tema.dart';
 import '../widgets/tarjeta_de_mapa.dart';
-import 'multijugador/pantalla_multijugador.dart';
-import 'pantalla_mi_cuenta.dart';
 import 'pantalla_preparacion.dart';
+import 'pantalla_tu_nombre.dart';
 import '../widgets/piezas.dart';
 
-/// La pantalla con la que arranca el juego, con la sesión iniciada: los 4
+/// El inicio sin conexión, para jugar solo: los 4
 /// mapas oficiales en tarjetas,
 /// cada una con su tablero en miniatura. Al tocar una se pasa a la
 /// preparación de ese mapa; desde ahí, la flecha de atrás vuelve aquí.
@@ -34,19 +33,11 @@ class PantallaEleccionDeMapa extends StatelessWidget {
         title: const Text('Brilliant'),
         actions: [
           IconButton(
-            key: const ValueKey('boton-multijugador'),
-            tooltip: 'Jugar con otros',
-            icon: const Icon(Icons.groups_outlined),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const PantallaMultijugador()),
-            ),
-          ),
-          IconButton(
             key: const ValueKey('boton-mi-cuenta'),
-            tooltip: 'Mi cuenta',
+            tooltip: 'Tu nombre',
             icon: const Icon(Icons.account_circle_outlined),
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const PantallaMiCuenta()),
+              MaterialPageRoute(builder: (_) => const PantallaTuNombre()),
             ),
           ),
         ],

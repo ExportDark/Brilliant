@@ -21,6 +21,6 @@ void main() {
     expect(servidorEnUso(tester), '192.168.137.252');
 
     await entrarCon(tester, 'ana', contrasenaDePrueba);
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioEnLinea, findsOneWidget);
   });
 }

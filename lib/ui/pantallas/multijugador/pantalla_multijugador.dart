@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../animacion/iris.dart';
+import '../../../cuenta/servidor_cubit.dart';
+import '../../../cuenta/servidor_state.dart';
+import '../../../cuenta/sesion_bloc.dart';
+import '../../../cuenta/sesion_event.dart';
 import '../../../multijugador/cliente_salas.dart';
 import '../../../multijugador/modelos.dart';
 import '../../../multijugador/sala_bloc.dart';
@@ -9,6 +13,8 @@ import '../../../multijugador/sala_event.dart';
 import '../../../multijugador/sala_state.dart';
 import '../../../modelo/mapa.dart';
 import 'confirmar_salida.dart';
+import 'salida_del_multijugador.dart';
+import '../pantalla_mi_cuenta.dart';
 import '../../widgets/hoja_de_reglas.dart';
 import '../../widgets/recuadro_de_aviso.dart';
 import 'vista_lobby.dart';
@@ -21,8 +27,8 @@ import '../../widgets/piezas.dart';
 /// El multijugador: crear o unirse a una sala, el lobby, la preparación, la partida y el
 /// resultado, todo en esta pantalla según en qué va la sala (lo decide el servidor).
 ///
-/// Se abre desde "Elige un mapa". Salirse a mitad de una partida pide confirmación, y
-/// equivale a rendirse.
+/// En línea es el inicio de la app (ver [PantallaInicioEnLinea]); salirse a mitad de una
+/// partida pide confirmación, y equivale a rendirse.
 class PantallaMultijugador extends StatelessWidget {
   /// Cada cuánto se le pregunta al servidor cómo va la sala. Los tests lo cambian o
   /// lo apagan.
@@ -31,21 +37,53 @@ class PantallaMultijugador extends StatelessWidget {
   /// La hora, para contar cuánto lleva el servidor sin contestar. Los tests la cambian.
   final DateTime Function()? ahora;
 
+  /// Si es el inicio en línea: salir de la sala vuelve aquí, a "sin sala", con esto. Sin
+  /// él, salir cierra la pantalla.
+  final VoidCallback? alVolverAlInicio;
+
   const PantallaMultijugador({
     super.key,
     this.intervalo = const Duration(seconds: 1),
     this.ahora,
+    this.alVolverAlInicio,
   });
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => SalaBloc(
-        context.read<ClienteSalas>(),
-        intervalo: intervalo,
-        ahora: ahora,
+    return SalidaDelMultijugador(
+      volverAlInicio: alVolverAlInicio,
+      child: BlocProvider(
+        create: (_) => SalaBloc(
+          context.read<ClienteSalas>(),
+          intervalo: intervalo,
+          ahora: ahora,
+        ),
+        child: const _Cuerpo(),
       ),
-      child: const _Cuerpo(),
+    );
+  }
+}
+
+/// El inicio en línea: el multijugador del servidor, sin flecha atrás y con "Mi cuenta".
+/// Cada vez que se sale de una sala, empieza de nuevo sin sala.
+class PantallaInicioEnLinea extends StatefulWidget {
+  const PantallaInicioEnLinea({super.key});
+
+  @override
+  State<PantallaInicioEnLinea> createState() => _PantallaInicioEnLineaState();
+}
+
+class _PantallaInicioEnLineaState extends State<PantallaInicioEnLinea> {
+  /// Cuántas veces se volvió al inicio: con otra clave, la sala empieza de cero.
+  var _vueltas = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return PantallaMultijugador(
+      key: ValueKey(_vueltas),
+      alVolverAlInicio: () {
+        if (mounted) setState(() => _vueltas++);
+      },
     );
   }
 }
@@ -87,15 +125,21 @@ class _Cuerpo extends StatelessWidget {
           antes.fin != FinDeSala.teFuiste && ahora.fin == FinDeSala.teFuiste,
       listener: (context, _) =>
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (context.mounted) {
-              Navigator.of(context).popUntil((ruta) => ruta.isFirst);
-            }
+            if (context.mounted) irseDelMultijugador(context);
           }),
       builder: (context, state) {
+        final esInicio = SalidaDelMultijugador.de(context)?.esInicio ?? false;
         return PopScope(
-          canPop: !_salirPasaPorElServidor(state),
+          // En el inicio en línea, la flecha nunca cierra la app desde una sala: sale de
+          // ella (preguntando si hace falta) y vuelve a "sin sala".
+          canPop: esInicio ? !_enUnaSala(state) : !_salirPasaPorElServidor(state),
           onPopInvokedWithResult: (salio, _) {
-            if (!salio) _salir(context, state.vista!);
+            if (salio) return;
+            if (_salirPasaPorElServidor(state)) {
+              _salir(context, state.vista!);
+            } else {
+              irseDelMultijugador(context);
+            }
           },
           child: _repartiendo(state)
               ? Stack(
@@ -145,8 +189,24 @@ class _Cuerpo extends StatelessWidget {
                     alAparecer: true,
                     child: Scaffold(
                       appBar: AppBar(
-                        title: const Text('Multijugador'),
+                        // En el inicio en línea no hay pantalla de abajo: dentro de una
+                        // sala, la flecha se pone a mano.
+                        leading: esInicio && _enUnaSala(state) ? const BackButton() : null,
+                        title: Text(
+                          _enElInicio(context, state) ? 'Brilliant' : 'Multijugador',
+                        ),
                         actions: [
+                          // En el inicio en línea, sin sala: la cuenta. En una sala no,
+                          // para no cerrar la sesión a mitad de una partida.
+                          if (_enElInicio(context, state))
+                            IconButton(
+                              key: const ValueKey('boton-mi-cuenta'),
+                              tooltip: 'Mi cuenta',
+                              icon: const Icon(Icons.account_circle_outlined),
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute(builder: (_) => const PantallaMiCuenta()),
+                              ),
+                            ),
                           // En la partida, las reglas del mapa que se está jugando.
                           if (state.enSala &&
                               state.vista!.estado == EstadoDeSala.jugando)
@@ -210,6 +270,14 @@ class _Cuerpo extends StatelessWidget {
     );
   }
 
+  /// Si es el inicio en línea y no se está en ninguna sala.
+  static bool _enElInicio(BuildContext context, SalaState state) =>
+      (SalidaDelMultijugador.de(context)?.esInicio ?? false) && !_enUnaSala(state);
+
+  /// Si se está en una sala, o viendo cómo terminó (se cerró, desapareció...).
+  static bool _enUnaSala(SalaState state) =>
+      state.vista != null || state.fin != FinDeSala.ninguno;
+
   /// Si la partida terminó con un resultado que mostrar (no si se cerró el lobby).
   static bool _conResultado(SalaState state) =>
       state.fin == FinDeSala.ninguno &&
@@ -229,7 +297,16 @@ class _Cuerpo extends StatelessWidget {
   Widget _contenido(BuildContext context, SalaState state) {
     if (state.fin != FinDeSala.ninguno) return _FinDeSala(fin: state.fin);
     final sala = state.vista;
-    if (sala == null) return const VistaSinSala();
+    if (sala == null) {
+      if (!(SalidaDelMultijugador.de(context)?.esInicio ?? false)) return const VistaSinSala();
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const VistaSinSala(),
+          _EnlaceSinConexion(sinRespuesta: state.error == SalaBloc.errorSinConexion),
+        ],
+      );
+    }
 
     return switch (sala.estado) {
       EstadoDeSala.esperando => VistaLobby(sala: sala),
@@ -246,7 +323,7 @@ class _Cuerpo extends StatelessWidget {
                   PiezaPresionable(
                     child: FilledButton(
                       key: const ValueKey('boton-volver'),
-                      onPressed: () => Navigator.of(context).maybePop(),
+                      onPressed: () => irseDelMultijugador(context),
                       child: const Text('Salir'),
                     ),
                   ),
@@ -286,11 +363,39 @@ class _FinDeSala extends StatelessWidget {
         PiezaPresionable(
           child: FilledButton(
             key: const ValueKey('boton-volver'),
-            onPressed: () => Navigator.of(context).maybePop(),
+            onPressed: () => irseDelMultijugador(context),
             child: const Text('Volver'),
           ),
         ),
       ],
+    );
+  }
+}
+
+/// En el inicio en línea, si el servidor no contesta: un enlace para pasar a jugar sin
+/// conexión. Nunca se cambia solo: lo decide el jugador.
+class _EnlaceSinConexion extends StatelessWidget {
+  /// Si el último pedido de la sala no llegó al servidor.
+  final bool sinRespuesta;
+
+  const _EnlaceSinConexion({required this.sinRespuesta});
+
+  @override
+  Widget build(BuildContext context) {
+    final sinServidor = context.select(
+      (ServidorCubit cubit) => cubit.state.disponibilidad == Disponibilidad.noDisponible,
+    );
+    final ocupado = context.select((SesionBloc bloc) => bloc.state.ocupado);
+    if (!sinServidor && !sinRespuesta) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: TextButton(
+        key: const ValueKey('boton-jugar-sin-conexion'),
+        onPressed: ocupado
+            ? null
+            : () => context.read<SesionBloc>().add(const PasoASinConexion()),
+        child: const Text('Jugar sin conexión'),
+      ),
     );
   }
 }

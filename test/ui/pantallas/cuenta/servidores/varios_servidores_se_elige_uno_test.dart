@@ -22,6 +22,6 @@ void main() {
     expect(habilitado(tester, botonEntrar), isTrue);
     expect(indicadorDelServidor(tester), contains('Brilliant en VEGA'));
     await entrarCon(tester, 'ana', contrasenaDePrueba);
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioEnLinea, findsOneWidget);
   });
 }

@@ -11,7 +11,7 @@ final botonInicio = find.widgetWithText(FilledButton, 'Inicio');
 
 /// Abre la app, elige el Nivel 1 y reparte al azar: queda listo para tocar "Inicio".
 Future<void> listoParaEmpezar(WidgetTester tester) async {
-  await abrirApp(tester, tirarDado: () => 4);
+  await abrirApp(tester, sinConexion: true, tirarDado: () => 4);
   await tocar(tester, tarjetaDe(nivel1));
   await tocar(tester, find.widgetWithText(TextButton, 'Aleatorio'));
 }

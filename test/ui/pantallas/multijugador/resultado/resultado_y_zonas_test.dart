@@ -185,7 +185,7 @@ void main() {
     expect(find.text('Ya nadie puede jugar.'), findsOneWidget);
   });
 
-  testWidgets('"Salir" del resultado vuelve a "Elige un mapa"', (tester) async {
+  testWidgets('"Salir" del resultado vuelve al inicio', (tester) async {
     final salas = SalasFalsas();
     await abrirMultijugador(tester, salas);
     await crearSala(
@@ -199,6 +199,6 @@ void main() {
 
     await tocar(tester, find.byKey(const ValueKey('boton-volver')));
 
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioEnLinea, findsOneWidget);
   });
 }

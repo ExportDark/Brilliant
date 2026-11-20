@@ -2,12 +2,15 @@ import 'package:bloc/bloc.dart';
 
 import 'almacen_de_sesion.dart';
 import 'cliente_cuentas.dart';
+import 'modo_de_juego.dart';
+import 'reglas_de_cuenta.dart';
 import 'servidor_cubit.dart';
 import 'sesion_event.dart';
 import 'sesion_state.dart';
 
 /// La sesión del jugador: crear la cuenta, iniciar y cerrar sesión, y borrar
-/// la cuenta, hablando con el servidor de cuentas.
+/// la cuenta, hablando con el servidor de cuentas. También entrar sin conexión, solo con
+/// un nombre, que no le habla al servidor (ver [ModoDeJuego]).
 ///
 /// Vive arriba de toda la app: sin sesión no se puede jugar. Guarda la sesión
 /// en el [AlmacenDeSesion], así que al volver a abrir la app no hay que
@@ -35,7 +38,12 @@ class SesionBloc extends Bloc<SesionEvent, SesionState> {
         SesionRevisada() => _alRevisar(emit),
         EntradaPedida() => _alEntrar(event, emit),
         CuentaPedida() => _alCrearCuenta(event, emit),
-        SalidaPedida() => _alSalir(emit),
+        SalidaPedida() => state.etapa == EtapaDeSesion.sinConexion
+            ? _alSalirDeSinConexion(emit)
+            : _alSalir(emit),
+        EntradaSinConexion() => _alEntrarSinConexion(event, emit),
+        PasoASinConexion() => _alPasarASinConexion(emit),
+        NombreCambiado() => _alCambiarNombre(event, emit),
         BorradoPedido() => _alBorrar(event, emit),
         AvisosDescartados() => emit(state.sinAvisos()),
         SesionLatido() => _alLatir(emit),
@@ -51,9 +59,20 @@ class SesionBloc extends Bloc<SesionEvent, SesionState> {
   /// La dirección del servidor con la que se está hablando.
   Uri get servidor => _cuentas.servidor;
 
-  /// El último usuario que inició sesión en este aparato, para ponerlo solo en "Iniciar
-  /// sesión". La contraseña nunca se guarda.
+  /// El último usuario que entró en este aparato (con la cuenta o sin conexión), para
+  /// ponerlo solo en "Entrar". La contraseña nunca se guarda.
   Future<String?> ultimoUsuario() => _almacen.leerUltimoUsuario();
+
+  /// El último modo con que se entró en este aparato, o `null` si nunca se entró: "Entrar"
+  /// empieza con esa cara mientras busca el servidor. Se lee al revisar la sesión, así la
+  /// pantalla lo tiene desde el primer cuadro.
+  ModoDeJuego? get ultimoModo => _ultimoModo;
+  ModoDeJuego? _ultimoModo;
+
+  Future<void> _recordarModo(ModoDeJuego modo) async {
+    _ultimoModo = modo;
+    await _almacen.guardarUltimoModo(modo);
+  }
 
   /// Le presta el token de la sesión a [pedido], para hablar con otras partes del
   /// servidor (las salas del multijugador) sin que el token salga de aquí. Si el
@@ -92,16 +111,23 @@ class SesionBloc extends Bloc<SesionEvent, SesionState> {
     // Primero, la dirección que eligió el jugador la última vez.
     await _servidor.cargar();
 
-    // Un cierre de sesión que no llegó la última vez, se vuelve a mandar.
-    await _cerrarPendiente();
-
     final Sesion? leida;
+    final String? nombreSinConexion;
     try {
       leida = await _almacen.leer();
+      nombreSinConexion = leida == null ? await _almacen.leerNombreSinConexion() : null;
+      _ultimoModo = await _almacen.leerUltimoModo();
     } catch (_) {
       // Si no se puede leer lo guardado, se empieza de nuevo: que no quede esperando.
       return emit(const SesionState.sinSesion());
     }
+    // Sin conexión no se espera al servidor: se entra directo. Un cierre de sesión
+    // pendiente se manda en el próximo latido.
+    if (nombreSinConexion != null) return emit(SesionState.sinConexion(nombreSinConexion));
+
+    // Un cierre de sesión que no llegó la última vez, se vuelve a mandar.
+    await _cerrarPendiente();
+
     if (leida == null) return emit(const SesionState.sinSesion());
     final guardada = leida;
 
@@ -127,7 +153,7 @@ class SesionBloc extends Bloc<SesionEvent, SesionState> {
 
   Future<void> _alEntrar(EntradaPedida event, Emitter<SesionState> emit) async {
     // Un segundo "Entrar" que llega cuando el primero ya entró no se manda.
-    if (state.etapa == EtapaDeSesion.conSesion) return;
+    if (state.modo != null) return;
     emit(state.esperando());
     try {
       await _iniciar(event.usuario, event.contrasena);
@@ -151,7 +177,7 @@ class SesionBloc extends Bloc<SesionEvent, SesionState> {
 
   Future<void> _alCrearCuenta(CuentaPedida event, Emitter<SesionState> emit) async {
     // Un segundo "Crear cuenta" que llega cuando la primera ya entró no se manda.
-    if (state.etapa == EtapaDeSesion.conSesion) return;
+    if (state.modo != null) return;
     emit(state.esperando());
     try {
       await _conElServidor(() => _cuentas.crearCuenta(
@@ -210,18 +236,94 @@ class SesionBloc extends Bloc<SesionEvent, SesionState> {
   }
 
   Future<void> _alSalir(Emitter<SesionState> emit) async {
-    final sesion = _sesion;
     emit(state.esperando());
+    await _cerrarLaSesion();
+    // Sin aviso: repetiría lo que el jugador acaba de hacer. Si el servidor no se enteró,
+    // queda anotado y se le avisa al volver a conectar (o la sesión vence sola).
+    emit(const SesionState.sinSesion());
+  }
+
+  /// Cierra la sesión de la cuenta: en el servidor si contesta, y en este aparato siempre
+  /// (el token se olvida). Si el servidor no se enteró, queda anotado para volver a
+  /// avisarle, y si no, la sesión vence sola.
+  Future<void> _cerrarLaSesion() async {
+    final sesion = _sesion;
     final llego = sesion == null || await _cerrarEnElServidor(sesion);
-    // Aunque el servidor no conteste, en este aparato la sesión se cierra
-    // igual: el token se olvida. Si el servidor no se enteró, queda anotado para
-    // volver a avisarle, y si no, la sesión vence sola.
     await _olvidarSesion();
     if (!llego) {
       await _almacen.guardarPorCerrar([...await _almacen.leerPorCerrar(), sesion]);
     }
-    // Sin aviso: repetiría lo que el jugador acaba de hacer. Si el servidor no se enteró,
-    // queda anotado y se le avisa al volver a conectar (o la sesión vence sola).
+  }
+
+  Future<void> _alEntrarSinConexion(
+    EntradaSinConexion event,
+    Emitter<SesionState> emit,
+  ) async {
+    // Un segundo toque, cuando ya se entró, no hace nada.
+    if (state.modo != null) return;
+    final nombre = event.nombre.trim();
+    final problema = problemaConElUsuario(nombre);
+    if (problema != null) {
+      return emit(SesionState.sinSesion(error: ErrorDeCuenta(porCampo: {'username': [problema]})));
+    }
+    try {
+      await _entrarSinConexion(nombre);
+    } catch (_) {
+      return emit(const SesionState.sinSesion(error: _algoFallo));
+    }
+    emit(SesionState.sinConexion(nombre));
+  }
+
+  /// Con la cuenta, pasar a jugar sin conexión con el mismo nombre. La sesión de la cuenta
+  /// se cierra: una cuenta tiene una sola sesión activa, y un token guardado que nadie usa
+  /// no sirve (vence a los 5 minutos). Sin servidor, el cierre queda anotado.
+  Future<void> _alPasarASinConexion(Emitter<SesionState> emit) async {
+    final usuario = state.usuario;
+    if (state.etapa != EtapaDeSesion.conSesion || usuario == null) return;
+    emit(state.esperando());
+    try {
+      await _cerrarLaSesion();
+      await _entrarSinConexion(usuario);
+    } catch (_) {
+      return emit(SesionState.conSesion(usuario, error: _algoFallo));
+    }
+    emit(SesionState.sinConexion(usuario));
+  }
+
+  Future<void> _entrarSinConexion(String nombre) async {
+    await _almacen.guardarNombreSinConexion(nombre);
+    await _almacen.guardarUltimoUsuario(nombre);
+    await _recordarModo(ModoDeJuego.sinConexion);
+  }
+
+  Future<void> _alCambiarNombre(NombreCambiado event, Emitter<SesionState> emit) async {
+    final actual = state.usuario;
+    if (state.etapa != EtapaDeSesion.sinConexion || actual == null) return;
+    final nombre = event.nombre.trim();
+    final problema = problemaConElUsuario(nombre);
+    if (problema != null) {
+      return emit(SesionState.sinConexion(
+        actual,
+        error: ErrorDeCuenta(porCampo: {'username': [problema]}),
+      ));
+    }
+    try {
+      await _entrarSinConexion(nombre);
+    } catch (_) {
+      return emit(SesionState.sinConexion(actual, error: _algoFallo));
+    }
+    emit(SesionState.sinConexion(nombre));
+  }
+
+  /// Sin conexión, "Iniciar sesión": se olvida el nombre y se vuelve a "Entrar", que
+  /// empieza en la cara de la cuenta (fue lo que se eligió).
+  Future<void> _alSalirDeSinConexion(Emitter<SesionState> emit) async {
+    try {
+      await _almacen.guardarNombreSinConexion(null);
+      await _recordarModo(ModoDeJuego.enLinea);
+    } catch (_) {
+      // Lo guardado no se pudo cambiar: igual se vuelve a "Entrar".
+    }
     emit(const SesionState.sinSesion());
   }
 
@@ -312,6 +414,9 @@ class SesionBloc extends Bloc<SesionEvent, SesionState> {
     final sesion = Sesion(usuario: usuario, token: token);
     await _almacen.guardar(sesion);
     await _almacen.guardarUltimoUsuario(usuario);
+    // Con la cuenta, ya no se está sin conexión.
+    await _almacen.guardarNombreSinConexion(null);
+    await _recordarModo(ModoDeJuego.enLinea);
     _sesion = sesion;
   }
 

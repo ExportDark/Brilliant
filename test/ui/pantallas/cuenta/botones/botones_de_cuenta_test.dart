@@ -15,32 +15,41 @@ void main() {
   int veces(ServidorFalso servidor, String ruta) =>
       servidor.intentados.where((r) => r == ruta).length;
 
+  /// El servidor se apaga con la pantalla abierta, y la app lo nota.
+  Future<void> apagar(WidgetTester tester, ServidorFalso servidor) async {
+    servidor.apagado = true;
+    await revisarElServidor(tester);
+  }
+
   testWidgets(
-    'Sin servidor, Enter en la contraseña no intenta entrar (el botón tampoco '
-    'deja)',
+    'Si el servidor se va con la contraseña escrita, Enter en la contraseña no intenta '
+    'entrar (el botón tampoco deja)',
     (tester) async {
-      final servidor = ServidorFalso()..apagado = true;
+      final servidor = ServidorFalso();
       await abrirApp(
         tester,
         servidor: servidor,
         conSesion: false,
         buscador: BuscadorFalso(),
       );
-      final antes = veces(servidor, 'POST /auth/token/login/');
-
       await escribir(tester, 'campo-usuario', 'ana');
       await escribir(tester, 'campo-contrasena', contrasenaDePrueba);
+      await apagar(tester, servidor);
+      final antes = veces(servidor, 'POST /auth/token/login/');
+
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
 
       expect(veces(servidor, 'POST /auth/token/login/'), antes);
+      expect(habilitado(tester, botonEntrar), isFalse);
     },
   );
 
   testWidgets(
-    'Sin servidor, Enter en "Repite la contraseña" no intenta crear la cuenta',
+    'Si el servidor se va en "Crear cuenta", Enter en "Repite la contraseña" no intenta '
+    'crear la cuenta',
     (tester) async {
-      final servidor = ServidorFalso()..apagado = true;
+      final servidor = ServidorFalso();
       await abrirApp(
         tester,
         servidor: servidor,
@@ -48,6 +57,7 @@ void main() {
         buscador: BuscadorFalso(),
       );
       await tocar(tester, enlaceCrearCuenta);
+      await apagar(tester, servidor);
 
       await escribir(tester, 'campo-usuario-nuevo', 'beto');
       await escribir(tester, 'campo-contrasena-nueva', contrasenaDePrueba);
@@ -133,7 +143,7 @@ void main() {
       servidor.esperaAntesDeContestar = null;
       soltar.complete();
       await tester.pumpAndSettle();
-      expect(find.text('Elige un mapa'), findsOneWidget);
+      expect(inicioEnLinea, findsOneWidget);
     },
   );
 

@@ -22,6 +22,6 @@ void main() {
     expect(datos['username'], 'ana');
     expect(datos['password'], contrasena);
     expect(datos['re_password'], contrasena);
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioEnLinea, findsOneWidget);
   });
 }

@@ -36,7 +36,7 @@ Future<SalasFalsas> enPartidaDe(
 
 void main() {
   testWidgets(
-    'Con 3 jugadores, sin ser anfitrión: rendirse vuelve a "Elige un mapa", aunque '
+    'Con 3 jugadores, sin ser anfitrión: rendirse vuelve al inicio, aunque '
     'la partida de los demás siga (antes quedaba atrapado en la partida)',
     (tester) async {
       final salas = await enPartidaDe(tester, ['ana', 'beto', 'carla']);
@@ -54,11 +54,11 @@ void main() {
       await tocar(tester, confirmarRendirse);
 
       expect(salas.llamadas.where((l) => l == 'rendirse'), hasLength(1));
-      expect(find.text('Elige un mapa'), findsOneWidget);
+      expect(inicioEnLinea, findsOneWidget);
     },
   );
 
-  testWidgets('Con 2 jugadores: rendirse también vuelve a "Elige un mapa", sin pasar por el '
+  testWidgets('Con 2 jugadores: rendirse también vuelve al inicio, sin pasar por el '
       'resultado', (tester) async {
     final salas = await enPartidaDe(tester, ['ana', 'beto']);
     salas.alRendirse = vistaDePrueba(
@@ -76,7 +76,7 @@ void main() {
     await tocar(tester, botonRendirse);
     await tocar(tester, confirmarRendirse);
 
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioEnLinea, findsOneWidget);
     expect(find.byKey(const ValueKey('resultado')), findsNothing);
   });
 
@@ -98,12 +98,12 @@ void main() {
     soltar.complete();
     await tester.pumpAndSettle();
     expect(salas.llamadas.where((l) => l == 'rendirse'), hasLength(1));
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioEnLinea, findsOneWidget);
   });
 
   testWidgets(
     'Si al rendirse no hay conexión y mientras tanto se abrió la hoja de reglas, '
-    'igual vuelve a "Elige un mapa" (antes cerraba la hoja y dejaba la pantalla)',
+    'igual vuelve al inicio (antes cerraba la hoja y dejaba la pantalla)',
     (tester) async {
       final salas = await enPartidaDe(tester, ['ana', 'beto', 'carla']);
       final soltar = Completer<void>();
@@ -119,7 +119,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey('hoja-de-reglas')), findsNothing);
-      expect(find.text('Elige un mapa'), findsOneWidget);
+      expect(inicioEnLinea, findsOneWidget);
     },
   );
 }

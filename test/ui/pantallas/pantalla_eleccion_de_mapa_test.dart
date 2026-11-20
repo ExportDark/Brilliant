@@ -19,7 +19,7 @@ void main() {
     testWidgets('muestra los 4 mapas, cada uno con su nombre y su tablero de 49 casillas', (
       tester,
     ) async {
-      await abrirApp(tester);
+      await abrirApp(tester, sinConexion: true);
 
       for (final mapa in mapas) {
         final tarjeta = tarjetaDe(mapa);
@@ -35,7 +35,7 @@ void main() {
     testWidgets('las miniaturas son los mapas de verdad, con sus iniciales marcadas', (
       tester,
     ) async {
-      await abrirApp(tester);
+      await abrirApp(tester, sinConexion: true);
 
       final enElNivel4 = tester.widgetList<CeldaWidget>(
         find.descendant(of: tarjetaDe(nivel4), matching: find.byType(CeldaWidget)),
@@ -53,7 +53,7 @@ void main() {
     });
 
     testWidgets('tocar "Nivel 3" abre la preparación de ese mapa', (tester) async {
-      await abrirApp(tester);
+      await abrirApp(tester, sinConexion: true);
 
       await tocar(tester, tarjetaDe(nivel3));
 

@@ -38,7 +38,7 @@ void main() {
       expect(find.byKey(const ValueKey('ronda-y-tiempo')), findsOneWidget);
     });
 
-    testWidgets('confirmar manda rendirse y vuelve a "Elige un mapa", sin pasar por el '
+    testWidgets('confirmar manda rendirse y vuelve al inicio, sin pasar por el '
         'resultado (decidido el 2026-11-18)', (tester) async {
       final salas = await _enPartida(tester);
       salas.alRendirse = vistaDePrueba(
@@ -56,7 +56,7 @@ void main() {
 
       expect(salas.llamadas, contains('rendirse'));
       expect(find.byKey(const ValueKey('resultado')), findsNothing);
-      expect(find.text('Elige un mapa'), findsOneWidget);
+      expect(inicioEnLinea, findsOneWidget);
     });
 
     testWidgets('quien ya se rindió ya no ve el botón', (tester) async {
@@ -74,7 +74,7 @@ void main() {
       expect(find.text('Te rendiste.'), findsOneWidget);
     });
 
-    testWidgets('salir del lobby manda rendirse y vuelve directo a "Elige un mapa"', (
+    testWidgets('salir del lobby manda rendirse y vuelve directo al inicio', (
       tester,
     ) async {
       final salas = SalasFalsas();
@@ -88,7 +88,7 @@ void main() {
 
       expect(salas.llamadas, contains('rendirse'));
       expect(find.byKey(const ValueKey('fin-de-la-sala')), findsNothing);
-      expect(find.text('Elige un mapa'), findsOneWidget);
+      expect(inicioEnLinea, findsOneWidget);
     });
   });
 

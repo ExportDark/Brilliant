@@ -17,7 +17,7 @@ void main() {
     servidor.direccion = '192.168.137.252';
     await entrarCon(tester, 'ana', contrasenaDePrueba);
 
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioEnLinea, findsOneWidget);
     expect(buscador.busquedas, 1);
   });
 }

@@ -25,7 +25,7 @@ void main() {
     expect(find.text('Nadie ganó'), findsNothing);
     expect(find.byKey(const ValueKey('resultado')), findsNothing);
     await tocar(tester, find.byKey(const ValueKey('boton-volver')));
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioEnLinea, findsOneWidget);
   });
 
   testWidgets('El anfitrión que cierra la sala (y lo confirma) vuelve directo a "Elige un '
@@ -38,11 +38,11 @@ void main() {
     await tocar(tester, find.byKey(const ValueKey('boton-salir')));
     await tocar(tester, find.byKey(const ValueKey('confirmar-cerrar-sala')));
 
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioEnLinea, findsOneWidget);
   });
 
   testWidgets('La flecha de atrás en el lobby sale de la sala (el anfitrión confirma) y vuelve '
-      'a "Elige un mapa"', (tester) async {
+      'al inicio', (tester) async {
     final salas = SalasFalsas();
     await abrirMultijugador(tester, salas);
     await crearSala(tester, salas, vistaDePrueba());
@@ -53,6 +53,6 @@ void main() {
     await tocar(tester, find.byKey(const ValueKey('confirmar-cerrar-sala')));
 
     expect(salas.llamadas, contains('rendirse'));
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioEnLinea, findsOneWidget);
   });
 }

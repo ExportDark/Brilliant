@@ -309,7 +309,7 @@ Reglas que hace cumplir:
 
 ## Módulo: elección de mapa (`lib/ui/pantallas/pantalla_eleccion_de_mapa.dart`)
 
-Es la pantalla con la que arranca la app: "Elige un mapa" y los 4 mapas oficiales en
+Es el inicio **sin conexión** (ver "Módulo: cuentas" abajo): "Elige un mapa" y los 4 mapas oficiales en
 tarjetas de dos columnas, cada una con su tablero vacío en miniatura (el mismo
 `TableroWidget`), su nombre ("Nivel 3") y cuántas zonas tiene. Al tocar una tarjeta se
 pasa a la preparación de ese mapa.
@@ -379,10 +379,23 @@ dados fijos.
 
 ## Módulo: cuentas (`lib/cuenta/` y sus pantallas)
 
-Sin sesión no se puede jugar. La app abre en **"Iniciar sesión"** (`PantallaEntrar`), con
-un enlace a **"Crear cuenta"**. Con la sesión iniciada pasa a "Elige un mapa", cuyo ícono
-de persona abre **"Mi cuenta"**: cerrar sesión y borrar la cuenta, que pide la
-contraseña en un diálogo. La sesión se recuerda al cerrar y abrir la app.
+La app tiene **dos modos** (`ModoDeJuego`):
+
+- **Sin conexión** (casual): se entra solo con un nombre, sin contraseña ni servidor, y
+  **nada queda registrado**. El inicio es "Elige un mapa" (Jugar solo), y el ícono de
+  persona abre **"Tu nombre"** (cambiarlo, o "Iniciar sesión").
+- **En línea** (competitivo): se entra con la cuenta. El inicio es **el multijugador**
+  del servidor, sin Jugar solo: solo lo que valida el servidor podrá contar a futuro para
+  el ELO y el historial. El ícono de persona abre **"Mi cuenta"**: cerrar sesión, **"Jugar
+  sin conexión"** (cierra la sesión y entra sin conexión con el mismo nombre) y borrar la
+  cuenta, que pide la contraseña en un diálogo.
+
+La app abre en **"Entrar"** (`PantallaEntrar`), que tiene **dos caras**: la de la cuenta
+(con un enlace a **"Crear cuenta"** y otro, discreto, a "Jugar sin conexión") si hay
+servidor, y la de sin conexión (solo el nombre) si no. Cambia sin saltos: el campo
+"Usuario" es el mismo en las dos, solo cambia con un resultado firme del servidor, nunca
+con la contraseña escrita, y lo que elige el jugador con un enlace se respeta. La sesión
+(o el nombre) se recuerda al cerrar y abrir la app.
 
 - `cliente_cuentas.dart`: `ClienteCuentas` habla con el servidor de cuentas (ver
   `Brilliant-servidor/README.md`). Convierte las respuestas en `ErrorDeCuenta` (los mensajes del
@@ -394,8 +407,9 @@ contraseña en un diálogo. La sesión se recuerda al cerrar y abrir la app.
   `10.0.2.2` en Android y `localhost` en lo demás) y leer la que escribe el jugador.
 - `buscador_de_servidores.dart`: busca en la WiFi los servidores que se anuncian con mDNS
   (`_brilliant._tcp`), con el paquete nsd. En la web no se puede buscar.
-- `almacen_de_sesion.dart`: el usuario, el token y la dirección del servidor elegida,
-  cifrados con `flutter_secure_storage`.
+- `almacen_de_sesion.dart`: el usuario, el token, la dirección del servidor elegida, el
+  nombre sin conexión y el último modo, cifrados con `flutter_secure_storage`.
+- `modo_de_juego.dart`: `ModoDeJuego`, sin conexión o en línea.
 - `reglas_de_cuenta.dart`: las reglas del usuario (de 3 a 20 letras sin acento, números,
   `.`, `_` y `-`) y de la contraseña (de 8 a 128, nunca recortada), las mismas del
   servidor. "Crear cuenta" las revisa antes de mandar nada.
@@ -409,7 +423,8 @@ contraseña en un diálogo. La sesión se recuerda al cerrar y abrir la app.
 **La dirección del servidor es dinámica**, porque la IP de la PC cambia con la red.
 "Iniciar sesión" muestra **si el servidor está disponible** (punto verde) o no (punto
 rojo), y lo vuelve a revisar solo al abrir, al volver a la app, al cambiar la red del
-aparato y cada 10 segundos mientras no hay. Tocándolo se abre un diálogo con los
+aparato y cada 10 segundos mientras no hay (esta última sin pasar por "Buscando…", para
+que no parpadee, y nunca sin conexión). Tocándolo se abre un diálogo con los
 servidores que encuentra en la WiFi, para tocar uno, o para escribir la IP a mano. Lo
 que se elige se recuerda.
 
@@ -425,8 +440,8 @@ para que los tests usen un servidor falso en memoria, un buscador falso y una re
 
 ## Módulo: multijugador (`lib/multijugador/` y `lib/ui/pantallas/multijugador/`)
 
-Salas en línea con código, de 2 a 6 jugadores. Se entra desde el ícono de personas de
-"Elige un mapa": crear sala (da un código de 6 caracteres) o unirse con él. En el lobby el
+Salas en línea con código, de 2 a 6 jugadores. Con la cuenta, **es el inicio de la app**:
+crear sala (da un código de 6 caracteres) o unirse con él. En el lobby el
 anfitrión elige el mapa con las mismas tarjetas del inicio y empieza con 2 o más.
 
 El servidor tira los dados, valida y calcula los puntos por zona; la app (`ClienteSalas`,

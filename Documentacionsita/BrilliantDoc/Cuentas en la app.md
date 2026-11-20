@@ -1,24 +1,51 @@
 # Cuentas en la app
 
 Cómo la app crea la cuenta, inicia y cierra la sesión, y borra la cuenta, hablando con el
-[[Servidor de cuentas]]. Sin sesión no se puede jugar.
+[[Servidor de cuentas]]. Desde el 2026-11-20 también se entra **sin conexión**, solo con
+un nombre: ver [[#Los dos modos (2026-11-20)]] y [[Modos de juego]].
 
-Ver también: [[Servidor de cuentas]] · [[Arquitectura general]] · [[Pruebas]]
+Ver también: [[Servidor de cuentas]] · [[Modos de juego]] · [[Arquitectura general]] ·
+[[Pruebas]]
+
+## Los dos modos (2026-11-20)
+
+- **"Entrar"** (antes "Iniciar sesión") tiene dos caras: **en línea** (usuario,
+  contraseña, crear la cuenta y el enlace discreto "Jugar sin conexión") si hay servidor,
+  y **sin conexión** (solo el usuario y "Jugar sin conexión", y el enlace "Iniciar sesión"
+  si aparece un servidor) si no. Cambia sin saltos: el campo "Usuario" es el mismo, solo
+  con un resultado firme del servidor, nunca a mitad de algo, y lo que eligió el jugador
+  se respeta. El detalle, en [[Modos de juego#Cómo se entra, sin saltos]].
+- **Sin conexión** el nombre sigue las mismas reglas que el usuario de una cuenta
+  (`problemaConElUsuario`), se guarda en el aparato (`leerNombreSinConexion`) y al abrir
+  la app se entra directo, sin esperar al servidor. Nada se le manda al servidor.
+- **Con la cuenta**, el inicio es el multijugador (no "Elige un mapa": Jugar solo es de
+  sin conexión). "Mi cuenta" suma **"Jugar sin conexión"**, que cierra la sesión de la
+  cuenta y entra sin conexión con el mismo nombre.
+- **Sin conexión**, el ícono de persona abre **"Tu nombre"** (`pantalla_tu_nombre.dart`):
+  cambiar el nombre, el indicador del servidor e "Iniciar sesión".
+- `AlmacenDeSesion` guarda también el último modo (`leerUltimoModo`): "Entrar" empieza
+  con esa cara mientras busca el servidor. El `SesionBloc` lo tiene leído desde que revisa
+  la sesión (`ultimoModo`), así la pantalla no parpadea en el primer cuadro.
+- El `ServidorCubit` ya no pasa por "Buscando…" en la revisión que se hace sola cada 10 s
+  si ya estaba sin servidor, y sin conexión no la hace (`reintentosAutomaticos`).
 
 ## El recorrido
 
-1. **Al abrir la app**, si hay una sesión guardada, se revisa con el servidor (`quién
-   soy`):
-   - si el token sirve, entra directo a **"Elige un mapa"**;
+1. **Al abrir la app**, si se entró sin conexión, entra directo a "Elige un mapa". Si hay
+   una sesión de cuenta guardada, se revisa con el servidor (`quién soy`):
+   - si el token sirve, entra directo al **inicio en línea** (el multijugador);
    - si venció, lo olvida y muestra **"Iniciar sesión"** con el aviso "Tu sesión se cerró. Vuelve a entrar.";
    - si el servidor no contesta, lo busca en la red (ver [[#Encontrar el servidor]]); si
      tampoco así, deja jugar igual: el juego no necesita el servidor, y la sesión se
      vuelve a revisar la próxima vez.
-2. **"Iniciar sesión"** pide usuario y contraseña. Desde ahí, **"Crear cuenta"** pide el
-   usuario y la contraseña dos veces. Al crearla, la sesión se inicia sola.
-3. En **"Elige un mapa"**, el ícono de persona abre **"Mi cuenta"**, con el usuario y dos
-   acciones:
+2. **"Entrar"**, en su cara en línea, pide usuario y contraseña. Desde ahí, **"Crear
+   cuenta"** pide el usuario y la contraseña dos veces. Al crearla, la sesión se inicia
+   sola.
+3. En el **inicio en línea**, el ícono de persona abre **"Mi cuenta"**, con el usuario y
+   tres acciones:
    - **Cerrar sesión**;
+   - **Jugar sin conexión** (desde el 2026-11-20): cierra la sesión y entra sin conexión
+     con el mismo nombre;
    - **Borrar cuenta**, en rojo. Abre un diálogo que avisa que no se puede deshacer y
      pide la contraseña.
 4. Al cerrar sesión o borrar la cuenta, la app vuelve sola a "Iniciar sesión", con el
@@ -39,7 +66,8 @@ contraseña otra vez.
 | `almacen_de_sesion.dart` | `AlmacenSeguro` guarda el usuario, el token y la dirección del servidor elegida con `flutter_secure_storage`: cifrados, con una clave del Keystore de Android. La contraseña nunca se guarda |
 | `reglas_de_cuenta.dart` | Las reglas del nombre de usuario y de la contraseña, las mismas del servidor y con los mismos mensajes: `problemaConElUsuario` y `problemaConLaContrasena` |
 | `servidor_cubit.dart` (+ `_state`) | `ServidorCubit`: dónde está el servidor y si contesta (`revisando`, `disponible`, `noDisponible`), arriba de toda la app |
-| `sesion_bloc.dart` (+ `_event`, `_state`) | `SesionBloc`: la sesión del jugador, arriba de toda la app |
+| `sesion_bloc.dart` (+ `_event`, `_state`) | `SesionBloc`: la sesión del jugador, arriba de toda la app: con la cuenta o sin conexión |
+| `modo_de_juego.dart` | `ModoDeJuego`: sin conexión o en línea (ver [[Modos de juego]]) |
 
 Las pantallas están en `lib/ui/pantallas/`:
 
@@ -48,8 +76,9 @@ Las pantallas están en `lib/ui/pantallas/`:
 - `pantalla_mi_cuenta.dart`, con el diálogo de borrar;
 - `dialogo_del_servidor.dart`, que se abre tocando el indicador del servidor en "Iniciar
   sesión";
-- `puerta_de_sesion.dart`, la raíz: muestra "Iniciar sesión" o "Elige un mapa" según la
-  sesión.
+- `pantalla_tu_nombre.dart`, sin conexión: el nombre, cambiarlo e "Iniciar sesión";
+- `puerta_de_sesion.dart`, la raíz: muestra "Entrar", el inicio en línea (el
+  multijugador) o "Elige un mapa" (sin conexión) según la sesión.
 
 Tres piezas son compartidas:
 

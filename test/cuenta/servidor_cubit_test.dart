@@ -207,6 +207,41 @@ void main() {
       await cubit.stream.firstWhere((s) => s.disponibilidad == Disponibilidad.disponible);
     });
 
+    test('la revisión que se hace sola no pasa por "Buscando…" si ya estaba sin servidor: el '
+        'indicador ya no parpadea cada 10 segundos (se vio en el emulador, 2026-11-19)', () async {
+      servidor.apagado = true;
+      final cubit = nuevoCubit(reintentarCada: const Duration(milliseconds: 20));
+      addTearDown(cubit.close);
+      await cubit.revisar();
+
+      final vistos = <Disponibilidad>[];
+      final suscripcion = cubit.stream.listen((s) => vistos.add(s.disponibilidad));
+      final pedidosAntes = servidor.intentados.length;
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      await suscripcion.cancel();
+
+      expect(servidor.intentados.length, greaterThan(pedidosAntes), reason: 'sí revisó');
+      expect(vistos, isNot(contains(Disponibilidad.revisando)));
+      expect(cubit.state.disponibilidad, Disponibilidad.noDisponible);
+    });
+
+    test('con los reintentos apagados (sin conexión) no revisa solo; al encenderlos, sí',
+        () async {
+      servidor.apagado = true;
+      final cubit = nuevoCubit(reintentarCada: const Duration(milliseconds: 20));
+      addTearDown(cubit.close);
+      await cubit.revisar();
+
+      cubit.reintentosAutomaticos = false;
+      final pedidosAntes = servidor.intentados.length;
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(servidor.intentados.length, pedidosAntes);
+
+      servidor.apagado = false;
+      cubit.reintentosAutomaticos = true;
+      await cubit.stream.firstWhere((s) => s.disponibilidad == Disponibilidad.disponible);
+    });
+
     test('dos revisiones pedidas antes de empezar son una sola', () async {
       final cubit = nuevoCubit();
       addTearDown(cubit.close);

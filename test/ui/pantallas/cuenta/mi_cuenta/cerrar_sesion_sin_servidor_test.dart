@@ -15,7 +15,7 @@ void main() {
       revisarCada: const Duration(seconds: 2),
     );
     await entrarCon(tester, 'ana', contrasenaDePrueba);
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioEnLinea, findsOneWidget);
 
     // Se cierra sesión justo cuando el servidor no contesta.
     servidor.apagado = true;
@@ -23,7 +23,8 @@ void main() {
     await tocar(tester, find.widgetWithText(FilledButton, 'Cerrar sesión'));
 
     expect(find.byKey(const ValueKey('aviso-de-sesion')), findsNothing);
-    expect(botonEntrar, findsOneWidget);
+    // Sin servidor, "Entrar" muestra la cara de sin conexión.
+    expect(find.widgetWithText(FilledButton, 'Jugar sin conexión'), findsOneWidget);
 
     // El servidor vuelve, con la sesión todavía abierta. Antes daba 409.
     servidor.apagado = false;
@@ -31,7 +32,7 @@ void main() {
     expect(servidor.sesiones.values, contains('ana'));
     await entrarCon(tester, 'ana', contrasenaDePrueba);
 
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioEnLinea, findsOneWidget);
     expect(find.byKey(const ValueKey('error-de-cuenta')), findsNothing);
   });
 }

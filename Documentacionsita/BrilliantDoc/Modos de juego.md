@@ -1,0 +1,95 @@
+# Modos de juego
+
+La app tiene dos modos: **Sin conexión** (casual) y **En línea** (competitivo). Se separan
+porque a futuro el servidor dará ELO, puntos de clasificación e historial, y eso solo puede
+salir de partidas que el servidor vio y validó. Construido el 2026-11-20.
+
+Ver también: [[Cuentas en la app]] · [[Multijugador]] · [[Arquitectura general]]
+
+## La tabla
+
+| | Sin conexión | En línea |
+|---|---|---|
+| Quién eres | un nombre, sin contraseña | tu cuenta |
+| Cómo se entra | sin servidor, o con "Jugar sin conexión" | con un servidor disponible, iniciando sesión |
+| Qué se juega | Jugar solo (y, cuando estén, contra bots y en la WiFi) | las salas del servidor |
+| Dónde corren las reglas | en el celular | en el servidor |
+| Qué queda registrado | nada, nunca | hoy nada; a futuro, ELO, historial y clasificación |
+
+En el código, `ModoDeJuego` (`lib/cuenta/modo_de_juego.dart`) y las etapas `conSesion`
+(en línea) y `sinConexion` del `SesionBloc`.
+
+## La garantía para lo competitivo
+
+**El código de sin conexión nunca le habla al servidor.** Solo lo que valida el servidor
+puede contar: Jugar solo corre en el celular, y el servidor no puede comprobar nada de lo
+que pasó ahí. Por eso Jugar solo no está en línea, y los bots y la WiFi (cuando estén)
+tampoco. En sin conexión, ni siquiera se busca el servidor solo cada tanto: solo en
+"Entrar" y en "Tu nombre".
+
+## Cómo se entra, sin saltos
+
+"Entrar" es una sola tarjeta con dos caras ([[Cuentas en la app#Los dos modos (2026-11-20)]]):
+
+- **En línea**: usuario y contraseña, "Entrar", crear la cuenta y, discreto, "Jugar sin
+  conexión".
+- **Sin conexión**: solo el usuario y "Jugar sin conexión"; si aparece un servidor, el
+  enlace "Iniciar sesión".
+
+La cara la decide el servidor, pero sin saltos:
+
+- el campo "Usuario" es el mismo en las dos: no se mueve ni pierde lo escrito o el foco;
+- solo cambia con un resultado firme ("Servidor disponible" o "Sin servidor"); "Buscando…"
+  nunca la cambia, y mientras tanto se ve la del último modo con que se entró;
+- nunca a mitad de algo: con la contraseña escrita o un pedido en camino, no pasa a sin
+  conexión (el botón "Entrar" se apaga y el enlace "Jugar sin conexión" ya está);
+- si el jugador eligió una cara con su enlace, se respeta mientras siga en la pantalla;
+- lo que cambia entra y sale plegándose con un fundido, y sin animación si el sistema
+  tiene "Quitar animaciones".
+
+Para que no salte, también se arregló el indicador: **la revisión automática cada 10 s ya
+no pasa por "Buscando…"** si ya estaba "Sin servidor" (se vio en el emulador el
+2026-11-19: alternaba cada pocos segundos).
+
+## Después de entrar
+
+- **Sin conexión**: "Elige un mapa", para Jugar solo. El ícono de persona abre **"Tu
+  nombre"**: cambiar el nombre, el indicador del servidor y "Iniciar sesión", que vuelve a
+  "Entrar" en la cara de la cuenta. Ahí se dice una vez: "Juegas sin conexión. Tus
+  partidas no se guardan."
+- **En línea**: el inicio es **el multijugador** ("Jugar con otros": crear una sala o
+  unirse), sin flecha atrás y con "Mi cuenta" arriba. Dentro de una sala, la flecha sale
+  de ella (preguntando si hace falta) y vuelve a "sin sala". Aquí irán "Clasificación" e
+  "Historial".
+
+## Cambiar de modo lo decide el jugador
+
+- **Con la cuenta y el servidor caído, se sigue en línea**: nada cambia solo. En el
+  inicio en línea, si el servidor no contesta, aparece el enlace "Jugar sin conexión"; y
+  en "Mi cuenta" está siempre.
+- **Pasar a sin conexión cierra la sesión de la cuenta** y entra con el mismo nombre. Una
+  cuenta tiene una sola sesión activa, y un token guardado que nadie usa vence igual a los
+  5 minutos. Sin servidor, el cierre queda pendiente y se manda después.
+- Un nombre sin conexión puede ser igual al de una cuenta: no importa, porque nada se
+  registra. En línea, el nombre siempre es una cuenta.
+
+## Pensado para lo competitivo (no se construye todavía)
+
+- **Lo que hará falta en el servidor:** guardar cada partida terminada (jugadores, mapa,
+  puestos, puntos y motivo), un ELO multijugador por cuenta (por ejemplo, por pares según
+  el ranking), historial y clasificación.
+- **Decisiones para entonces:**
+  - si rendirse o desconectarse cuenta como último lugar;
+  - qué pasa con "el anfitrión se fue";
+  - si toda sala cuenta o hay salas "amistosas" y "clasificatorias";
+  - un mínimo de jugadores;
+  - cómo evitar los acuerdos entre jugadores.
+- **Lo que ya ayuda:** una sola sesión activa por cuenta, y que el servidor tira los dados
+  y valida todo.
+
+## Pruebas
+
+`test/ui/pantallas/cuenta/modos/` (la cara según el servidor, que no salta a mitad de
+algo, entrar sin conexión, cambiar de modo), `test/cuenta/sesion_sin_conexion_test.dart`
+y, en `servidor_cubit_test.dart`, que la revisión automática no parpadea y que sin
+conexión no se reintenta sola. Ver [[Pruebas]].

@@ -198,6 +198,9 @@ class _VistaPreparacionState extends State<_VistaPreparacion> {
 
         return Scaffold(
           appBar: AppBar(
+            // En línea, la flecha está siempre, también cuando el multijugador es el
+            // inicio (la pantalla de abajo de todo): sale de la sala, preguntando antes.
+            leading: widget.alConfirmar != null ? const BackButton() : null,
             title: Text(widget.titulo ?? widget.mapa.nombre),
             // En línea, la preparación es la misma pantalla con `alConfirmar`.
             actions: [

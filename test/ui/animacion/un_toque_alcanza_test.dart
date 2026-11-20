@@ -65,7 +65,7 @@ void main() {
     await tocarConElDedo(tester, botonEntrar);
     await tester.pumpAndSettle();
 
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioEnLinea, findsOneWidget);
   });
 
   testWidgets('"Tirar dados" tira con un solo toque', (tester) async {

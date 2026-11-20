@@ -17,6 +17,7 @@ import '../../widgets/tablero_widget.dart';
 import 'confirmar_salida.dart';
 import 'marcador.dart';
 import 'panel_de_zonas.dart';
+import 'salida_del_multijugador.dart';
 import 'textos_multijugador.dart';
 
 /// La partida en línea: **mi** tablero, los dos dados de la ronda (iguales para todos), la
@@ -235,7 +236,7 @@ class _VistaPartidaEnLineaState extends State<VistaPartidaEnLinea>
           // Quien quedó fuera sale sin más (la flecha también).
           TextButton(
             key: const ValueKey('boton-salir-de-la-partida'),
-            onPressed: () => Navigator.of(context).maybePop(),
+            onPressed: () => irseDelMultijugador(context),
             child: const Text('Salir'),
           ),
       ],

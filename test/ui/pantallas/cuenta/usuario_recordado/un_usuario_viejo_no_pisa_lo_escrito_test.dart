@@ -14,7 +14,7 @@ void main() {
 
     await entrarCon(tester, 'beto', contrasenaDePrueba);
 
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioEnLinea, findsOneWidget);
     expect(almacen.ultimoUsuario, 'beto');
     expect(find.byKey(const ValueKey('error-de-cuenta')), findsNothing);
   });

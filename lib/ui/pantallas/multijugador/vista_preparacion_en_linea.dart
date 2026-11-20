@@ -7,6 +7,7 @@ import '../../../multijugador/sala_bloc.dart';
 import '../../../multijugador/sala_event.dart';
 import '../pantalla_preparacion.dart';
 import 'lista_de_jugadores.dart';
+import 'salida_del_multijugador.dart';
 import 'textos_multijugador.dart';
 
 /// La preparación en línea, cuando todavía no repartí mis números: la pantalla de
@@ -73,7 +74,7 @@ class VistaPreparacionEnLinea extends StatelessWidget {
           const SizedBox(height: 12),
           TextButton(
             key: const ValueKey('boton-salir-de-la-partida'),
-            onPressed: () => Navigator.of(context).maybePop(),
+            onPressed: () => irseDelMultijugador(context),
             child: const Text('Salir'),
           ),
         ],

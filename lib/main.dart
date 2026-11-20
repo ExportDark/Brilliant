@@ -90,7 +90,10 @@ class _BrilliantAppState extends State<BrilliantApp> {
   late final ClienteSalas _salas;
   late final AppLifecycleListener _ciclo;
   StreamSubscription<Object?>? _red;
+  late final StreamSubscription<SesionState> _modo;
   Timer? _latidos;
+
+  bool get _sinConexion => _sesion.state.etapa == EtapaDeSesion.sinConexion;
 
   @override
   void initState() {
@@ -107,14 +110,21 @@ class _BrilliantAppState extends State<BrilliantApp> {
 
     // Al volver a la app (por ejemplo, después de cambiar de WiFi en los
     // ajustes) y al cambiar la red, el servidor puede estar en otra parte.
-    // Al volver, además, la sesión vuelve a estar en uso.
+    // Al volver, además, la sesión vuelve a estar en uso. Sin conexión no hace falta
+    // buscarlo: ahí no se usa.
     _ciclo = AppLifecycleListener(
       onResume: () {
-        _servidor.revisar();
+        if (!_sinConexion) _servidor.revisar();
         _sesion.add(const SesionLatido());
       },
     );
-    _red = widget.cambiosDeRed?.listen((_) => _servidor.revisar());
+    _red = widget.cambiosDeRed?.listen((_) {
+      if (!_sinConexion) _servidor.revisar();
+    });
+    // Sin conexión tampoco se lo busca solo cada tanto.
+    _modo = _sesion.stream.listen(
+      (sesion) => _servidor.reintentosAutomaticos = sesion.etapa != EtapaDeSesion.sinConexion,
+    );
 
     // En segundo plano no se avisa: la sesión de un celular guardado en el
     // bolsillo deja de contar como activa, y se puede entrar en otro.
@@ -132,6 +142,7 @@ class _BrilliantAppState extends State<BrilliantApp> {
   @override
   void dispose() {
     _latidos?.cancel();
+    _modo.cancel();
     _red?.cancel();
     _ciclo.dispose();
     _sesion.close();

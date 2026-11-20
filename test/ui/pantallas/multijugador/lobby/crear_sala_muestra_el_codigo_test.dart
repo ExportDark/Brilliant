@@ -6,17 +6,16 @@ import '../../../../multijugador/ayudantes_salas.dart';
 import '../../ayudantes_pantallas.dart';
 
 void main() {
-  testWidgets('"Elige un mapa" tiene el botón para jugar con otros, y lleva a crear o unirse', (
-    tester,
-  ) async {
+  testWidgets('Con la cuenta, el inicio es crear una sala o unirse, sin flecha atrás y con '
+      '"Mi cuenta"', (tester) async {
     await abrirApp(tester, salas: SalasFalsas());
-
-    await tocar(tester, botonMultijugador);
 
     expect(find.byType(PantallaMultijugador), findsOneWidget);
     expect(botonCrearSala, findsOneWidget);
     expect(campoCodigo, findsOneWidget);
     expect(botonUnirse, findsOneWidget);
+    expect(find.byType(BackButton), findsNothing);
+    expect(botonMiCuenta, findsOneWidget);
   });
 
   testWidgets('Crear sala: entra al lobby y muestra el código para invitar', (tester) async {

@@ -64,7 +64,7 @@ void main() {
       final reparto = {
         for (final (indice, casilla) in mapa.casillasIniciales.indexed) casilla: numeros[indice],
       };
-      await abrirApp(tester, tirarDado: dadosConTodasLasCombinaciones());
+      await abrirApp(tester, sinConexion: true, tirarDado: dadosConTodasLasCombinaciones());
 
       // 1. Se elige el mapa.
       expect(find.text('Elige un mapa'), findsOneWidget);

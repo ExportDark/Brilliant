@@ -1,8 +1,8 @@
 # Pruebas
 
 Cómo está probado el proyecto: qué cubre cada carpeta de `test/`, cómo están organizadas
-las pruebas y qué se aprendió de ellas. 938 tests, todos pasando, más 18 que hablan con el
-servidor de verdad y solo corren si se piden (2026-11-18). El servidor tiene los suyos
+las pruebas y qué se aprendió de ellas. 973 tests, todos pasando, más 18 que hablan con el
+servidor de verdad y solo corren si se piden (2026-11-20). El servidor tiene los suyos
 (1104, ver abajo).
 
 Ver también: [[Cómo trabajar en el proyecto]] · [[Estado del proyecto]] · [[Historial de cambios]]
@@ -30,7 +30,7 @@ Si `flutter test` vuelve a fallar por el Application Control de Windows,
 | `test/multijugador/` | 96 (+14) | Los modelos que manda el servidor, `ClienteSalas` (cada ruta y cada error, con `MockClient`), `SalaBloc` (preguntar cada segundo, reconectando, conexión perdida, sala que desapareció o que cerró el anfitrión, doble toque…) y el reloj que no depende de la hora del teléfono; y, si se pide, partidas contra el servidor de verdad |
 | `test/ui/` | 356 | `CeldaWidget`, `TableroWidget`, `DadoWidget`, el tema, la elección de mapa, la pantalla de preparación y la de partida, las de cuenta (con la lista de servidores, el usuario recordado y los mensajes), el indicador y el diálogo del servidor, las del multijugador, las pantallas en 5 tamaños, del celular chico al escritorio, y los caminos felices por la pantalla: la partida en los 4 mapas y las cuentas |
 | `test/herramientas/` | 3 | Que los JSON que se copian al servidor (`tool/exportado/`) coincidan con lo que generaría el código de hoy |
-| `test/main/` | 2 | Que la app arranque en elegir el mapa con una sesión guardada, y en "Iniciar sesión" sin ella |
+| `test/main/` | 3 | Que la app arranque en elegir el mapa sin conexión, en el inicio en línea con la sesión de la cuenta, y en "Entrar" sin ninguna |
 
 ## Cómo están organizadas
 
@@ -379,15 +379,21 @@ pasan a la partida, igual que `PantallaPartida`. En la app no se pasa, y los dad
 Los tests de la app no hablan con el servidor de verdad: usan `ServidorFalso`
 (`test/cuenta/ayudantes_cuenta.dart`), un servidor en memoria que contesta como el de
 verdad, con las mismas rutas, los mismos códigos y los mismos mensajes en español. Los
-tests que abren la app entera (`abrirApp`) entran con una sesión de "ana" ya guardada,
-así que los del juego siguen igual.
+tests que abren la app entera (`abrirApp`) entran con una sesión de la cuenta "ana" ya
+guardada, y llegan al inicio en línea (el multijugador). Los de Jugar solo abren con
+`sinConexion: true`: "ana" entró sin conexión y la app arranca en "Elige un mapa"
+(desde el 2026-11-20, ver [[Modos de juego]]).
+
+Para que la app revise el servidor en medio de una prueba está `revisarElServidor`: el
+`Future` de `revisar()` no se espera directo, porque los relojes de la prueba solo corren
+con `pump` y la prueba se quedaba colgada para siempre (se encontró al escribirlas).
 
 | Archivo | Qué prueba |
 |---|---|
 | `cuenta/reglas_de_cuenta_test.dart` | La misma tabla que el servidor: se aceptan de 3 a 20 letras sin acento, números, `.`, `_` y `-`; se rechazan otros largos, espacios, acentos, ñ, cirílico, `@`, `+`, emojis, `<script>`, `' OR 1=1 --`, tabs, saltos de línea y el carácter nulo; se cuentan caracteres y no unidades de UTF-16. La contraseña: de 8 a 128, con espacios, ñ, acentos y emojis (26 casos) |
 | `cuenta/cliente_cuentas_test.dart` | La ruta, el método, el cuerpo y el header `Authorization` de cada pedido; 400 → `ErrorDeCuenta` por campo y general; 429; 409 (la cuenta activa en otro aparato); los mensajes de knox en `error`; 401 → `SesionVencida`; 500; sin red → `SinConexion`; cambiar la dirección; probar la conexión, también en otra dirección sin cambiar la suya (16 casos) |
 | `cuenta/sesion_bloc_test.dart` | Al abrir: sin sesión, con una que sirve, con una vencida y sin conexión. Entrar bien, mal y sin conexión. Crear la cuenta, y con un usuario repetido. Cerrar sesión, también sin conexión. Borrar con la contraseña mala y con la buena. Descartar los avisos. Con el servidor: usa la dirección elegida al abrir; no busca mientras contesta, y el servidor queda disponible (también con una contraseña mala); si no contesta, al entrar, al crear la cuenta y al abrir con la sesión guardada lo encuentra y se cambia; ninguno da el error de siempre y "Sin servidor"; con varios pide elegir. La sesión en otro aparato: entrar con la cuenta activa allá da el error y no guarda nada; si allá no se usa hace más de 5 minutos, entra y la vieja se cierra; el latido pregunta con el token, vuelve a "Iniciar sesión" si el servidor la cerró, no cierra nada sin conexión y sin sesión no hace nada (28 casos) |
-| `cuenta/servidor_cubit_test.dart` | Revisar: disponible sin buscar; primero la dirección elegida; si no contesta, buscar y cambiarse al único (con su nombre); ninguno o varios, no disponible; sin buscador, como en la web; volver a revisar solo hasta que se enciende; dos revisiones seguidas son una. Elegir: una dirección, uno de la red con su nombre, una que no contesta, restablecer. Para la sesión: `buscarOtro`, no volver a buscar si ya se cambió, `contesto()`. Buscar: uno con varias IPs aparece una vez, los que no contestan no aparecen (18 casos) |
+| `cuenta/servidor_cubit_test.dart` | Revisar: disponible sin buscar; primero la dirección elegida; si no contesta, buscar y cambiarse al único (con su nombre); ninguno o varios, no disponible; sin buscador, como en la web; volver a revisar solo hasta que se enciende, sin pasar por "Buscando…" si ya estaba sin servidor, y nada con los reintentos apagados (sin conexión); dos revisiones seguidas son una. Elegir: una dirección, uno de la red con su nombre, una que no contesta, restablecer. Para la sesión: `buscarOtro`, no volver a buscar si ya se cambió, `contesto()`. Buscar: uno con varias IPs aparece una vez, los que no contestan no aparecen (18 casos) |
 | `cuenta/direccion_del_servidor_test.dart` | Leer lo que escribe el jugador: una IP, `ip:puerto` o una URL `https`; rechazar `http`, vacíos y espacios; mostrarla corta (8 casos) |
 | `cuenta/contra_el_servidor_test.dart` | Con el servidor levantado y `--dart-define=CON_SERVIDOR=true`: el recorrido completo por HTTPS; que un cliente sin la autoridad local no se conecta; las reglas: los mismos mensajes que la app, sin distinguir mayúsculas, la contraseña con espacios y una sola sesión activa; y el límite de intentos llega como "demasiados intentos" con sus segundos (4 casos) |
 | `multijugador/contra_el_servidor_test.dart` | Con el servidor levantado y `--dart-define=CON_SERVIDOR=true`: jugadores que son clientes distintos juegan de verdad. 2 partidas seguidas de 2 jugadores en cada uno de los 4 mapas; 3 jugadores y uno se rinde a mitad; uno deja de preguntar 10 s y gana el otro; el anfitrión se va del lobby; no estar en dos salas, código que no existe, sala empezada, jugadas inventadas o fuera de ronda; una partida de 6 jugadores; dos partidas a la vez; se va el anfitrión a media partida; dos de cuatro se desconectan a la vez; un corte de 6 s no saca a nadie; quien se fue vuelve y puede crear otra sala (14 casos) |
@@ -395,14 +401,16 @@ así que los del juego siguen igual.
 | `ui/pantallas/cuenta/crear_cuenta/…` | Revisa lo básico antes de mandar; el usuario repetido va en su campo, también con otras mayúsculas; los caracteres raros y el largo del usuario avisan sin mandar nada (y no deja escribir más de 20); una contraseña de más de 128 avisa; la contraseña se manda tal cual, con sus espacios, y el usuario recortado; crear la cuenta entra sola |
 | `ui/pantallas/cuenta/sesion/…` | Cada 2 minutos, con la app abierta, avisa al servidor con el token; en segundo plano no avisa, y al volver avisa enseguida; si el servidor cerró la sesión, vuelve a "Iniciar sesión" con el aviso |
 | `ui/pantallas/cuenta/mi_cuenta/…` | Muestra el usuario; cerrar sesión vuelve a entrar; borrar pide la contraseña y se puede cancelar; con la mala no borra; con la buena borra y vuelve a entrar |
-| `ui/camino_feliz/cuentas_de_punta_a_punta_test.dart` | Crear la cuenta, jugar un turno, cerrar sesión, volver a entrar, reabrir la app (sigue la sesión), borrar la cuenta y que ya no se pueda entrar |
+| `ui/camino_feliz/cuentas_de_punta_a_punta_test.dart` | Crear la cuenta (al inicio en línea), pasar a sin conexión y jugar un turno, "Iniciar sesión" y volver a entrar, cerrar sesión, reabrir la app (sigue la sesión), borrar la cuenta y que ya no se pueda entrar |
 | `ui/pantallas/cuenta/servidor/…` | El indicador: "Servidor disponible" con su punto verde, "Sin servidor" con el servidor apagado; vuelve a buscar al cambiar la red, al volver a la app y solo cada tanto hasta que se enciende. Cambiar la dirección a mano cuando la PC cambia de red, que se recuerde, una dirección inválida, restablecer; los servidores de la red aparecen ("Buscando servidores…" mientras busca, "Disponible" en cada uno) y basta con tocar uno; si no hay ninguno lo dice y se puede buscar de nuevo; entrar sin escribir la dirección nueva. `sin_datos_internos_test`: mientras se busca, sin encontrar nada, con uno encontrado, en la web y en los avisos de "no se pudo conectar" y "tardó demasiado", ningún texto a la vista nombra iniciar.bat ni la PC, ni muestra una dirección o el puerto (4 casos). Como la dirección ya no se ve, las pruebas la leen del estado con `servidorEnUso()` |
 | `cuenta/buscador_por_barrido_test.dart` | Buscar el servidor probando direcciones: las 253 de la red del aparato y no la propia, en orden; no recorre la red de los datos móviles; sin red no prueba nada; dos redes como mucho; no más de 48 a la vez. Y el buscador combinado: junta los resultados, y si uno falla cuentan los demás |
 | `cuenta/sesion/…`, `cuenta/almacen/…` | Entrar con un 401 o con un "sí" sin token no deja "Entrar" esperando; dos cierres de sesión sin servidor se recuerdan y se cierran los dos; el almacén seguro guarda la lista y no pierde la sesión por cerrar de la versión anterior |
 | `ui/pantallas/cuenta/servidores/…` | Con varios servidores en la red, la lista aparece en "Iniciar sesión" y en "Crear cuenta", los botones esperan y tocar uno los habilita; "Buscar de nuevo" se queda con el único que sigue |
 | `ui/pantallas/cuenta/usuario_recordado/…` | Aparece el último usuario y el cursor queda en la contraseña; la primera vez está vacío; entrar bien lo guarda y entrar mal no; crear la cuenta también; al cerrar sesión queda escrito pero la contraseña no; al borrar la cuenta se olvida; un usuario viejo no impide entrar con otro |
 | `ui/pantallas/cuenta/mensajes/…` | "Demasiados intentos… espera N segundos" al entrar y al crear la cuenta; "tardó demasiado" si el servidor no contesta a tiempo, distinto de "no se pudo conectar" si no hay con quién hablar; usuario inexistente y contraseña mala dan el mismo mensaje |
-| `ui/pantallas/cuenta/entrar/sin_servidor_no_deja_entrar_test.dart` | Sin servidor, "Entrar" está deshabilitado y dice qué hacer, y se habilita solo cuando el servidor aparece |
+| `ui/pantallas/cuenta/entrar/sin_servidor_no_deja_entrar_test.dart` | Sin servidor no se puede entrar con la cuenta (la cara es la de sin conexión) y, cuando el servidor aparece, la cara pasa sola a la de la cuenta y se entra |
+| `ui/pantallas/cuenta/modos/…` | Los dos modos (2026-11-20): la cara según el servidor, y la del último modo mientras busca; no salta con la contraseña escrita, no pierde lo escrito ni el foco, lo elegido con un enlace se respeta y "Buscando…" nunca la cambia; entrar sin conexión con el nombre (también con Enter), con las reglas del usuario y sin pedirle nada al servidor; reabrir entra directo; pasar a sin conexión desde "Mi cuenta" cierra la sesión (pendiente si no hay servidor); el enlace del inicio en línea sin servidor; "Tu nombre" cambia el nombre e "Iniciar sesión" vuelve |
+| `cuenta/sesion_sin_conexion_test.dart` | El `SesionBloc` sin conexión: entra, guarda el nombre y el modo, sin pedidos al servidor; un nombre inválido no entra; al abrir entra directo; entrar con la cuenta deja de estar sin conexión; pasar a sin conexión cierra la sesión; cambiar el nombre; "Iniciar sesión" lo olvida |
 | `ui/pantallas/tamanos/lista_de_servidores_sin_desbordes_test.dart` | La lista con 6 servidores de nombres largos, en "Iniciar sesión" y "Crear cuenta", en los 5 tamaños |
 | `ui/pantallas/tamanos/cuentas_sin_desbordes_test.dart` | Las pantallas de cuenta (con los errores más largos de crear cuenta), el diálogo del servidor (con dos servidores encontrados, uno de nombre largo) y el de borrar, en los 5 tamaños (10 casos) |
 

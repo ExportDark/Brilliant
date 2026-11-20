@@ -45,7 +45,11 @@ class IndicadorDelServidor extends StatelessWidget {
             ),
         };
 
-        return Material(
+        // Con el lector de pantalla, se anuncia cuando cambia: de él depende qué cara
+        // muestra "Entrar".
+        return Semantics(
+          liveRegion: true,
+          child: Material(
           color: Paleta.cartonClaro,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
@@ -84,6 +88,7 @@ class IndicadorDelServidor extends StatelessWidget {
               ),
             ),
           ),
+        ),
         );
       },
     );

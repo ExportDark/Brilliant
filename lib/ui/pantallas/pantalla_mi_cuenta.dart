@@ -8,10 +8,11 @@ import '../tema.dart';
 import '../widgets/confirmacion.dart';
 import '../widgets/campo_de_contrasena.dart';
 import '../widgets/recuadro_de_aviso.dart';
+import '../widgets/inicial_del_usuario.dart';
 import '../widgets/piezas.dart';
 
-/// "Mi cuenta": el usuario de la sesión, cerrar sesión y borrar la cuenta.
-/// Se abre desde el ícono de persona de "Elige un mapa".
+/// "Mi cuenta": el usuario de la sesión, cerrar sesión, pasar a jugar sin conexión y
+/// borrar la cuenta. Se abre desde el ícono de persona del inicio en línea.
 ///
 /// Borrar la cuenta pide la contraseña en un diálogo, porque no se puede
 /// deshacer. Al cerrar sesión o borrar la cuenta, la app vuelve sola a
@@ -46,27 +47,7 @@ class PantallaMiCuenta extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Center(
-                        child: Container(
-                          width: 80,
-                          height: 80,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: Paleta.ficha,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Paleta.tinta, width: grosorDeTinta),
-                            boxShadow: sombraDura(4),
-                          ),
-                          child: Text(
-                            usuario.isEmpty ? '?' : usuario.characters.first.toUpperCase(),
-                            style: const TextStyle(
-                              fontFamily: familiaDeTitulos,
-                              color: Paleta.tinta,
-                              fontSize: 34,
-                            ),
-                          ),
-                        ),
-                      ),
+                      InicialDelUsuario(usuario),
                       const SizedBox(height: 14),
                       Text(
                         usuario,
@@ -85,14 +66,24 @@ class PantallaMiCuenta extends StatelessWidget {
                           onPressed: state.ocupado
                               ? null
                               : () => context.read<SesionBloc>().add(const SalidaPedida()),
-                          child: const _TextoConIcono(Icons.logout_rounded, 'Cerrar sesión'),
+                          child: const TextoConIcono(Icons.logout_rounded, 'Cerrar sesión'),
                         ),
                       ),
                       const SizedBox(height: 12),
+                      // Cierra la sesión de la cuenta y entra sin conexión con el mismo
+                      // nombre: para jugar solo, contra bots o en la WiFi.
+                      TextButton(
+                        key: const ValueKey('boton-jugar-sin-conexion'),
+                        onPressed: state.ocupado
+                            ? null
+                            : () => context.read<SesionBloc>().add(const PasoASinConexion()),
+                        child: const TextoConIcono(Icons.wifi_off_rounded, 'Jugar sin conexión'),
+                      ),
+                      const SizedBox(height: 4),
                       TextButton(
                         style: TextButton.styleFrom(foregroundColor: Paleta.peligro),
                         onPressed: state.ocupado ? null : () => _preguntarSiBorrar(context),
-                        child: const _TextoConIcono(Icons.delete_forever_rounded, 'Borrar cuenta'),
+                        child: const TextoConIcono(Icons.delete_forever_rounded, 'Borrar cuenta'),
                       ),
                     ],
                   ),
@@ -203,28 +194,6 @@ class _DialogoBorrarCuentaState extends State<_DialogoBorrarCuenta> {
           );
         },
       ),
-    );
-  }
-}
-
-/// Un ícono y un texto, uno al lado del otro, para el contenido de un botón.
-/// Si no cabe (un celular angosto con la letra agrandada), el texto se corta
-/// con puntos suspensivos en vez de desbordarse.
-class _TextoConIcono extends StatelessWidget {
-  final IconData icono;
-  final String texto;
-
-  const _TextoConIcono(this.icono, this.texto);
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icono, size: 20),
-        const SizedBox(width: 8),
-        Flexible(child: Text(texto, overflow: TextOverflow.ellipsis)),
-      ],
     );
   }
 }

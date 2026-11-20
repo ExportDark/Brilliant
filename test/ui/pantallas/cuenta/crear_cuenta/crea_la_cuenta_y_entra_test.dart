@@ -5,7 +5,7 @@ import '../../../../cuenta/ayudantes_cuenta.dart';
 import '../../ayudantes_pantallas.dart';
 
 void main() {
-  testWidgets('PantallaCrearCuenta: crea la cuenta, entra sola y pasa a elegir el mapa', (
+  testWidgets('PantallaCrearCuenta: crea la cuenta, entra sola y pasa al inicio en línea', (
     tester,
   ) async {
     final servidor = ServidorFalso();
@@ -19,7 +19,7 @@ void main() {
 
     expect(servidor.cuentas, {'beto': contrasenaDePrueba});
     expect(servidor.sesiones.values, ['beto']);
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioEnLinea, findsOneWidget);
     // La pantalla de crear cuenta se cerró sola.
     expect(find.byType(PantallaCrearCuenta), findsNothing);
   });

@@ -85,7 +85,7 @@ void main() {
       findsOneWidget,
     );
     await tocar(tester, find.byKey(const ValueKey('boton-volver')));
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioEnLinea, findsOneWidget);
   });
 
   testWidgets('Si el servidor dice que ya no estoy en la sala, se sale sin romperse', (tester) async {

@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import 'modo_de_juego.dart';
+
 /// Una sesión iniciada: el usuario y el token que la identifica ante el
 /// servidor.
 class Sesion {
@@ -38,6 +40,19 @@ abstract interface class AlmacenDeSesion {
 
   /// Guarda el último usuario; con `null`, se olvida.
   Future<void> guardarUltimoUsuario(String? usuario);
+
+  /// El nombre con que se entró sin conexión, o `null` si no se entró así. Con él, al
+  /// abrir la app se entra directo sin conexión.
+  Future<String?> leerNombreSinConexion();
+
+  /// Guarda el nombre sin conexión; con `null`, se olvida (se salió de ese modo).
+  Future<void> guardarNombreSinConexion(String? nombre);
+
+  /// El último modo con que se entró, para que "Entrar" empiece mostrando esa cara
+  /// mientras busca el servidor. `null` si nunca se entró.
+  Future<ModoDeJuego?> leerUltimoModo();
+
+  Future<void> guardarUltimoModo(ModoDeJuego modo);
 }
 
 /// Guarda la sesión cifrada: en Android, con una clave del Keystore del
@@ -52,6 +67,8 @@ class AlmacenSeguro implements AlmacenDeSesion {
   static const _listaPorCerrar = 'porcerrar.lista';
   static const _servidor = 'servidor.direccion';
   static const _ultimoUsuario = 'ultimo.usuario';
+  static const _nombreSinConexion = 'sinconexion.nombre';
+  static const _ultimoModo = 'ultimo.modo';
 
   final FlutterSecureStorage _almacen;
 
@@ -130,4 +147,21 @@ class AlmacenSeguro implements AlmacenDeSesion {
     if (usuario == null) return _almacen.delete(key: _ultimoUsuario);
     await _almacen.write(key: _ultimoUsuario, value: usuario);
   }
+
+  @override
+  Future<String?> leerNombreSinConexion() => _almacen.read(key: _nombreSinConexion);
+
+  @override
+  Future<void> guardarNombreSinConexion(String? nombre) async {
+    if (nombre == null) return _almacen.delete(key: _nombreSinConexion);
+    await _almacen.write(key: _nombreSinConexion, value: nombre);
+  }
+
+  @override
+  Future<ModoDeJuego?> leerUltimoModo() async =>
+      ModoDeJuego.desdeClave(await _almacen.read(key: _ultimoModo));
+
+  @override
+  Future<void> guardarUltimoModo(ModoDeJuego modo) =>
+      _almacen.write(key: _ultimoModo, value: modo.clave);
 }
