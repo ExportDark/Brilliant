@@ -64,7 +64,8 @@ Ver también: [[Modos de juego]] · [[Multijugador]] · [[Contra bots]] · [[Pru
 - **HTTP sin TLS:** por la WiFi solo viajan nombres, jugadas y el token de la sala, nunca
   contraseñas ni tokens de cuenta. En Android, `dart:io` deja usar HTTP sin configurar
   nada (se comprobó en el emulador).
-- **La versión** (`versionDeLaSalaLan`, hoy 1) va en `GET /lan/`. Si cambia lo que se
+- **La versión** (`versionDeLaSalaLan`, hoy 2: desde el 2026-11-21, con los números del
+  tablero de los demás) va en `GET /lan/`. Si cambia lo que se
   hablan los celulares, se sube, y una app de otra versión ve la sala pero no puede
   entrar. Si aun así contesta algo que la app no entiende: "Esa sala es de otra versión
   de la app.".

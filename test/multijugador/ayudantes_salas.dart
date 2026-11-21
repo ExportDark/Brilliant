@@ -67,6 +67,7 @@ Map<String, dynamic> jugadorJson(
   int primeros = 0,
   List<int> zonas = const [],
   List<String> ocupadas = const [],
+  Map<String, int>? numeros,
   String? ultima,
 }) {
   return {
@@ -78,6 +79,7 @@ Map<String, dynamic> jugadorJson(
     'primeros': primeros,
     'zonas': zonas,
     'ocupadas': ocupadas,
+    'numeros': numeros ?? {},
     'ultima': ultima,
   };
 }

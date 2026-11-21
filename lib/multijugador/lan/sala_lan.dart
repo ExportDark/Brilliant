@@ -16,8 +16,9 @@ const puertoDeLaSalaLan = 8444;
 const tipoDeLaSalaLan = '_brilliant-sala._tcp';
 
 /// La versión de lo que se hablan los celulares de una sala de la WiFi. Si cambia, una app
-/// de otra versión no se une: lo dice en la lista.
-const versionDeLaSalaLan = 1;
+/// de otra versión no se une: lo dice en la lista. La 2 (2026-11-21) manda los números del
+/// tablero de los demás: con la 1 mezclada, unos los verían y otros no.
+const versionDeLaSalaLan = 2;
 
 /// Lo que dice de sí misma una sala de la WiFi, sin token (`GET /lan/`): para la lista de
 /// "Salas en esta WiFi".

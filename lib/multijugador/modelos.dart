@@ -118,9 +118,13 @@ class JugadorEnSala {
   /// Los ids de las zonas que llenó, sin casillas ni números.
   final List<int> zonas;
 
-  /// Las casillas que tiene ocupadas ("D1", "E7"…), nunca con qué número: su tablero
-  /// chico. La de la ronda en curso no viene hasta que la ronda termina.
+  /// Las casillas que tiene ocupadas ("D1", "E7"…): su tablero chico. La de la ronda en
+  /// curso no viene hasta que la ronda termina.
   final List<String> ocupadas;
+
+  /// Los números de esas mismas casillas (casilla -> número), para ver su tablero en
+  /// grande. Desde el 2026-11-21; un servidor viejo no los manda, y queda vacío.
+  final Map<String, int> numeros;
 
   /// La casilla que ocupó en la última ronda que terminó, o `null` si pasó.
   final String? ultima;
@@ -137,6 +141,7 @@ class JugadorEnSala {
     required this.primeros,
     required this.zonas,
     this.ocupadas = const [],
+    this.numeros = const {},
     this.ultima,
     this.esBot = false,
   });
@@ -153,6 +158,11 @@ class JugadorEnSala {
         zonas: [for (final z in json['zonas'] as List<dynamic>) z as int],
         // Un servidor viejo no las manda.
         ocupadas: [for (final c in json['ocupadas'] as List<dynamic>? ?? const []) c as String],
+        numeros: {
+          for (final MapEntry(:key, :value)
+              in (json['numeros'] as Map<String, dynamic>? ?? const {}).entries)
+            key: value as int,
+        },
         ultima: json['ultima'] as String?,
         esBot: json['bot'] as bool? ?? false,
       );
@@ -344,6 +354,7 @@ class VistaDeSala {
       for (final jugada in yo.jugadas) ...jugada.casillas,
       for (final jugador in jugadores) ...[
         ...jugador.ocupadas,
+        ...jugador.numeros.keys,
         ?jugador.ultima,
       ],
     ];

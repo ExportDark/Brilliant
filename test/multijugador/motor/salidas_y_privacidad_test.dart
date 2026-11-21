@@ -77,20 +77,24 @@ void main() {
     expect(sinLimites.jugador(lobby, 'ana', 'beto')['estado'], 'activo');
   });
 
-  test('La vista solo trae el tablero de quien pregunta; de los demás, las casillas ocupadas '
-      'sin números, y la de la ronda en curso no hasta que termina', () {
+  test('La vista solo trae el tablero entero de quien pregunta; de los demás, las casillas '
+      'ocupadas con sus números, y la de la ronda en curso (ni su número) no hasta que '
+      'termina', () {
     final codigo = banco.empezarPartida(['ana', 'beto']);
     banco.motor.jugar(codigo, 'ana', 1, 1, 'D1');
 
     final deAna = banco.jugador(codigo, 'beto', 'ana');
     expect(deAna.containsKey('tablero'), isFalse);
     expect(deAna['ocupadas'], ['A3', 'B6', 'C4', 'E1', 'E7', 'F5'], reason: 'sin D1 todavía');
+    expect((deAna['numeros']! as Map).keys.toList()..sort(), deAna['ocupadas']);
+    expect((deAna['numeros']! as Map).containsKey('D1'), isFalse);
     expect(deAna['ultima'], isNull);
     expect((banco.yo(codigo, 'beto')['tablero']! as Map).containsKey('D1'), isFalse);
 
     banco.motor.jugar(codigo, 'beto', 1, 1, 'F1');
     final despues = banco.jugador(codigo, 'beto', 'ana');
     expect(despues['ocupadas'], contains('D1'));
+    expect((despues['numeros']! as Map)['D1'], 3);
     expect(despues['ultima'], 'D1');
     // Las jugadas legales son solo de quien pregunta, y el panel de zonas no tiene números.
     final zonas = (banco.vista(codigo, 'beto')['zonas']! as List).cast<Map>();
@@ -101,5 +105,6 @@ void main() {
     final codigo = banco.empezarPreparacion(['ana', 'beto']);
     banco.motor.preparar(codigo, 'ana', reparto);
     expect(banco.jugador(codigo, 'beto', 'ana')['ocupadas'], isEmpty);
+    expect(banco.jugador(codigo, 'beto', 'ana')['numeros'], isEmpty);
   });
 }

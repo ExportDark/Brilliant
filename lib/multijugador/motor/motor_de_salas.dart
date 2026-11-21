@@ -564,14 +564,15 @@ class MotorDeSalas {
   /// Redondea a un decimal, como `round(x, 1)` de Python con los tiempos de la partida.
   static double _unDecimal(double x) => (x * 10).round() / 10;
 
-  /// Lo que todos ven del tablero de [jugador]: qué casillas tiene ocupadas, nunca con qué
-  /// número, y cuál ocupó en la última ronda que terminó (`ultima`). La de la ronda en
-  /// curso no se ve hasta que la ronda termina; en la preparación no se ve nada (el reparto
-  /// es secreto); al terminar la partida, todo.
+  /// Lo que todos ven del tablero de [jugador]: qué casillas tiene ocupadas (`ocupadas`),
+  /// con qué número (`numeros`, desde el 2026-11-21) y cuál ocupó en la última ronda que
+  /// terminó (`ultima`). La de la ronda en curso no se ve, ni su número, hasta que la
+  /// ronda termina; en la preparación no se ve nada (el reparto es secreto); al terminar
+  /// la partida, todo.
   static Map<String, Object?> _tableroPublico(_Sala sala, _Jugador jugador) {
     final tablero = jugador.tablero;
     if (tablero == null || sala.estado == _esperando || sala.estado == _preparando) {
-      return {'ocupadas': <String>[], 'ultima': null};
+      return {'ocupadas': <String>[], 'numeros': <String, int>{}, 'ultima': null};
     }
     final String? oculta;
     final String? ultima;
@@ -582,11 +583,13 @@ class MotorDeSalas {
       oculta = null;
       ultima = jugador.jugadas[sala.ronda];
     }
+    final visibles = [
+      for (final c in tablero.valores.keys)
+        if (c != oculta) c,
+    ]..sort();
     return {
-      'ocupadas': [
-        for (final c in tablero.valores.keys)
-          if (c != oculta) c,
-      ]..sort(),
+      'ocupadas': visibles,
+      'numeros': {for (final c in visibles) c: tablero.valores[c]},
       'ultima': ultima,
     };
   }

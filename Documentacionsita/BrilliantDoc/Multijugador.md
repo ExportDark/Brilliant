@@ -15,7 +15,7 @@ Ver también: [[Puntuación]] · [[Servidor de cuentas]] · [[Cuentas en la app]
 | Conexión | HTTP: la app le pregunta al servidor cada segundo (`GET /salas/<código>/?version=N`, 304 si no cambió) |
 | Quién manda | El servidor. Tiene las reglas del juego portadas a Python, y una prueba de paridad exige que den lo mismo que las de la app |
 | Salirse o desconectarse | Fuera al instante. Con 2 jugadores, gana el otro. **Si se va el anfitrión, ganan los demás.** Con 3 o más, si se va otro, la partida sigue; si queda uno solo, gana |
-| Privacidad | Nadie ve los números de los demás. Desde el 2026-11-17 se ve **qué casillas ocupó cada uno** (su tablero chico, en el marcador), al terminar cada ronda: la casilla de la ronda en curso no se muestra hasta que la ronda termina, porque todos juegan a la vez con los mismos dados. Antes no se veía nada del tablero de otro |
+| Privacidad | Desde el 2026-11-21 se ve **el tablero ya jugado de cada uno, con sus números**: lo ya jugado, sin la casilla de la ronda en curso. Entre el 2026-11-17 y el 2026-11-21 se veía solo **qué casillas ocupó cada uno** (su tablero chico, en el marcador), al terminar cada ronda: la casilla de la ronda en curso no se muestra hasta que la ronda termina, porque todos juegan a la vez con los mismos dados. Antes no se veía nada del tablero de otro |
 | Fin | Cuando todos llenaron su tablero o ya nadie puede jugar |
 | Salas | Viven en la memoria del servidor: si se reinicia, las partidas terminan |
 
@@ -91,7 +91,9 @@ Cada fila del marcador (y del resultado) lleva, debajo del nombre y a todo lo an
 
 - las casillas **ocupadas** con el color pleno de su zona y las **vacías** aclaradas hacia
   el cartón, para que se distingan por la claridad y no solo por el color;
-- **nunca los números**: el servidor manda solo los nombres de las casillas (`ocupadas`);
+- sin los números (el tablero chico es muy chico para ellos). Hasta el 2026-11-21 la sala
+  mandaba solo los nombres de las casillas (`ocupadas`); desde entonces manda también sus
+  números (`numeros`), para ver el tablero de otro en grande;
 - la casilla que ocupó en la **última ronda** con un **aro amarillo**, dibujado sobre la
   tinta de alrededor para que se vea aunque la casilla sea amarilla (`ultima`);
 - el de quien se fue, apagado.
@@ -104,6 +106,15 @@ su derecha.
 
 Así se sabe quién va ganando, cómo avanza cada uno y qué zonas siguen dando puntos sin
 ver los números de nadie. Los puntos de cada puesto están en [[Puntuación]].
+
+**Los números de los demás (2026-11-21).** Se decidió que el tablero de otro se pueda ver
+con sus números. La sala (el servidor y el motor del celular, iguales por la paridad) manda
+`numeros` (casilla -> número) con **las mismas casillas que `ocupadas`**: en la
+preparación, nada (el reparto sigue secreto); la de la ronda en curso, tampoco, hasta que
+la ronda termina; al terminar la partida, todo. Las jugadas legales y el tablero en curso
+siguen siendo solo de cada uno. Un servidor viejo no los manda, y la app los toma como
+vacíos. Los bots no los miran. La sala de la WiFi pasó a la versión 2, para que una app
+vieja y una nueva no jueguen viendo cosas distintas.
 
 ## Desconexiones
 

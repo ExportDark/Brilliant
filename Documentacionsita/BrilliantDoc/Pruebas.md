@@ -1,7 +1,7 @@
 # Pruebas
 
 Cómo está probado el proyecto: qué cubre cada carpeta de `test/`, cómo están organizadas
-las pruebas y qué se aprendió de ellas. 946 tests, todos pasando, más 18 que hablan con el
+las pruebas y qué se aprendió de ellas. 948 tests, todos pasando, más 18 que hablan con el
 servidor de verdad y solo corren si se piden (2026-11-21). El servidor tiene los suyos
 (1113, ver abajo).
 
@@ -27,7 +27,7 @@ Si `flutter test` vuelve a fallar por el Application Control de Windows,
 | `test/reglas/` | 46 | Las funciones puras de cada restricción, las clases de cada color (con el gris y el naranja) y su `descripcion`. Algunos casos usan datos reales de la Partida 1 del manual |
 | `test/juego/` | 57 | `PreparacionBloc`, `evaluarJugada` / `hayJugada` y las casillas exactas donde se puede anotar |
 | `test/cuenta/` | 164 (+4) | Las reglas del usuario y la contraseña, `ClienteCuentas` (cada pedido y cada error), `ServidorCubit` (revisar, buscar en la red, elegir, volver a revisar solo), `SesionBloc` (abrir, entrar, crear, salir, borrar, cuando el servidor se mudó, el latido y la sesión en otro aparato), leer la dirección que escribe el jugador y, si se pide, las pruebas contra el servidor de verdad |
-| `test/multijugador/` | 171 (+14) | El motor de salas del celular (`motor/`), los bots (`bots/`) y la sala de la WiFi por HTTP en `localhost` (`lan/`); los modelos que manda el servidor, `ClienteSalas` (cada ruta y cada error, con `MockClient`), `SalaBloc` (preguntar cada segundo, reconectando, conexión perdida, sala que desapareció o que cerró el anfitrión, doble toque…) y el reloj que no depende de la hora del teléfono; y, si se pide, partidas contra el servidor de verdad |
+| `test/multijugador/` | 173 (+14) | El motor de salas del celular (`motor/`), los bots (`bots/`) y la sala de la WiFi por HTTP en `localhost` (`lan/`); los modelos que manda el servidor, `ClienteSalas` (cada ruta y cada error, con `MockClient`), `SalaBloc` (preguntar cada segundo, reconectando, conexión perdida, sala que desapareció o que cerró el anfitrión, doble toque…) y el reloj que no depende de la hora del teléfono; y, si se pide, partidas contra el servidor de verdad |
 | `test/ui/` | 419 | `CeldaWidget`, `TableroWidget`, `DadoWidget`, el tema, el inicio sin conexión, la pantalla de preparación, las de cuenta (con la lista de servidores, el usuario recordado, los mensajes y los dos modos), contra bots, en esta WiFi, el indicador y el diálogo del servidor, las del multijugador, las pantallas en 5 tamaños, del celular chico al escritorio, y el camino feliz de las cuentas por la pantalla |
 | `test/herramientas/` | 6 | Que los JSON que se copian al servidor (`tool/exportado/`) coincidan con lo que generaría el código de hoy, y que los casos de salas cubran los 4 mapas, cómo termina una partida y cada rechazo |
 | `test/main/` | 3 | Que la app arranque en el inicio sin conexión (contra bots o en la WiFi), en el inicio en línea con la sesión de la cuenta, y en "Entrar" sin ninguna |
@@ -368,11 +368,11 @@ entran en la cuenta de la app.
   motor de salas de la app y exige ver lo mismo en cada paso, y la tabla de puntos): lobby, preparación, rondas, puntos (quien se fue no toma
   puestos), salas abandonadas que se limpian, invariantes en cada ronda de las partidas
   simuladas (privacidad, meta, puntos de quien se fue, la caché del 304), lo que se ve del tablero de
-  los demás (`test_tableros_ajenos.py`: casillas sin números, la de la ronda en curso
+  los demás (`test_tableros_ajenos.py`: casillas con sus números desde el 2026-11-21, y antes sin ellos; la de la ronda en curso
   oculta hasta que termina, la última, nada en la preparación), la meta (`test_meta.py`: según
   cuántos empiezan, fija aunque alguien se vaya, termina al cerrar la ronda en que alguien
   llega, desempates, quien se fue no cuenta), desconexiones, privacidad (las
-  respuestas no traen ningún número del tablero de otro), la API y partidas simuladas
+  respuestas no traen el tablero entero de otro, ni sus números de la ronda en curso ni de la preparación), la API y partidas simuladas
   enteras con dados al azar. `test_tiempos.py` prueba los relojes en sus bordes: a los
   59,9 s la ronda sigue y a los 60 pasa a quien no jugó; cada ronda arranca con 60 s; la
   preparación dura 60 s justos; 10 s sin preguntar no saca a nadie y 10,1 sí. El reloj y

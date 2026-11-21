@@ -7,6 +7,16 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
 
 ---
 
+## 2026-11-21 — Los números de los demás
+
+- **La sala manda los números ya jugados de los demás** (servidor y app): en `numeros`, con
+  las mismas casillas que `ocupadas`. En la preparación, nada; la de la ronda en curso,
+  tampoco, hasta que termina; al terminar la partida, todo. Antes no se mandaba ningún
+  número de otro: se decidió que el tablero de otro se pueda ver en grande.
+- El motor del celular hace lo mismo, y la paridad lo exige paso a paso. La sala de la WiFi
+  pasa a la versión 2. Los bots no los miran. Ver
+  [[Multijugador#El tablero chico de cada uno (2026-11-17)]] (servidor `3618580`).
+
 ## 2026-11-21 — Estrellas en las iniciales y luz sin medias tintas
 
 - **Las casillas iniciales llevan una estrellita** (app), en la esquina de arriba a la
@@ -17,7 +27,7 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
   zona naranja solo acepta del 4 al 6." Antes los números se apagaban sin explicar.
 - **Una casilla se ilumina o no**: se quitó la luz a medias de las que la regla de su zona
   rechazaba (`Iluminacion.bloqueada`). Al tocarlas, igual se explica por qué no. Ver
-  [[Interfaz del tablero]].
+  [[Interfaz del tablero]] (`3f9388d`).
 
 ## 2026-11-21 — El inicio sin conexión: contra bots y en esta WiFi
 

@@ -35,7 +35,8 @@ uno de ellos): nunca como el jugador.
   jugada tras la pausa. Al salir de la partida deja de hacerlo.
 - **Un bot decide con la misma vista que vería un jugador** (`Bot.repartir` y `Bot.jugar`
   reciben una `VistaDeSala`): su tablero, sus jugadas legales, las zonas con sus puestos y,
-  de los demás, solo qué casillas ocuparon. Nunca ve los números de otro: no tiene cómo.
+  de los demás, solo qué casillas ocuparon. Desde el 2026-11-21 la vista también trae los
+  números ya jugados de los demás, pero los bots no los miran (todavía).
 - Para pensar rápido, el bot copia su tablero a uno liviano (`TableroDelBot`), con las
   mismas reglas de color de la app y el dado ancla pegado, sin diagonales.
 
