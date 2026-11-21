@@ -27,8 +27,9 @@ class PreparacionEnLinea extends StatelessWidget {
     return PantallaPreparacion(
       enviando: enviando,
       mapa: mapa,
-      // Corto, para que la cuenta quepa en la barra de arriba.
-      titulo: tiempo == null ? 'Reparte tus números' : 'Quedan ${tiempo.ceil()} s',
+      // Corto, para que quepa en la barra de arriba con la flecha y las reglas: la cuenta
+      // regresiva, o sin reloj (contra bots) el nombre del mapa, como jugando solo.
+      titulo: tiempo == null ? mapa.nombre : 'Quedan ${tiempo.ceil()} s',
       meta: sala.meta,
       alConfirmar: (valores) => context.read<SalaBloc>().add(
         PreparacionEnviada({

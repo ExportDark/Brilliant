@@ -11,7 +11,9 @@ Ver también: [[Modos de juego]] · [[Multijugador]] · [[Pruebas]]
 1. En "Elige un mapa", el ícono de personas abre **"Jugar con otros"**, con la opción
    **"Contra bots"** y la línea "Las partidas sin conexión no se guardan.".
 2. **"Contra bots"**: el mapa (las mismas tarjetas de siempre), cuántos bots (de 1 a 5) y la
-   dificultad. "Empezar" lleva directo al reparto.
+   dificultad. "Empezar" lleva directo al reparto, con el nombre del mapa arriba (como
+   jugando solo: "Reparte tus números" no cabía en un celular de 360, se vio en el
+   emulador).
 3. La partida es la del multijugador, con sus pantallas: el reparto, la partida, el
    marcador, las zonas y el resultado. **Sin cuenta regresiva**: los bots juegan tras una
    pausa corta (de 0,6 a 2 s, para que los "listo" aparezcan de a uno) y esperan al jugador.

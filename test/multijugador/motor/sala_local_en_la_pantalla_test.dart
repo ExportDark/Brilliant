@@ -51,7 +51,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Reparte tus números'), findsOneWidget);
+    expect(find.text('Prepara tu tablero'), findsOneWidget);
     expect(find.textContaining('Quedan'), findsNothing);
 
     await tocar(tester, find.widgetWithText(TextButton, 'Aleatorio'));

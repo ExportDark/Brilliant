@@ -52,8 +52,10 @@ void main() {
     await tocar(tester, find.text('Difícil'));
     await tocar(tester, botonEmpezar);
 
-    // El reparto, sin cuenta regresiva.
-    expect(find.text('Reparte tus números'), findsOneWidget);
+    // El reparto, sin cuenta regresiva: arriba, el nombre del mapa (como jugando solo; "Reparte
+    // tus números" no cabía en un celular de 360).
+    expect(find.text('Prepara tu tablero'), findsOneWidget);
+    expect(find.descendant(of: find.byType(AppBar), matching: find.text('Nivel 2')), findsOneWidget);
     expect(find.textContaining('Quedan'), findsNothing);
     await tocar(tester, find.widgetWithText(TextButton, 'Aleatorio'));
     await tocar(tester, find.widgetWithText(FilledButton, 'Inicio'));
@@ -74,7 +76,7 @@ void main() {
     expect(find.textContaining(RegExp(r'Ganó|¡Ganaste!|Nadie ganó')), findsOneWidget);
 
     await tocar(tester, jugarOtraVez);
-    expect(find.text('Reparte tus números'), findsOneWidget, reason: 'otra partida, igual');
+    expect(find.text('Prepara tu tablero'), findsOneWidget, reason: 'otra partida, igual');
   });
 
   testWidgets('Rendirse contra bots vuelve a "Elige un mapa"', (tester) async {
