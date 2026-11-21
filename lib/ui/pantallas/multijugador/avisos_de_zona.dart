@@ -12,7 +12,7 @@ import 'lo_que_paso.dart';
 import 'marcador.dart';
 
 /// Cuánto se ve cada aviso.
-const duracionDelAviso = Duration(milliseconds: 2500);
+const duracionDelAviso = Duration(seconds: 2);
 
 /// El aviso que se está mostrando: qué zona se llenó y cuántas veces se avisó (para que el
 /// tablero chico de quien la llenó sepa cuándo parpadear).
@@ -24,9 +24,9 @@ class AvisoDeZona {
 }
 
 /// Avisa cuando alguien llena una zona en la partida: "Lola llenó una zona verde: 1.º, +5"
-/// (o "Llenaste…"). Un recuadro arriba de [child], encima (no mueve nada de la pantalla ni
-/// se puede tocar), que baja y se va solo a los [duracionDelAviso]. Si se llenan varias en
-/// la misma ronda, salen de a una. Con "Quitar animaciones", aparece sin moverse.
+/// (o "Llenaste…"). Lleva la cola de avisos: cada uno se ve [duracionDelAviso] y, si se
+/// llenan varias en la misma ronda, salen de a uno. Lo pinta [PildoraDeAviso], encima de la
+/// línea de indicación de la partida; el detalle queda en "Lo que pasó".
 ///
 /// Compara los puestos de cada zona con los que ya vio: con la primera vista de una sala
 /// (al entrar o retomarla) no avisa nada, y en el resultado tampoco. El aviso de ahora se
@@ -122,54 +122,10 @@ class _AvisosDeZonaState extends State<AvisosDeZona> {
 
   @override
   Widget build(BuildContext context) {
-    final aviso = _actual;
-    final yo = context.select((SalaBloc bloc) => bloc.state.vista?.yo.usuario) ?? '';
-
     return BlocListener<SalaBloc, SalaState>(
       listenWhen: (antes, ahora) => !identical(antes.vista, ahora.vista),
       listener: (context, state) => _mirar(state.vista, avisar: true),
-      child: _AvisoActual(
-        aviso: aviso,
-        child: Stack(
-          children: [
-            widget.child,
-            Positioned(
-              top: 8,
-              left: 16,
-              right: 16,
-              child: IgnorePointer(
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 448),
-                    child: AnimatedSwitcher(
-                      duration: Cartoon.duracion(context, const Duration(milliseconds: 260)),
-                      switchInCurve: Curves.easeOutBack,
-                      switchOutCurve: Curves.easeIn,
-                      transitionBuilder: (hijo, animacion) => FadeTransition(
-                        opacity: animacion,
-                        child: SlideTransition(
-                          position: Tween(
-                            begin: const Offset(0, -0.6),
-                            end: Offset.zero,
-                          ).animate(animacion),
-                          child: hijo,
-                        ),
-                      ),
-                      child: aviso == null
-                          ? const SizedBox.shrink(key: ValueKey('sin-aviso'))
-                          : _Recuadro(
-                              key: ValueKey('aviso-${aviso.vez}'),
-                              llena: aviso.llena,
-                              yo: yo,
-                            ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+      child: _AvisoActual(aviso: _actual, child: widget.child),
     );
   }
 }
@@ -183,12 +139,41 @@ class _AvisoActual extends InheritedWidget {
   bool updateShouldNotify(_AvisoActual antes) => antes.aviso != aviso;
 }
 
-/// El recuadro del aviso: un punto del color de la zona y qué pasó.
-class _Recuadro extends StatelessWidget {
+/// El aviso que se está mostrando, como una píldora de una línea: un punto del color de la
+/// zona y qué pasó. Se pone encima de la línea de indicación de la partida (no tapa los
+/// puntos, el reloj ni los tableros), aparece con un pop y se va sola; sin aviso, nada. No
+/// se puede tocar.
+class PildoraDeAviso extends StatelessWidget {
+  /// Quién mira: lo suyo dice "Llenaste".
+  final String yo;
+
+  const PildoraDeAviso({super.key, required this.yo});
+
+  @override
+  Widget build(BuildContext context) {
+    final aviso = AvisosDeZona.actual(context);
+    return IgnorePointer(
+      child: AnimatedSwitcher(
+        duration: Cartoon.duracion(context, const Duration(milliseconds: 220)),
+        switchInCurve: curvaDeGoma,
+        switchOutCurve: Curves.easeIn,
+        transitionBuilder: (hijo, animacion) => FadeTransition(
+          opacity: animacion,
+          child: ScaleTransition(scale: animacion, child: hijo),
+        ),
+        child: aviso == null
+            ? const SizedBox.shrink(key: ValueKey('sin-aviso'))
+            : _Pildora(key: ValueKey('aviso-${aviso.vez}'), llena: aviso.llena, yo: yo),
+      ),
+    );
+  }
+}
+
+class _Pildora extends StatelessWidget {
   final ZonaLlena llena;
   final String yo;
 
-  const _Recuadro({super.key, required this.llena, required this.yo});
+  const _Pildora({super.key, required this.llena, required this.yo});
 
   @override
   Widget build(BuildContext context) {
@@ -199,28 +184,31 @@ class _Recuadro extends StatelessWidget {
       liveRegion: true,
       child: Container(
         key: const ValueKey('aviso-de-zona'),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
           color: Paleta.ficha,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Paleta.tinta, width: grosorDeTinta),
-          boxShadow: sombraDura(3),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: Paleta.tinta, width: 2),
+          boxShadow: sombraDura(2),
         ),
         child: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 14,
-              height: 14,
+              width: 12,
+              height: 12,
               decoration: BoxDecoration(
                 color: color == null ? Paleta.tintaSuave : coloresDeZona[color],
                 shape: BoxShape.circle,
                 border: Border.all(color: Paleta.tinta, width: 1.5),
               ),
             ),
-            const SizedBox(width: 10),
-            Expanded(
+            const SizedBox(width: 8),
+            Flexible(
               child: Text(
                 llena.texto(yo),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: textos.bodyMedium?.copyWith(
                   color: Paleta.tinta,
                   fontWeight: FontWeight.w700,

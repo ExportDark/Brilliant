@@ -1,8 +1,11 @@
 import 'package:brilliant/ui/pantallas/multijugador/tablero_chico.dart';
+import 'package:brilliant/ui/widgets/explicacion_de_jugada.dart';
+import 'package:brilliant/ui/widgets/tablero_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../multijugador/ayudantes_salas.dart';
+import '../../../animacion/ayudantes_animacion.dart';
 import '../../ayudantes_pantallas.dart';
 
 const _iniciales = {'E1': 1, 'A3': 3, 'C4': 4, 'F5': 5, 'B6': 6, 'E7': 2};
@@ -151,5 +154,46 @@ void main() {
       tester.widget<TableroChico>(find.byKey(const ValueKey('tablero-chico-beto'))).resaltadas,
       isEmpty,
     );
+  });
+
+  testWidgets('El aviso es una píldora encima de la indicación: no tapa la ronda, el reloj, '
+      'mis puntos, los tableros de los demás ni mi tablero; y se va a los 2 s', (tester) async {
+    final salas = await _enLaRonda(tester, _ronda(2));
+
+    await _llega(tester, salas, _ronda(3, gris: [{'usuario': 'beto', 'puesto': 1, 'ronda': 2}]));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final aviso = tester.getRect(_aviso);
+    final indicacion = tester.getRect(find.byType(LineaDeIndicacion));
+    expect(indicacion.overlaps(aviso), isTrue, reason: 'va sobre la indicación');
+    for (final (nombre, finder) in [
+      ('la ronda y el reloj', find.byKey(const ValueKey('ronda-y-tiempo'))),
+      ('mis puntos', find.byKey(const ValueKey('mis-puntos'))),
+      ('el tablero de beto', find.byKey(const ValueKey('tablero-de-beto'))),
+      ('mi tablero', find.byType(TableroWidget)),
+    ]) {
+      expect(tester.getRect(finder).overlaps(aviso), isFalse, reason: 'tapa $nombre');
+    }
+
+    await tester.pump(const Duration(milliseconds: 1800));
+    await tester.pumpAndSettle();
+    expect(_aviso, findsNothing);
+  });
+
+  testWidgets('Con "Quitar animaciones", el aviso aparece entero, sin el pop', (tester) async {
+    conMovimientoReducido(tester);
+    final salas = await _enLaRonda(tester, _ronda(2));
+
+    salas.vista = _ronda(3, gris: [{'usuario': 'beto', 'puesto': 1, 'ronda': 2}]);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    await tester.pump();
+
+    expect(_aviso, findsOneWidget);
+    for (final escala in tester.widgetList<ScaleTransition>(
+      find.ancestor(of: _aviso, matching: find.byType(ScaleTransition)),
+    )) {
+      expect(escala.scale.value, 1);
+    }
   });
 }

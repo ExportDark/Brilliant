@@ -16,6 +16,7 @@ import '../../widgets/dado_widget.dart';
 import '../../widgets/explicacion_de_jugada.dart';
 import '../../widgets/tablero_widget.dart';
 import 'confirmar_salida.dart';
+import 'avisos_de_zona.dart';
 import 'tableros_de_los_demas.dart';
 import 'salida_del_multijugador.dart';
 import 'textos_multijugador.dart';
@@ -132,10 +133,24 @@ class _VistaPartidaEnLineaState extends State<VistaPartidaEnLinea>
           TablerosDeLosDemas(jugadores: otros, mapa: mapa),
           const SizedBox(height: 12),
         ],
-        LineaDeIndicacion(
-          indicacion: _indicacion(yo, jugada, puedeJugar),
-          explicacion: explicacion,
-          estilo: textos.bodyMedium,
+        // El aviso de zona, un popup rápido encima de la indicación: no tapa los puntos,
+        // el reloj, los tableros de los demás ni el mío.
+        Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.center,
+          children: [
+            LineaDeIndicacion(
+              indicacion: _indicacion(yo, jugada, puedeJugar),
+              explicacion: explicacion,
+              estilo: textos.bodyMedium,
+            ),
+            Positioned.fill(
+              child: OverflowBox(
+                maxHeight: double.infinity,
+                child: Center(child: PildoraDeAviso(yo: yo.usuario)),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 12),
         TableroWidget(

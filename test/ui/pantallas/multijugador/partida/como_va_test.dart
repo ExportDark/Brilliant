@@ -127,6 +127,44 @@ void main() {
     expect(enLaHoja(find.text('Todavía nadie llenó una zona.')), findsOneWidget);
   });
 
+  testWidgets('La barra dice el nombre del mapa en la partida; en el lobby, "Multijugador"', (
+    tester,
+  ) async {
+    final salas = SalasFalsas();
+    await abrirMultijugador(tester, salas);
+    await crearSala(tester, salas, vistaDePrueba(nivel: 3));
+    expect(find.descendant(of: find.byType(AppBar), matching: find.text('Multijugador')), findsOneWidget);
+
+    salas.vista = vistaDePrueba(
+      version: 9,
+      estado: 'jugando',
+      nivel: 3,
+      ronda: 1,
+      dados: const [1, 3],
+      tablero: const {},
+    );
+    await pasarSegundos(tester, 1);
+    expect(find.descendant(of: find.byType(AppBar), matching: find.text('Nivel 3')), findsOneWidget);
+  });
+
+  testWidgets('Si el anfitrión cierra el lobby, no hay "Cómo va": no hubo partida', (tester) async {
+    final salas = SalasFalsas();
+    await abrirMultijugador(tester, salas);
+    await crearSala(tester, salas, vistaDePrueba(yo: 'beto', anfitrion: 'ana'));
+
+    salas.vista = vistaDePrueba(
+      version: 9,
+      yo: 'beto',
+      anfitrion: 'ana',
+      estado: 'terminada',
+      resultado: {'motivo': 'sala_cerrada', 'ganadores': [], 'ranking': []},
+    );
+    await pasarSegundos(tester, 1);
+
+    expect(find.text('El anfitrión cerró la sala.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('boton-como-va')), findsNothing);
+  });
+
   group('"Cómo va" se abre sin desbordarse', () {
     for (final MapEntry(key: nombre, value: tamano) in tamanosDePantalla.entries) {
       testWidgets('en $nombre', (tester) async {

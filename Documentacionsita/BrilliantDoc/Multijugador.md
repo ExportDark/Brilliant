@@ -71,8 +71,10 @@ puede ganar, ni se lleva el puesto de una zona que llenó en la ronda en que se 
 
 1. **La ronda**, su cuenta regresiva (sin reloj contra bots) y **mis puntos** ("Tú: 12 de
    26"). Si falta lugar se achican, la ronda menos que los puntos.
-2. **Los tableros de los demás** (`tableros_de_los_demas.dart`), en una fila, en el orden
-   de la sala (no se reordenan solos). Cada uno, en una ficha de cartón: su tablero chico,
+2. **Los tableros de los demás** (`tableros_de_los_demas.dart`), en una fila, **ordenados
+   por puntos de izquierda a derecha**, como el marcador (`compararPorPuntos`). Cuando
+   cambia el orden, cada ficha se desliza a su lugar (0,32 s; con "Quitar animaciones", sin
+   moverse). Cada uno, en una ficha de cartón: su tablero chico,
    el nombre (con el robot si es bot, tachado si se fue), los puntos y si ya jugó la ronda
    (palomita o reloj de arena; si se fue, el ícono de salida). Se achican para que entren
    hasta 5 en una fila a 320 px. **Tocar uno abre su tablero en grande**.
@@ -84,7 +86,12 @@ partida con su nombre, sus puntos, cuántas casillas lleva, su tablero con **sus
 (lo ya jugado, sin la ronda en curso, ver [[#El tablero chico de cada uno (2026-11-17)]]),
 lo de la última ronda resaltado y sus zonas llenas. Se pone al día solo mientras está
 abierto: al terminar la ronda aparece su número nuevo. En el resultado, el tablero chico de
-cada fila también se abre.
+cada fila también se abre. Con un servidor que todavía no manda los números, dibuja su tablero chico en grande y
+dice "Este servidor todavía no manda los números.". Si ese jugador (o la sala) ya no está,
+se cierra solo; "Cómo va", igual.
+
+**El título de la barra**, en la partida y el resultado, es el nombre del mapa ("Nivel 4"),
+contra bots, en la WiFi y en línea; en el lobby, "Multijugador".
 
 **"Cómo va"** (`hoja_como_va.dart`, el ícono de barras junto a "Reglas"): una hoja que sube
 desde abajo, viva, con el **marcador**, **"Lo que pasó"** (cada zona llena, de la más nueva a
@@ -92,10 +99,13 @@ la más vieja: "Ronda 7 · Lola llenó una zona verde: 1.º, +5"; sale de los pu
 zona, así se ve entera aunque uno entre a mitad de la partida) y las **zonas**. Al terminar
 dice "Cómo quedó", sin el marcador, que ya está en el resultado.
 
-**El aviso de zona** (`avisos_de_zona.dart`): cuando alguien llena una zona, un recuadro
-amarillo arriba lo dice ("Paco llenó una zona roja: 2.º, +4", "Llenaste…", o "…: 4.º, sin
-puntos"), encima de la partida sin mover nada ni poder tocarse, y se va solo a los 2,5 s. Si
-se llenan varias en la misma ronda, salen de a una. Mientras dura, esa zona **parpadea** en
+**El aviso de zona** (`avisos_de_zona.dart`): cuando alguien llena una zona, un popup
+rápido lo dice ("Paco llenó una zona roja: 2.º, +4", "Llenaste…", o "…: 4.º, sin puntos"):
+una píldora amarilla de una línea **encima de la línea de indicación**, entre los tableros
+de los demás y el mío (`PildoraDeAviso`). No tapa los puntos, el reloj ni ningún tablero,
+no mueve nada ni se puede tocar, aparece con un pop y se va sola a los 2 s. Si se llenan
+varias en la misma ronda, salen de a una; el detalle queda en "Lo que pasó". Hasta el
+2026-11-21 era un recuadro arriba, que tapaba la ronda, el reloj y mis puntos. Mientras dura, esa zona **parpadea** en
 el tablero chico de quien la llenó (tres veces, y queda marcada hasta que se va el aviso;
 con "Quitar animaciones", marcada sin parpadear). Se detecta comparando los puestos de cada
 zona con los que ya se vieron: al entrar a una sala (o retomarla) no se avisa lo que ya
@@ -133,8 +143,9 @@ El **tablero chico** de cada jugador (`tablero_chico.dart`, un solo `CustomPaint
 desde el 2026-11-21, arriba de mi tablero (el de los demás) y en cada fila del resultado.
 Antes iba en cada fila del marcador. Se escala al lado que le toca (`lado`):
 
-- las casillas **ocupadas** con el color pleno de su zona y las **vacías** aclaradas hacia
-  el cartón, para que se distingan por la claridad y no solo por el color;
+- las casillas **ocupadas** con el color pleno de su zona y **un punto oscuro al centro**,
+  como una ficha puesta (desde el 2026-11-21: sin él, en un celular costaba ver cuáles
+  eran), y las **vacías** muy aclaradas hacia el cartón;
 - sin los números (el tablero chico es muy chico para ellos). Hasta el 2026-11-21 la sala
   mandaba solo los nombres de las casillas (`ocupadas`); desde entonces manda también sus
   números (`numeros`), para ver el tablero de otro en grande;

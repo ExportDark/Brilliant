@@ -9,6 +9,7 @@ import '../../../multijugador/sala_state.dart';
 import '../../tema.dart';
 import '../../widgets/tablero_widget.dart';
 import 'marcador.dart';
+import 'tablero_chico.dart';
 import 'textos_multijugador.dart';
 
 /// Abre el tablero de [usuario] en grande, encima de la partida.
@@ -43,7 +44,14 @@ class DetalleDelTablero extends StatelessWidget {
         final sala = state.vista;
         final jugador = sala?.jugadores.where((j) => j.usuario == usuario).firstOrNull;
         final mapa = mapas.where((m) => m.nivel == sala?.nivel).firstOrNull;
-        if (sala == null || jugador == null || mapa == null) return const SizedBox.shrink();
+        if (sala == null || jugador == null || mapa == null) {
+          // La sala (o ese jugador) ya no está: el detalle se cierra solo, en vez de
+          // quedar vacío con la pantalla tapada.
+          cerrarSiSigueAbierta(context);
+          return const SizedBox.shrink();
+        }
+        // Un servidor viejo manda las casillas ocupadas, pero no sus números.
+        final sinNumeros = jugador.ocupadas.any((c) => !jugador.numeros.containsKey(c));
 
         final tablero = Tablero.desdeMapa(mapa).conValores({
           for (final MapEntry(:key, :value) in jugador.numeros.entries)
@@ -99,12 +107,31 @@ class DetalleDelTablero extends StatelessWidget {
                     style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
                   ),
                   const SizedBox(height: 12),
-                  TableroWidget(
-                    tablero: tablero,
-                    numeroResaltadoEn: (posicion) => posicion == ultima,
-                  ),
+                  if (sinNumeros) ...[
+                    LayoutBuilder(
+                      builder: (context, restricciones) => Center(
+                        child: TableroChico(
+                          mapa: mapa,
+                          usuario: jugador.usuario,
+                          ocupadas: jugador.ocupadas.toSet(),
+                          ultima: jugador.ultima,
+                          lado: restricciones.maxWidth,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'Este servidor todavía no manda los números.',
+                      key: const ValueKey('sin-numeros'),
+                      style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
+                    ),
+                  ] else
+                    TableroWidget(
+                      tablero: tablero,
+                      numeroResaltadoEn: (posicion) => posicion == ultima,
+                    ),
                   const SizedBox(height: 10),
-                  if (ultima != null)
+                  if (ultima != null && !sinNumeros)
                     Text(
                       'Resaltado, lo que anotó en la última ronda.',
                       style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
@@ -150,4 +177,14 @@ class DetalleDelTablero extends StatelessWidget {
       },
     );
   }
+}
+
+/// Cierra la ruta (el diálogo o la hoja) en la que está [context], después de este cuadro,
+/// si sigue abierta: cuando lo que mostraba ya no existe.
+void cerrarSiSigueAbierta(BuildContext context) {
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!context.mounted) return;
+    final ruta = ModalRoute.of(context);
+    if (ruta != null && ruta.isActive) Navigator.of(context).removeRoute(ruta);
+  });
 }

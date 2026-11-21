@@ -222,9 +222,7 @@ class _Cuerpo extends StatelessWidget {
                         // En el inicio en línea no hay pantalla de abajo: dentro de una
                         // sala, la flecha se pone a mano.
                         leading: esInicio && _enUnaSala(state) ? const BackButton() : null,
-                        title: Text(
-                          _enElInicio(context, state) ? 'Brilliant' : 'Multijugador',
-                        ),
+                        title: Text(_titulo(context, state)),
                         actions: [
                           // En el inicio en línea, sin sala: la cuenta. En una sala no,
                           // para no cerrar la sesión a mitad de una partida.
@@ -308,6 +306,21 @@ class _Cuerpo extends StatelessWidget {
         );
       },
     );
+  }
+
+  /// El título de la barra: en el inicio en línea, "Brilliant"; en la partida y el
+  /// resultado, el nombre del mapa ("Nivel 4"), contra bots, en la WiFi y en línea; si no,
+  /// "Multijugador".
+  static String _titulo(BuildContext context, SalaState state) {
+    if (_enElInicio(context, state)) return 'Brilliant';
+    final sala = state.vista;
+    if (state.enSala &&
+        sala != null &&
+        (sala.estado == EstadoDeSala.jugando || sala.estado == EstadoDeSala.terminada)) {
+      final mapa = mapas.where((m) => m.nivel == sala.nivel).firstOrNull;
+      if (mapa != null) return mapa.nombre;
+    }
+    return 'Multijugador';
   }
 
   /// Si es el inicio en línea y no se está en ninguna sala.

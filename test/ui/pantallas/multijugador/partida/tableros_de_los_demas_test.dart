@@ -1,3 +1,4 @@
+import 'package:brilliant/multijugador/modelos.dart';
 import 'package:brilliant/ui/pantallas/multijugador/tablero_chico.dart';
 import 'package:brilliant/ui/widgets/celda_widget.dart';
 import 'package:brilliant/ui/widgets/tablero_widget.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../multijugador/ayudantes_salas.dart';
+import '../../../animacion/ayudantes_animacion.dart';
 import '../../ayudantes_pantallas.dart';
 
 const _iniciales = {'E1': 1, 'A3': 3, 'C4': 4, 'F5': 5, 'B6': 6, 'E7': 2};
@@ -42,7 +44,63 @@ void main() {
     expect(find.byKey(const ValueKey('zona-10')), findsNothing);
   });
 
-  testWidgets('Van en el orden de la sala, sin mí, aunque cambien los puntos', (tester) async {
+  VistaDeSala conPuntos(int version, Map<String, int> puntos) => vistaDePrueba(
+        version: version,
+        estado: 'jugando',
+        ronda: version,
+        dados: const [1, 3],
+        tablero: _iniciales,
+        jugadores: [
+          jugadorJson('ana', anfitrion: true),
+          for (final MapEntry(:key, :value) in puntos.entries) jugadorJson(key, puntos: value),
+        ],
+      );
+
+  double xDe(WidgetTester tester, String usuario) =>
+      tester.getTopLeft(find.byKey(ValueKey('tablero-de-$usuario'))).dx;
+
+  testWidgets('Van ordenados por puntos, de izquierda a derecha, sin mí; cuando cambian los '
+      'puntos, se reordenan deslizándose', (tester) async {
+    final salas = SalasFalsas();
+    await abrirMultijugador(tester, salas);
+    await crearSala(tester, salas, conPuntos(4, {'beto': 2, 'carla': 9, 'dani': 5}));
+
+    expect(find.byKey(const ValueKey('tablero-de-ana')), findsNothing);
+    expect(xDe(tester, 'carla'), lessThan(xDe(tester, 'dani')));
+    expect(xDe(tester, 'dani'), lessThan(xDe(tester, 'beto')));
+    final primerLugar = xDe(tester, 'carla');
+    final ultimoLugar = xDe(tester, 'beto');
+
+    // beto pasa adelante: se desliza, no salta.
+    salas.vista = conPuntos(5, {'beto': 12, 'carla': 9, 'dani': 5});
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    final enCamino = xDe(tester, 'beto');
+    expect(enCamino, lessThan(ultimoLugar));
+    expect(enCamino, greaterThan(primerLugar), reason: 'a mitad de camino');
+
+    await tester.pumpAndSettle();
+    expect(xDe(tester, 'beto'), primerLugar);
+    expect(xDe(tester, 'carla'), lessThan(xDe(tester, 'dani')));
+  });
+
+  testWidgets('Con "Quitar animaciones", cambian de lugar sin deslizarse', (tester) async {
+    conMovimientoReducido(tester);
+    final salas = SalasFalsas();
+    await abrirMultijugador(tester, salas);
+    await crearSala(tester, salas, conPuntos(4, {'beto': 2, 'carla': 9}));
+    final primerLugar = xDe(tester, 'carla');
+
+    salas.vista = conPuntos(5, {'beto': 12, 'carla': 9});
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 20));
+
+    expect(xDe(tester, 'beto'), primerLugar);
+  });
+
+  testWidgets('Las casillas ocupadas llevan un punto, y las vacías no', (tester) async {
     final salas = SalasFalsas();
     await abrirMultijugador(tester, salas);
     await crearSala(
@@ -50,23 +108,31 @@ void main() {
       salas,
       vistaDePrueba(
         estado: 'jugando',
-        ronda: 4,
+        ronda: 2,
         dados: const [1, 3],
         tablero: _iniciales,
         jugadores: [
           jugadorJson('ana', anfitrion: true),
-          jugadorJson('beto', puntos: 2),
-          jugadorJson('carla', puntos: 9),
-          jugadorJson('dani', puntos: 5),
+          jugadorJson('beto', ocupadas: [..._iniciales.keys, 'D1']),
         ],
       ),
     );
 
-    double xDe(String usuario) =>
-        tester.getTopLeft(find.byKey(ValueKey('tablero-de-$usuario'))).dx;
-    expect(find.byKey(const ValueKey('tablero-de-ana')), findsNothing);
-    expect(xDe('beto'), lessThan(xDe('carla')));
-    expect(xDe('carla'), lessThan(xDe('dani')));
+    var puntos = 0;
+    expect(
+      tester.renderObject(
+        find.descendant(
+          of: find.byKey(const ValueKey('tablero-chico-beto')),
+          matching: find.byType(CustomPaint),
+        ),
+      ),
+      paints
+        ..everything((metodo, _) {
+          if (metodo == #drawCircle) puntos++;
+          return true;
+        }),
+    );
+    expect(puntos, 7, reason: 'uno por cada casilla ocupada');
   });
 
   testWidgets('Un bot lleva su robot, y el de quien se fue va apagado', (tester) async {
@@ -197,6 +263,64 @@ void main() {
 
     expect(_detalle, findsOneWidget);
     expect(_numeroEnElDetalle(tester, 'B6'), 6);
+  });
+
+  testWidgets('Con un servidor que no manda los números, el detalle dibuja su tablero chico '
+      'en grande y lo dice', (tester) async {
+    final salas = SalasFalsas();
+    await abrirMultijugador(tester, salas);
+    final beto = jugadorJson('beto', ocupadas: [..._iniciales.keys, 'D1'])..remove('numeros');
+    await crearSala(
+      tester,
+      salas,
+      vistaDePrueba(
+        estado: 'jugando',
+        ronda: 2,
+        dados: const [1, 3],
+        tablero: _iniciales,
+        jugadores: [jugadorJson('ana', anfitrion: true), beto],
+      ),
+    );
+
+    await tocar(tester, find.byKey(const ValueKey('tablero-de-beto')));
+
+    expect(find.descendant(of: _detalle, matching: find.byKey(const ValueKey('sin-numeros'))), findsOneWidget);
+    final grande = tester.widget<TableroChico>(
+      find.descendant(of: _detalle, matching: find.byType(TableroChico)),
+    );
+    expect(grande.ocupadas, {..._iniciales.keys, 'D1'});
+    expect(find.descendant(of: _detalle, matching: find.byType(CeldaWidget)), findsNothing);
+  });
+
+  testWidgets('Si ese jugador ya no está en la sala, el detalle se cierra solo', (tester) async {
+    final salas = SalasFalsas();
+    await abrirMultijugador(tester, salas);
+    await crearSala(
+      tester,
+      salas,
+      vistaDePrueba(
+        estado: 'jugando',
+        ronda: 2,
+        dados: const [1, 3],
+        tablero: _iniciales,
+        jugadores: [jugadorJson('ana', anfitrion: true), jugadorJson('beto'), jugadorJson('carla')],
+      ),
+    );
+    await tocar(tester, find.byKey(const ValueKey('tablero-de-carla')));
+    expect(_detalle, findsOneWidget);
+
+    salas.vista = vistaDePrueba(
+      version: 9,
+      estado: 'jugando',
+      ronda: 3,
+      dados: const [2, 5],
+      tablero: _iniciales,
+      jugadores: [jugadorJson('ana', anfitrion: true), jugadorJson('beto')],
+    );
+    await pasarSegundos(tester, 1);
+
+    expect(_detalle, findsNothing);
+    expect(find.byType(TableroWidget), findsOneWidget, reason: 'la partida sigue, sin nada encima');
   });
 
   group('Cinco tableros caben en una fila y el detalle se abre sin desbordarse', () {

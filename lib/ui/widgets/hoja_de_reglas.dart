@@ -100,7 +100,7 @@ class HojaDeReglas extends StatelessWidget {
                   Text(
                     '${meta == null ? 'Cada' : 'Gana el primero que llegue a $meta puntos: cada'} '
                     'zona da puntos al que la llena primero, segundo y tercero. Cuánto da cada '
-                    'una está en "Cómo va", arriba.',
+                    'una está en "Cómo va", durante la partida.',
                     key: const ValueKey('reglas-de-los-puntos'),
                     style: textos.bodyMedium?.copyWith(
                       color: Paleta.tintaSuave,

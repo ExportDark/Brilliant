@@ -8,8 +8,9 @@ import '../../tema.dart';
 
 /// El tablero chico de un jugador: qué casillas tiene ocupadas, sin los números (no
 /// caben; en grande se ven en el detalle de su tablero). Las ocupadas van con el color
-/// pleno de su zona; las vacías, aclaradas hacia el cartón, así se distinguen por la
-/// claridad y no solo por el color. La que ocupó en la última ronda lleva un aro amarillo,
+/// pleno de su zona y **un punto oscuro al centro**, como una ficha puesta; las vacías,
+/// muy aclaradas hacia el cartón. Así se distinguen aunque el tablero sea chiquito, por el
+/// punto y por la claridad, y no solo por el color. La que ocupó en la última ronda lleva un aro amarillo,
 /// dibujado sobre la tinta de alrededor para que se vea aunque la casilla sea amarilla.
 ///
 /// Con [resaltadas] (la zona que acaba de llenar), esas casillas llevan un aro claro que
@@ -59,7 +60,10 @@ class TableroChico extends StatefulWidget {
   /// El color de una casilla de una zona de color [zona]: pleno si está ocupada, y si no,
   /// aclarado hacia el cartón.
   static Color colorDeCasilla(Color zona, {required bool ocupada}) =>
-      ocupada ? zona : Color.lerp(zona, Paleta.cartonClaro, 0.72)!;
+      ocupada ? zona : Color.lerp(zona, Paleta.cartonClaro, 0.78)!;
+
+  /// El radio del punto de una casilla ocupada, sin escalar.
+  static const radioDelPunto = celda * 0.2;
 
   /// Cuánto dura el parpadeo: tres veces, prendido y apagado.
   static const duracionDelParpadeo = Duration(milliseconds: 1200);
@@ -213,6 +217,10 @@ class _PintorDelTableroChico extends CustomPainter {
             ocupada: ocupadas.contains(celda.notacion),
           ),
       );
+      if (ocupadas.contains(celda.notacion)) {
+        // El punto de la ficha puesta: en tinta, que se ve sobre todos los colores.
+        canvas.drawCircle(rect.center, TableroChico.radioDelPunto, Paint()..color = Paleta.tinta);
+      }
       if (celda.notacion == ultima) marco = rect;
       if (resaltadas.contains(celda.notacion)) zona.add(rect);
     }

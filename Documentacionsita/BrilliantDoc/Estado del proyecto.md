@@ -100,6 +100,9 @@ Ver también: [[Cómo trabajar en el proyecto]] · [[Arquitectura general]] · [
       tablero de otro. Jugable, sin diseño. Ver [[Multijugador]]
 - [x] **Puntos del multijugador** (2026-11-10) — la tabla por mapa y color, por puesto en
       que se llena cada zona. Ver [[Puntuación]]
+- [x] **La partida se entiende mejor** (2026-11-21) — tableros chicos con un punto en las
+      ocupadas y ordenados por puntos; el aviso de zona, un popup sobre la indicación; el
+      nombre del mapa en la barra
 - [x] **Fluidez** (2026-11-21) — los bots piensan en otro isolate, y la partida ya no se
       redibuja entera cada segundo. Ver [[Multijugador#Fluidez (2026-11-21)]]
 - [x] **La partida reordenada** (2026-11-21) — arriba, los tableros de los demás (tocar uno
@@ -179,7 +182,7 @@ Ver también: [[Cómo trabajar en el proyecto]] · [[Arquitectura general]] · [
 
 **Ya se puede jugar sin conexión y en línea**, en la PC (web) y en un teléfono Android.
 Sin conexión: contra bots y (en Android) en esta WiFi. En línea, de 2 a 6 jugadores con
-puntos por zona. 981 tests de la app y 1113 del servidor, todos pasando, más 18 que
+puntos por zona. 989 tests de la app y 1113 del servidor, todos pasando, más 18 que
 juegan contra el servidor de verdad.
 
 ## Qué falta

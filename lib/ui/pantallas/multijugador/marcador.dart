@@ -349,6 +349,16 @@ class _Puesto extends StatelessWidget {
   }
 }
 
+/// El orden del marcador (y de los tableros de los demás): los que siguen jugando primero;
+/// después, el que tiene más puntos, más primeros puestos y, si empatan en todo, por nombre.
+int compararPorPuntos(JugadorEnSala a, JugadorEnSala b) {
+  if (a.activo != b.activo) return a.activo ? -1 : 1;
+  final porPuntos = b.puntos.compareTo(a.puntos);
+  if (porPuntos != 0) return porPuntos;
+  final porPrimeros = b.primeros.compareTo(a.primeros);
+  return porPrimeros != 0 ? porPrimeros : a.usuario.compareTo(b.usuario);
+}
+
 /// El color de zona de un nombre que manda el servidor ("azul", "naranja"…).
 ColorZona? colorDeZona(String color) =>
     ColorZona.values.where((c) => c.name == color).firstOrNull;
@@ -387,14 +397,7 @@ class Marcador extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorPorZona = {for (final z in zonas) z.id: colorDeZona(z.color)};
-    final ordenados = [...jugadores]
-      ..sort((a, b) {
-        if (a.activo != b.activo) return a.activo ? -1 : 1;
-        final porPuntos = b.puntos.compareTo(a.puntos);
-        if (porPuntos != 0) return porPuntos;
-        final porPrimeros = b.primeros.compareTo(a.primeros);
-        return porPrimeros != 0 ? porPrimeros : a.usuario.compareTo(b.usuario);
-      });
+    final ordenados = [...jugadores]..sort(compararPorPuntos);
     final puestos = puestosConEmpates(
       ordenados,
       (j) => (j.activo, j.puntos, j.primeros),

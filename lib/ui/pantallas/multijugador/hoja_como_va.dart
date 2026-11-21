@@ -6,6 +6,7 @@ import '../../../multijugador/sala_bloc.dart';
 import '../../../multijugador/sala_state.dart';
 import '../../tema.dart';
 import 'lo_que_paso.dart';
+import 'detalle_del_tablero.dart';
 import 'marcador.dart';
 import 'panel_de_zonas.dart';
 
@@ -56,7 +57,11 @@ class HojaComoVa extends StatelessWidget {
       buildWhen: (antes, ahora) => !identical(antes.vista, ahora.vista),
       builder: (context, state) {
         final sala = state.vista;
-        if (sala == null) return const SizedBox.shrink();
+        if (sala == null) {
+          // La sala ya no está: la hoja se cierra sola, en vez de quedar vacía.
+          cerrarSiSigueAbierta(context);
+          return const SizedBox.shrink();
+        }
         final terminada = sala.estado == EstadoDeSala.terminada;
 
         return ConstrainedBox(

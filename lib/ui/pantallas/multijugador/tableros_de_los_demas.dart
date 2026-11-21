@@ -4,17 +4,21 @@ import 'package:flutter/material.dart';
 
 import '../../../modelo/mapa.dart';
 import '../../../multijugador/modelos.dart';
+import '../../animacion/cartoon.dart';
 import '../../tema.dart';
 import 'avisos_de_zona.dart';
 import 'detalle_del_tablero.dart';
+import 'marcador.dart';
 import 'tablero_chico.dart';
 import 'textos_multijugador.dart';
 
-/// Los tableros chicos de los demás, en una fila arriba de mi tablero, en el orden de la
-/// sala (no se reordenan solos). Cada uno con su nombre, sus puntos, si ya jugó la ronda
-/// (✓ o reloj de arena), el robot si es un bot, y apagado si se fue. Se achican para que
-/// entren hasta 5 en una fila, también en un celular de 320. Tocar uno abre su tablero en
-/// grande ([mostrarTableroDe]).
+/// Los tableros chicos de los demás, en una fila arriba de mi tablero, **ordenados por
+/// puntos de izquierda a derecha** (como el marcador: [compararPorPuntos]). Cuando cambia el
+/// orden, cada ficha se desliza a su lugar, sin saltos; con "Quitar animaciones", cambia de
+/// lugar sin moverse. Cada una con su nombre, sus puntos, si ya jugó la ronda (✓ o reloj de
+/// arena), el robot si es un bot, y apagada si se fue. Se achican para que entren hasta 5
+/// en una fila, también en un celular de 320. Tocar una abre su tablero en grande
+/// ([mostrarTableroDe]).
 ///
 /// Mientras se avisa que alguien llenó una zona ([AvisosDeZona]), esa zona parpadea en su
 /// tablero chico.
@@ -27,25 +31,58 @@ class TablerosDeLosDemas extends StatelessWidget {
   static const _separacion = 8.0;
   static const _anchoMaximo = 96.0;
 
+  /// Cuánto tarda una ficha en deslizarse a su lugar nuevo.
+  static const deslizamiento = Duration(milliseconds: 320);
+
   @override
   Widget build(BuildContext context) {
     final aviso = AvisosDeZona.actual(context);
+    final ordenados = [...jugadores]..sort(compararPorPuntos);
+    if (ordenados.isEmpty) return const SizedBox.shrink();
+    final duracion = Cartoon.duracion(context, deslizamiento);
 
     return LayoutBuilder(
       builder: (context, restricciones) {
-        final cuantos = math.max(jugadores.length, 1);
+        final cuantos = ordenados.length;
         final ancho = math.min(
           _anchoMaximo,
           (restricciones.maxWidth - _separacion * (cuantos - 1)) / cuantos,
         );
-        return Row(
+        final inicio =
+            (restricciones.maxWidth - (ancho * cuantos + _separacion * (cuantos - 1))) / 2;
+
+        return Stack(
           key: const ValueKey('tableros-de-los-demas'),
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (final (i, jugador) in jugadores.indexed) ...[
-              if (i > 0) const SizedBox(width: _separacion),
-              SizedBox(
+            // Le da el alto a la fila: una ficha igual, invisible, sin claves ni toque. Las
+            // de verdad van encima, en su lugar, y se deslizan cuando cambia el orden.
+            Opacity(
+              opacity: 0,
+              child: IgnorePointer(
+                child: ExcludeSemantics(
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: SizedBox(
+                      width: ancho,
+                      child: _FichaDeJugador(
+                        jugador: ordenados.first,
+                        mapa: mapa,
+                        aviso: null,
+                        conClaves: false,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            for (final (i, jugador) in ordenados.indexed)
+              AnimatedPositioned(
+                key: ValueKey('lugar-de-${jugador.usuario}'),
+                duration: duracion,
+                curve: Curves.easeInOutCubic,
+                left: inicio + i * (ancho + _separacion),
+                top: 0,
+                bottom: 0,
                 width: ancho,
                 child: _FichaDeJugador(
                   jugador: jugador,
@@ -53,7 +90,6 @@ class TablerosDeLosDemas extends StatelessWidget {
                   aviso: aviso?.llena.puesto.usuario == jugador.usuario ? aviso : null,
                 ),
               ),
-            ],
           ],
         );
       },
@@ -66,7 +102,17 @@ class _FichaDeJugador extends StatelessWidget {
   final Mapa mapa;
   final AvisoDeZona? aviso;
 
-  const _FichaDeJugador({required this.jugador, required this.mapa, required this.aviso});
+  /// Sin claves: la ficha invisible que le da el alto a la fila.
+  final bool conClaves;
+
+  const _FichaDeJugador({
+    required this.jugador,
+    required this.mapa,
+    required this.aviso,
+    this.conClaves = true,
+  });
+
+  Key? _clave(String texto) => conClaves ? ValueKey(texto) : null;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +138,7 @@ class _FichaDeJugador extends StatelessWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          key: ValueKey('tablero-de-${jugador.usuario}'),
+          key: _clave('tablero-de-${jugador.usuario}'),
           onTap: () => mostrarTableroDe(context, jugador.usuario),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(4, 5, 4, 4),
@@ -100,7 +146,7 @@ class _FichaDeJugador extends StatelessWidget {
               builder: (context, restricciones) => Column(
                 children: [
                   TableroChico(
-                    key: ValueKey('tablero-chico-${jugador.usuario}'),
+                    key: _clave('tablero-chico-${jugador.usuario}'),
                     mapa: mapa,
                     usuario: jugador.usuario,
                     ocupadas: jugador.ocupadas.toSet(),
@@ -117,7 +163,7 @@ class _FichaDeJugador extends StatelessWidget {
                       if (jugador.esBot) ...[
                         Icon(
                           Icons.smart_toy_outlined,
-                          key: ValueKey('bot-${jugador.usuario}'),
+                          key: _clave('bot-${jugador.usuario}'),
                           size: 12,
                           color: tinta,
                         ),
@@ -143,7 +189,7 @@ class _FichaDeJugador extends StatelessWidget {
                       Flexible(
                         child: Text(
                           '${jugador.puntos} pts',
-                          key: ValueKey('puntos-${jugador.usuario}-${jugador.puntos}'),
+                          key: _clave('puntos-${jugador.usuario}-${jugador.puntos}'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: textos.bodySmall?.copyWith(
@@ -158,7 +204,7 @@ class _FichaDeJugador extends StatelessWidget {
                           jugador.listo
                               ? Icons.check_circle_rounded
                               : Icons.hourglass_empty_rounded,
-                          key: ValueKey('listo-${jugador.usuario}'),
+                          key: _clave('listo-${jugador.usuario}'),
                           size: 13,
                           color: jugador.listo ? Paleta.disponible : Paleta.tintaSuave,
                         )
@@ -166,7 +212,7 @@ class _FichaDeJugador extends StatelessWidget {
                         // Se fue: ya no juega.
                         Icon(
                           Icons.logout_rounded,
-                          key: ValueKey('fuera-${jugador.usuario}'),
+                          key: _clave('fuera-${jugador.usuario}'),
                           size: 13,
                           color: Paleta.tintaSuave,
                         ),

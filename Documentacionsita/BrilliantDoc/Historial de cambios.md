@@ -7,6 +7,20 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
 
 ---
 
+## 2026-11-21 — La partida se entiende mejor
+
+- **Los tableros chicos marcan con un punto las casillas ocupadas** (app), sobre el color
+  de su zona; las vacías, muy claras.
+- **Van ordenados por puntos, de izquierda a derecha**, y se deslizan a su lugar cuando
+  cambia el orden.
+- **El aviso de zona es un popup rápido sobre la línea de indicación**: ya no tapa la
+  ronda, el reloj ni los puntos. Dura 2 s; el detalle está en "Lo que pasó".
+- **La barra dice el nombre del mapa** en la partida y el resultado.
+- El tablero de otro, con un servidor que no manda los números, se ve igual (su tablero
+  chico en grande, y lo dice); el detalle y "Cómo va" se cierran solos si lo que mostraban
+  ya no está. La hoja de reglas ya no dice "arriba" en el reparto, donde no está "Cómo va".
+  Ver [[Multijugador#La partida, de arriba abajo (2026-11-21)]].
+
 ## 2026-11-21 — Fluidez: los bots piensan aparte y la pantalla no se redibuja de más
 
 - **Los bots piensan en otro isolate** (app): el difícil tarda hasta ~50 ms por jugada en
@@ -16,7 +30,7 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
   el vacío de cada mapa se arman una vez; las miniaturas de mapa son un solo pintor; el
   detalle y "Cómo va", solo cuando cambia la sala. Ver [[Multijugador#Fluidez (2026-11-21)]].
 - **Un tablero chico que nacía con su zona resaltada se rompía** (leía `MediaQuery` en
-  `initState`): el parpadeo arranca después.
+  `initState`): el parpadeo arranca después (`d5c80f0`).
 
 ## 2026-11-21 — La partida reordenada: los tableros de los demás, "Cómo va" y los avisos
 
