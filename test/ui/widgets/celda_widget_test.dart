@@ -39,21 +39,16 @@ void main() {
       }
     });
 
-    testWidgets('la posible se ilumina más que la bloqueada, y esta más que la normal', (
-      tester,
-    ) async {
+    testWidgets('se ilumina o no, sin medias tintas: solo hay dos luces, y la posible es '
+        'más clara que la normal', (tester) async {
+      expect(Iluminacion.values, [Iluminacion.normal, Iluminacion.posible]);
       final normal = await _luminancia(tester, const CeldaWidget(celda: _celda));
-      final bloqueada = await _luminancia(
-        tester,
-        const CeldaWidget(celda: _celda, iluminacion: Iluminacion.bloqueada),
-      );
       final posible = await _luminancia(
         tester,
         const CeldaWidget(celda: _celda, iluminacion: Iluminacion.posible),
       );
 
-      expect(posible, greaterThan(bloqueada));
-      expect(bloqueada, greaterThan(normal));
+      expect(posible, greaterThan(normal));
     });
 
     testWidgets('la seleccionada se ilumina igual que una posible', (tester) async {
@@ -69,8 +64,7 @@ void main() {
       expect(seleccionada, posible);
     });
 
-    testWidgets('las encendidas llevan aro de cartón y borde de ficha; la bloqueada y la '
-        'normal no', (
+    testWidgets('las encendidas llevan aro de cartón y borde de ficha; la normal no', (
       tester,
     ) async {
       for (final encendida in [
@@ -82,12 +76,7 @@ void main() {
         expect(decoracion.boxShadow, isNotEmpty);
       }
 
-      for (final apagada in [
-        const CeldaWidget(celda: _celda),
-        const CeldaWidget(celda: _celda, iluminacion: Iluminacion.bloqueada),
-      ]) {
-        expect((await _decoracion(tester, apagada)).boxShadow, isNull);
-      }
+      expect((await _decoracion(tester, const CeldaWidget(celda: _celda))).boxShadow, isNull);
     });
 
     testWidgets('el número resaltado va oscuro sobre un círculo claro', (tester) async {

@@ -56,8 +56,7 @@ void main() {
         TableroWidget(
           tablero: Tablero.mapaOriginal(),
           iluminacionDe: (posicion) => switch (posicion.notacion) {
-            'A2' => Iluminacion.posible,
-            'C2' => Iluminacion.bloqueada,
+            'A2' || 'C2' => Iluminacion.posible,
             _ => Iluminacion.normal,
           },
         ),
@@ -67,7 +66,7 @@ void main() {
         for (final celda in tester.widgetList<CeldaWidget>(find.byType(CeldaWidget)))
           if (celda.iluminacion != Iluminacion.normal) celda.celda.posicion.notacion: celda.iluminacion,
       };
-      expect(iluminadas, {'A2': Iluminacion.posible, 'C2': Iluminacion.bloqueada});
+      expect(iluminadas, {'A2': Iluminacion.posible, 'C2': Iluminacion.posible});
     });
 
     testWidgets('solo las casillas indicadas resaltan su número', (tester) async {

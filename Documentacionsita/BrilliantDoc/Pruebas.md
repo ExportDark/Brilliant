@@ -1,7 +1,7 @@
 # Pruebas
 
 Cómo está probado el proyecto: qué cubre cada carpeta de `test/`, cómo están organizadas
-las pruebas y qué se aprendió de ellas. 937 tests, todos pasando, más 18 que hablan con el
+las pruebas y qué se aprendió de ellas. 946 tests, todos pasando, más 18 que hablan con el
 servidor de verdad y solo corren si se piden (2026-11-21). El servidor tiene los suyos
 (1113, ver abajo).
 
@@ -28,7 +28,7 @@ Si `flutter test` vuelve a fallar por el Application Control de Windows,
 | `test/juego/` | 57 | `PreparacionBloc`, `evaluarJugada` / `hayJugada` y las casillas exactas donde se puede anotar |
 | `test/cuenta/` | 164 (+4) | Las reglas del usuario y la contraseña, `ClienteCuentas` (cada pedido y cada error), `ServidorCubit` (revisar, buscar en la red, elegir, volver a revisar solo), `SesionBloc` (abrir, entrar, crear, salir, borrar, cuando el servidor se mudó, el latido y la sesión en otro aparato), leer la dirección que escribe el jugador y, si se pide, las pruebas contra el servidor de verdad |
 | `test/multijugador/` | 171 (+14) | El motor de salas del celular (`motor/`), los bots (`bots/`) y la sala de la WiFi por HTTP en `localhost` (`lan/`); los modelos que manda el servidor, `ClienteSalas` (cada ruta y cada error, con `MockClient`), `SalaBloc` (preguntar cada segundo, reconectando, conexión perdida, sala que desapareció o que cerró el anfitrión, doble toque…) y el reloj que no depende de la hora del teléfono; y, si se pide, partidas contra el servidor de verdad |
-| `test/ui/` | 410 | `CeldaWidget`, `TableroWidget`, `DadoWidget`, el tema, el inicio sin conexión, la pantalla de preparación, las de cuenta (con la lista de servidores, el usuario recordado, los mensajes y los dos modos), contra bots, en esta WiFi, el indicador y el diálogo del servidor, las del multijugador, las pantallas en 5 tamaños, del celular chico al escritorio, y el camino feliz de las cuentas por la pantalla |
+| `test/ui/` | 419 | `CeldaWidget`, `TableroWidget`, `DadoWidget`, el tema, el inicio sin conexión, la pantalla de preparación, las de cuenta (con la lista de servidores, el usuario recordado, los mensajes y los dos modos), contra bots, en esta WiFi, el indicador y el diálogo del servidor, las del multijugador, las pantallas en 5 tamaños, del celular chico al escritorio, y el camino feliz de las cuentas por la pantalla |
 | `test/herramientas/` | 6 | Que los JSON que se copian al servidor (`tool/exportado/`) coincidan con lo que generaría el código de hoy, y que los casos de salas cubran los 4 mapas, cómo termina una partida y cada rechazo |
 | `test/main/` | 3 | Que la app arranque en el inicio sin conexión (contra bots o en la WiFi), en el inicio en línea con la sesión de la cuenta, y en "Entrar" sin ninguna |
 
@@ -145,6 +145,9 @@ Las reglas nuevas tienen su archivo, como las demás: `reglas/regla_rango_test.d
 | `ui/animacion/explicacion_sin_movimiento_test.dart` | La explicación aparece con un fundido; con movimiento reducido aparece y se va de una vez (2 casos) |
 | `ui/widgets/tablero/casilla_tocable_es_un_solo_elemento_test.dart` | Para el lector de pantalla, una casilla tocable es un solo elemento con su número y la acción de tocar, y tocarla ahí llega a la casilla; una que no responde no se ofrece (2 casos; sin el arreglo el número no tenía la acción) |
 | `ui/widgets/celda/aro_solo_en_iniciales_test.dart` | Solo las casillas iniciales llevan el aro tenue de 2 px, y no es negro |
+| `ui/widgets/celda/estrella_en_las_iniciales_test.dart` | En los 4 mapas, solo las 6 iniciales llevan estrella: en contorno vacías, llenas con su número (así siguen toda la partida); la seleccionada la enciende y las demás no (5 casos, desde el 2026-11-21) |
+| `ui/widgets/tarjeta/estrellas_de_la_tarjeta_test.dart` | Cada tarjeta de mapa lleva las estrellas en sus 6 iniciales, como la tarjeta de verdad |
+| `ui/pantallas/preparacion/la_estrella_y_la_regla_de_la_elegida_test.dart` | En el reparto, la estrella de la casilla que se toca se enciende y queda llena en las que ya tienen número; en el Nivel 4, E1 dice "solo acepta del 4 al 6" y B7 "del 1 al 3", y C3 nada; en el Nivel 1, ninguna (3 casos) |
 | `ui/widgets/celda/numero_legible_sobre_cada_color_test.dart` | `tintaSobre`: el número va en tinta sobre los 7 colores de zona y en cartón sobre un fondo oscuro |
 | `ui/widgets/tablero/sin_coordenadas_test.dart` | El tablero no muestra las letras A–G ni los números 1–7 |
 | `ui/widgets/dado/puntos_segun_el_valor_test.dart` | Del 1 al 6, el dado tiene tantos puntos como su valor y se anuncia como "Dado: N" (6 casos) |

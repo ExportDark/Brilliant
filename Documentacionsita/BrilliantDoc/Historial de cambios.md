@@ -7,6 +7,18 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
 
 ---
 
+## 2026-11-21 — Estrellas en las iniciales y luz sin medias tintas
+
+- **Las casillas iniciales llevan una estrellita** (app), en la esquina de arriba a la
+  derecha, como la de la tarjeta del mapa: en el reparto, en la partida y en las tarjetas.
+  En el reparto, la que se toca la enciende (amarilla). Antes solo tenían un aro oscuro y
+  no se sabía cuáles eran.
+- **El reparto dice la regla de la casilla elegida** si su zona limita los números: "Esta
+  zona naranja solo acepta del 4 al 6." Antes los números se apagaban sin explicar.
+- **Una casilla se ilumina o no**: se quitó la luz a medias de las que la regla de su zona
+  rechazaba (`Iluminacion.bloqueada`). Al tocarlas, igual se explica por qué no. Ver
+  [[Interfaz del tablero]].
+
 ## 2026-11-21 — El inicio sin conexión: contra bots y en esta WiFi
 
 - **El inicio sin conexión tiene dos opciones** (app): "Contra bots" y "En esta WiFi",
@@ -15,7 +27,7 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
   un bot. Se borraron `PartidaBloc`, la partida sola, "Elige un mapa" como inicio y sus
   pruebas (quedan en git); el reparto queda solo para las salas, y la hoja de reglas
   siempre explica los puntos. Las pruebas de la pantalla de la partida que también valían
-  en una sala se mudaron allá. Ver [[Modos de juego]] y [[Turnos y jugadas]].
+  en una sala se mudaron allá. Ver [[Modos de juego]] y [[Turnos y jugadas]] (`e063792`).
 
 ## 2026-11-20 — En esta WiFi, sin conexión
 

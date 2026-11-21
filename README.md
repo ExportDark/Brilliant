@@ -88,7 +88,7 @@ El APK para teléfonos Android modernos queda en
 ## Tests
 
 ```
-flutter test                                    # los 937 de la app
+flutter test                                    # los 946 de la app
 flutter test --dart-define=CON_SERVIDOR=true test/cuenta/contra_el_servidor_test.dart
 flutter test --dart-define=CON_SERVIDOR=true test/multijugador/contra_el_servidor_test.dart
 ```
@@ -122,9 +122,10 @@ Entidad inmutable que representa una casilla del tablero:
 
 `CeldaWidget` (`lib/ui/widgets/celda_widget.dart`) la renderiza como una ficha redondeada
 del color de su zona, sin borde, con el valor centrado; si es inicial, lleva un aro tenue
-en un tono más oscuro de su color. Para resaltar una casilla se **ilumina**: se aclara
-hacia el blanco. Con `seleccionada` o `Iluminacion.posible` se aclara mucho y queda
-encendida, con aro blanco y brillo; con `Iluminacion.bloqueada`, solo se aclara un poco.
+en un tono más oscuro de su color y una estrellita en la esquina (`EstrellaDeInicial`),
+que se enciende cuando la casilla está elegida en el reparto. Para resaltar una casilla
+se **ilumina**: se aclara hacia el blanco. Con `seleccionada` o `Iluminacion.posible`
+queda encendida, con aro blanco y brillo; si no, nada: no hay luz a medias.
 El cambio es una transición suave. Con `numeroResaltado` el número se ilumina: va en
 tinta oscura sobre un círculo blanco.
 
@@ -327,7 +328,7 @@ flecha de atrás sale de la sala, preguntando antes.
 - Al oprimir Inicio el bloc confirma el reparto y se lo manda a la sala (`alConfirmar`).
   Si la sala no lo recibe, se puede corregir y volver a mandar.
 
-Para asignar un número se toca una casilla inicial (las que tienen aro) y después el
+Para asignar un número se toca una casilla inicial (las que tienen estrella) y después el
 número. La selección salta sola a la siguiente casilla vacía. Qué casilla está
 seleccionada es estado de la pantalla, no del bloc: al reparto no le importa qué se está
 mirando.

@@ -6,35 +6,34 @@ import '../../modelo/celda.dart';
 import '../animacion/cartoon.dart';
 import '../tema.dart';
 
-/// Cuánto se acerca al blanco el color de la zona al iluminar una casilla:
-/// más para las que se pueden usar, poco para las que la regla bloquea.
-const _aclaradoFuerte = 0.4;
-const _aclaradoSuave = 0.25;
+/// Cuánto se acerca al blanco el color de la zona al iluminar una casilla.
+const _aclarado = 0.4;
 
 /// Cuánto más oscuro que la zona es el aro de las casillas iniciales.
 const _oscurecidoDelAro = 0.3;
 
-/// Cómo se resalta una celda mientras se busca dónde anotar el dado.
+/// Cómo se resalta una celda mientras se busca dónde anotar el dado: se ilumina o no, sin
+/// medias tintas (hasta el 2026-11-21, las que la regla de su zona bloqueaba se aclaraban
+/// un poco, y no se entendía).
 enum Iluminacion {
   /// Sin resaltar.
   normal,
 
   /// El número se puede anotar aquí.
   posible,
-
-  /// La casilla está libre, pero la regla de su zona no acepta el número.
-  bloqueada,
 }
 
 /// Representa visualmente una [Celda] como una ficha redondeada del color de
 /// su zona, con el valor anotado (si tiene). Las casillas iniciales llevan un
-/// aro tenue en un tono más oscuro de su propio color.
+/// aro tenue en un tono más oscuro de su propio color y una estrellita en la esquina de
+/// arriba a la derecha ([EstrellaDeInicial]), como la de la tarjeta del mapa, toda la
+/// partida.
 ///
 /// Para resaltar una casilla se ilumina: [seleccionada] (la casilla donde va
 /// a caer el próximo número) e [Iluminacion.posible] se aclaran y además
 /// llevan un aro de cartón con un borde amarillo de ficha por fuera, para que
-/// se vean como una pieza marcada; [Iluminacion.bloqueada] solo se aclara un
-/// poco. El cambio es una transición corta.
+/// se vean como una pieza marcada. La seleccionada, además, enciende su estrella. El
+/// cambio es una transición corta.
 ///
 /// Con [numeroResaltado], el número de la casilla se ilumina: va sobre un
 /// círculo claro. Se usa para las casillas que tienen el número que sacó el
@@ -200,19 +199,11 @@ class _CeldaWidgetState extends State<CeldaWidget>
     );
   }
 
-  double get _aclarado {
-    if (seleccionada || iluminacion == Iluminacion.posible) {
-      return _aclaradoFuerte;
-    }
-    if (iluminacion == Iluminacion.bloqueada) return _aclaradoSuave;
-    return 0;
-  }
-
   @override
   Widget build(BuildContext context) {
     final colorZona = coloresDeZona[celda.color]!;
-    final fondo = Color.lerp(colorZona, Colors.white, _aclarado)!;
     final encendida = seleccionada || iluminacion == Iluminacion.posible;
+    final fondo = encendida ? Color.lerp(colorZona, Colors.white, _aclarado)! : colorZona;
     final numero = Text(
       celda.valor?.toString() ?? '',
       style: TextStyle(
@@ -231,9 +222,30 @@ class _CeldaWidgetState extends State<CeldaWidget>
       dimension: tamano,
       child: AnimatedBuilder(
         animation: _animacion,
-        builder: (context, _) => _conEfecto(
-          _fichaAnimada(colorZona, fondo, encendida, _numeroConEfecto(numero)),
-        ),
+        builder: (context, _) {
+          final ficha = _fichaAnimada(colorZona, fondo, encendida, _numeroConEfecto(numero));
+          if (!celda.esInicial) return _conEfecto(ficha);
+          final lado = tamano * 0.32;
+          return _conEfecto(
+            Stack(
+              fit: StackFit.expand,
+              children: [
+                ficha,
+                Positioned(
+                  top: tamano * 0.02,
+                  right: tamano * 0.02,
+                  width: lado,
+                  height: lado,
+                  child: EstrellaDeInicial(
+                    encendida: seleccionada,
+                    llena: celda.valor != null,
+                    color: tintaSobre(fondo),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -277,6 +289,52 @@ class _CeldaWidgetState extends State<CeldaWidget>
       child: numeroResaltado
           ? _NumeroResaltado(tamano: tamano * 0.68, child: numero)
           : numero,
+    );
+  }
+}
+
+/// La estrellita de una casilla inicial. Sin número va en contorno; con número, llena; y
+/// encendida (la casilla elegida en el reparto), llena de amarillo con borde de tinta y un
+/// poco más grande, con un saltito (sin él, con "Quitar animaciones").
+class EstrellaDeInicial extends StatelessWidget {
+  final bool encendida;
+  final bool llena;
+
+  /// El color de la estrella apagada: el que más contraste con el fondo de la casilla.
+  final Color color;
+
+  const EstrellaDeInicial({
+    super.key,
+    required this.encendida,
+    required this.llena,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, restricciones) {
+        final lado = restricciones.biggest.shortestSide;
+        return AnimatedScale(
+          scale: encendida ? 1.25 : 1,
+          duration: Cartoon.duracion(context, Cartoon.encender),
+          curve: curvaDeGoma,
+          alignment: Alignment.topRight,
+          child: encendida
+              ? Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Icon(Icons.star_rounded, size: lado * 1.2, color: Paleta.tinta),
+                    Icon(Icons.star_rounded, size: lado * 0.85, color: Paleta.ficha),
+                  ],
+                )
+              : Icon(
+                  llena ? Icons.star_rounded : Icons.star_outline_rounded,
+                  size: lado,
+                  color: color,
+                ),
+        );
+      },
     );
   }
 }

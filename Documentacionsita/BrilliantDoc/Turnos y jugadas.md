@@ -100,8 +100,8 @@ La pantalla (`vista_partida_en_linea.dart`), de arriba abajo:
 - **El tablero.** Las casillas que tienen el número del dado ancla **iluminan su número**:
   va en tinta oscura sobre un círculo blanco. Las casillas donde se puede anotar (las que
   mandó la sala) quedan encendidas, con aro blanco y brillo (`Iluminacion.posible`); las
-  que están junto al número pero la regla de su zona no deja, apenas
-  (`Iluminacion.bloqueada`, con las reglas de la app). **En el tablero no aparece ninguna ⚓
+  demás, nada: sin luz a medias (hasta el 2026-11-21, las que estaban junto al número pero
+  la regla de su zona no dejaba se aclaraban un poco). **En el tablero no aparece ninguna ⚓
   ni ninguna coordenada.** Ver [[Interfaz del tablero]].
 - **La explicación.** Al tocar una casilla vacía donde no se puede, la línea de arriba del
   tablero dice por qué durante 4 segundos (un punto del color de la zona y el texto, sin

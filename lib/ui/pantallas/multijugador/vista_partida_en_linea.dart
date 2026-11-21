@@ -158,19 +158,10 @@ class _VistaPartidaEnLineaState extends State<VistaPartidaEnLinea>
               !ocupado &&
               jugada != null &&
               tablero.celdaEn(posicion)!.estaVacia,
-          iluminacionDe: (posicion) {
-            if (legales.contains(posicion.notacion)) return Iluminacion.posible;
-            if (!puedeJugar || jugada == null) return Iluminacion.normal;
-            final resultado = evaluarJugada(
-              tablero,
-              posicion,
-              ancla: jugada.ancla,
-              valor: jugada.valor,
-            );
-            return resultado is ReglaRota
-                ? Iluminacion.bloqueada
-                : Iluminacion.normal;
-          },
+          // Se ilumina donde se puede anotar, y nada más: ni a medias.
+          iluminacionDe: (posicion) => legales.contains(posicion.notacion)
+              ? Iluminacion.posible
+              : Iluminacion.normal,
           numeroResaltadoEn: (posicion) =>
               jugada != null &&
               tablero.celdaEn(posicion)?.valor == jugada.ancla,

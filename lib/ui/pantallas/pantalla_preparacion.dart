@@ -8,6 +8,7 @@ import '../../modelo/mapa.dart';
 import '../../modelo/posicion.dart';
 import '../../modelo/tablero.dart';
 import '../tema.dart';
+import '../widgets/explicacion_de_jugada.dart';
 import '../widgets/hoja_de_reglas.dart';
 import '../widgets/tablero_widget.dart';
 import '../widgets/piezas.dart';
@@ -15,7 +16,7 @@ import '../widgets/piezas.dart';
 /// La pantalla de una sala donde el jugador reparte los números del 1 al 6 entre las
 /// casillas iniciales de [mapa], antes de la primera ronda.
 ///
-/// Se toca una casilla inicial (las que tienen aro) y después un número, o
+/// Se toca una casilla inicial (las que tienen estrella) y después un número, o
 /// "Aleatorio" para que el azar complete lo que falta. El botón "Inicio" solo
 /// se habilita con todas las casillas llenas; al oprimirlo, el reparto va a
 /// [alConfirmar].
@@ -146,7 +147,30 @@ class _VistaPreparacionState extends State<_VistaPreparacion> {
 
   String _indicacion(PreparacionState state) {
     if (state.completa) return '¡Listo! Toca Inicio para empezar.';
-    return 'Toca una casilla con aro y elige su número.';
+    return 'Toca una casilla con estrella y elige su número.';
+  }
+
+  /// Si la zona de la casilla elegida no acepta los 6 números, cuáles acepta: "Esta zona
+  /// naranja solo acepta del 4 al 6.". Si los acepta todos, `null`. Hoy solo pasa en el
+  /// Nivel 4 (E1 y B7), pero sale de la regla, no de una lista.
+  String? _reglaDeLaSeleccionada() {
+    final casilla = _seleccionada;
+    if (casilla == null) return null;
+    final acepta = [
+      for (final valor in valoresPosibles)
+        if (_bloc.admite(casilla, valor)) valor,
+    ];
+    if (acepta.isEmpty || acepta.length == valoresPosibles.length) return null;
+    final color = nombreDeZona(_tableroBase.celdaEn(casilla)!.color);
+    final String cuales;
+    if (acepta.length == 1) {
+      cuales = 'el ${acepta.single}';
+    } else if (acepta.last - acepta.first == acepta.length - 1) {
+      cuales = 'del ${acepta.first} al ${acepta.last}';
+    } else {
+      cuales = '${acepta.sublist(0, acepta.length - 1).join(', ')} o ${acepta.last}';
+    }
+    return 'Esta zona $color solo acepta $cuales.';
   }
 
   /// Cuántos números faltan por repartir, o `null` si ya están todos.
@@ -205,6 +229,18 @@ class _VistaPreparacionState extends State<_VistaPreparacion> {
                           color: Paleta.tintaSuave,
                         ),
                       ),
+                      if (_reglaDeLaSeleccionada() case final regla?) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          regla,
+                          key: const ValueKey('regla-de-la-casilla'),
+                          textAlign: TextAlign.center,
+                          style: textos.bodyMedium?.copyWith(
+                            color: Paleta.tinta,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                       if (_cuantosFaltan(state) case final cuantos?) ...[
                         const SizedBox(height: 2),
                         Text(

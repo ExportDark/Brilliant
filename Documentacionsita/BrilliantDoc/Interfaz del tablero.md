@@ -99,7 +99,15 @@ Como `TableroWidget` se adapta al ancho, las miniaturas se achican solas. Ver
 
 - Cada casilla es una **ficha con esquinas redondeadas** del color de su zona, sin borde.
 - Las 6 casillas iniciales llevan un **aro tenue** de 2 px, en un tono más oscuro de su
-  propio color. En la preparación, "las casillas con aro" son las que se llenan.
+  propio color, y desde el 2026-11-21 una **estrellita** en la esquina de arriba a la
+  derecha (`EstrellaDeInicial`), como la estrellita de la tarjeta del mapa: así se sabe
+  cuáles son en el reparto, en la partida, en las tarjetas y en el tablero de otro. Antes
+  solo estaba el aro, y no se notaba cuáles eran.
+  - Sin número, la estrella va en contorno; con número, llena. Va en tinta o en cartón,
+    el que más contraste con la casilla (`tintaSobre`).
+  - **La elegida en el reparto la enciende**: llena de amarillo con borde de tinta, un
+    poco más grande y con un saltito (sin él, con "Quitar animaciones").
+  - Ocupa un 32 % de la casilla y no tapa el número.
 - El número va al centro, en Archivo Black, a un 44 % del tamaño de la ficha.
 
 ### Cómo se resalta una casilla
@@ -113,9 +121,13 @@ mientras se explica por qué (`marcada`).
 | Caso | Cuánto se aclara | Aro y borde amarillo | Dónde se usa |
 |---|---|---|---|
 | Normal | nada | no | — |
-| `Iluminacion.posible` | mucho (`_aclaradoFuerte = 0.4`) | sí | Partida: ahí se puede anotar el dado |
-| `Iluminacion.bloqueada` | poco (`_aclaradoSuave = 0.25`) | no | Partida: junto a una casilla con el número del dado ancla, pero la regla de color no lo acepta |
+| `Iluminacion.posible` | mucho (`_aclarado = 0.4`) | sí | Partida: ahí se puede anotar el dado |
 | `seleccionada` | mucho, igual que `posible` | sí | Preparación: la casilla donde va a caer el próximo número |
+
+**Se ilumina o no, sin medias tintas** (desde el 2026-11-21). Hasta entonces, las
+casillas pegadas al número del ancla cuya zona no aceptaba el otro dado se aclaraban un
+poco (`Iluminacion.bloqueada`), y no se entendía si se podía o no. Ahora no se iluminan;
+al tocarlas, igual se explica por qué no.
 
 El cambio es una **transición suave** de 160 ms (`AnimatedContainer`). Solo se animan el
 color y el aro. El tamaño queda fuera de la animación: si se animara, al achicar la

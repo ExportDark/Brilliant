@@ -92,14 +92,19 @@ regresiva (o, sin reloj, el nombre del mapa), y su flecha de atrás sale de la s
 preguntando antes.
 De arriba abajo:
 
-- **"Prepara tu tablero"** y una indicación corta: "Toca una casilla con aro y elige su
-  número." y, en otra línea y en color de acento, cuántos faltan ("Faltan 3", "Falta 1").
-  Con todo repartido dice "¡Listo! Toca Inicio para empezar."
+- **"Prepara tu tablero"** y una indicación corta: "Toca una casilla con estrella y elige
+  su número." y, en otra línea y en color de acento, cuántos faltan ("Faltan 3", "Falta
+  1"). Con todo repartido dice "¡Listo! Toca Inicio para empezar."
+- **La regla de la casilla elegida**, si su zona no acepta los 6 números: "Esta zona
+  naranja solo acepta del 4 al 6." (desde el 2026-11-21). Antes los números se apagaban
+  sin decir por qué. Sale de la regla (`admite`), no de una lista: hoy solo pasa con E1 y
+  B7 del Nivel 4.
 - **El tablero completo**, con lo repartido hasta ahora anotado en cada casilla
   (`tablero.conValores(state.valores)`). Así el jugador ve en qué posición queda cada
   número. **No hay coordenadas ni resumen aparte**: lo repartido se ve directo en el
-  tablero. Solo las 6 casillas iniciales (las que tienen aro) responden al toque, y la
-  seleccionada se ilumina y queda encendida, con aro blanco y brillo. Ver
+  tablero. Solo las 6 casillas iniciales (las que tienen estrella) responden al toque, y
+  la seleccionada se ilumina y queda encendida, con aro blanco y brillo, y **enciende su
+  estrella** (amarilla). Ver
   [[Interfaz del tablero]].
 - **Los números del 1 al 6**, como fichas redondas, siempre en una fila: en un celular
   angosto se achican para caber. Los ya usados en otra casilla salen apagados y no se
@@ -115,7 +120,7 @@ De arriba abajo:
   reparto va a la sala (`alConfirmar`). Si la sala lo acepta, la pantalla se va sola; si no
   le llega, se puede corregir y volver a mandar.
 
-Para asignar, se toca una casilla con aro y luego un número. Después la selección salta
+Para asignar, se toca una casilla con estrella y luego un número. Después la selección salta
 sola a la siguiente casilla vacía, con lo que repartir los 6 son 6 toques de número si se
 sigue el orden.
 

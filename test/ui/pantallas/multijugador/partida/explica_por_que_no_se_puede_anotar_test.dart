@@ -53,15 +53,15 @@ const _iniciales = {'E1': 1, 'A3': 3, 'C4': 4, 'F5': 5, 'B6': 6, 'E7': 2};
 }
 
 void main() {
-  testWidgets('En línea, la casilla que la regla bloquea se ve apagada, y al tocarla se explica '
-      'la regla sin mandar nada; la explicación se va sola', (tester) async {
+  testWidgets('En línea, la casilla que la regla bloquea no se ilumina (ni a medias), y al '
+      'tocarla se explica la regla sin mandar nada; la explicación se va sola', (tester) async {
     final (:vista, :bloqueada) = _rondaConUnaCasillaBloqueada();
     final salas = SalasFalsas();
     await abrirMultijugador(tester, salas);
     await crearSala(tester, salas, vista);
     await tocar(tester, find.byKey(const ValueKey('dado-0')));
 
-    expect(celdaEn(tester, bloqueada).iluminacion, Iluminacion.bloqueada);
+    expect(celdaEn(tester, bloqueada).iluminacion, Iluminacion.normal);
 
     await tocar(tester, casillaTocable(bloqueada));
 

@@ -100,6 +100,10 @@ Ver también: [[Cómo trabajar en el proyecto]] · [[Arquitectura general]] · [
       tablero de otro. Jugable, sin diseño. Ver [[Multijugador]]
 - [x] **Puntos del multijugador** (2026-11-10) — la tabla por mapa y color, por puesto en
       que se llena cada zona. Ver [[Puntuación]]
+- [x] **Estrellas en las casillas iniciales y luz sin medias tintas** (2026-11-21) — las
+      6 iniciales llevan una estrellita toda la partida, que se enciende al elegir la
+      casilla en el reparto; el reparto dice qué números acepta una zona que limita; y
+      una casilla se ilumina o no. Ver [[Interfaz del tablero]]
 - [x] **El inicio sin conexión: contra bots y en esta WiFi** (2026-11-21) — dos opciones,
       sin "Elige un mapa". **Jugar solo se quitó**: no es una forma de jugar; para
       practicar, un bot. Ver [[Modos de juego]]
@@ -164,7 +168,7 @@ Ver también: [[Cómo trabajar en el proyecto]] · [[Arquitectura general]] · [
 
 **Ya se puede jugar sin conexión y en línea**, en la PC (web) y en un teléfono Android.
 Sin conexión: contra bots y (en Android) en esta WiFi. En línea, de 2 a 6 jugadores con
-puntos por zona. 937 tests de la app y 1113 del servidor, todos pasando, más 18 que
+puntos por zona. 946 tests de la app y 1113 del servidor, todos pasando, más 18 que
 juegan contra el servidor de verdad.
 
 ## Qué falta
