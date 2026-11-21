@@ -41,23 +41,38 @@ class PantallaMultijugador extends StatelessWidget {
   /// él, salir cierra la pantalla.
   final VoidCallback? alVolverAlInicio;
 
+  /// Con quién se habla para las salas. Sin él, el de la app (el servidor); sin conexión,
+  /// uno que juega contra la sala dentro del celular.
+  final ClienteSalas? salas;
+
+  /// La sala en la que se empieza, si ya existe (contra bots, o la del celular que hace
+  /// de anfitrión). Sin él, se empieza sin sala.
+  final String? codigoInicial;
+
   const PantallaMultijugador({
     super.key,
     this.intervalo = const Duration(seconds: 1),
     this.ahora,
     this.alVolverAlInicio,
+    this.salas,
+    this.codigoInicial,
   });
 
   @override
   Widget build(BuildContext context) {
+    final codigo = codigoInicial;
     return SalidaDelMultijugador(
       volverAlInicio: alVolverAlInicio,
       child: BlocProvider(
-        create: (_) => SalaBloc(
-          context.read<ClienteSalas>(),
-          intervalo: intervalo,
-          ahora: ahora,
-        ),
+        create: (_) {
+          final bloc = SalaBloc(
+            salas ?? context.read<ClienteSalas>(),
+            intervalo: intervalo,
+            ahora: ahora,
+          );
+          if (codigo != null) bloc.add(SalaRetomada(codigo));
+          return bloc;
+        },
         child: const _Cuerpo(),
       ),
     );

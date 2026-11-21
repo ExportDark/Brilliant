@@ -100,6 +100,10 @@ Ver también: [[Cómo trabajar en el proyecto]] · [[Arquitectura general]] · [
       tablero de otro. Jugable, sin diseño. Ver [[Multijugador]]
 - [x] **Puntos del multijugador** (2026-11-10) — la tabla por mapa y color, por puesto en
       que se llena cada zona. Ver [[Puntuación]]
+- [x] **Las salas dentro del celular** (2026-11-20) — `MotorDeSalas`, un port del motor
+      de salas del servidor que da lo mismo (una prueba de paridad lo exige paso a paso),
+      para jugar sin conexión con las pantallas de siempre. Ver
+      [[Multijugador#Las salas en el celular (2026-11-20)]]
 - [x] **Dos modos: "Sin conexión" y "En línea"** (2026-11-20) — sin conexión se entra solo
       con un nombre y nada queda registrado (Jugar solo); en línea, con la cuenta, el
       inicio es el multijugador del servidor, lo único que a futuro contará para el ELO.

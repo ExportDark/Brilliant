@@ -80,3 +80,22 @@ bool hayJugada(Tablero tablero, {required int ancla, required int valor}) {
         evaluarJugada(tablero, celda.posicion, ancla: ancla, valor: valor) is JugadaValida,
   );
 }
+
+/// Las casillas donde se puede anotar [valor] con el dado ancla en [ancla], en el orden
+/// del tablero (zona por zona). Es `jugadas_legales` del servidor.
+List<Posicion> jugadasLegales(Tablero tablero, {required int ancla, required int valor}) => [
+      for (final celda in tablero.celdas)
+        if (evaluarJugada(tablero, celda.posicion, ancla: ancla, valor: valor) is JugadaValida)
+          celda.posicion,
+    ];
+
+/// Si alguna tirada posible (cualquier ancla y cualquier otro dado) tendría jugada. Cuando
+/// no la hay, el tablero ya no puede avanzar. Es `hay_jugada_posible` del servidor.
+bool hayJugadaPosible(Tablero tablero) {
+  for (var ancla = 1; ancla <= 6; ancla++) {
+    for (var valor = 1; valor <= 6; valor++) {
+      if (hayJugada(tablero, ancla: ancla, valor: valor)) return true;
+    }
+  }
+  return false;
+}

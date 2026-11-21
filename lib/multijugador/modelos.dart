@@ -125,6 +125,9 @@ class JugadorEnSala {
   /// La casilla que ocupó en la última ronda que terminó, o `null` si pasó.
   final String? ultima;
 
+  /// Si es un bot (contra bots, sin conexión). El servidor no tiene bots: no lo manda.
+  final bool esBot;
+
   const JugadorEnSala({
     required this.usuario,
     required this.estado,
@@ -135,6 +138,7 @@ class JugadorEnSala {
     required this.zonas,
     this.ocupadas = const [],
     this.ultima,
+    this.esBot = false,
   });
 
   bool get activo => estado == 'activo';
@@ -150,6 +154,7 @@ class JugadorEnSala {
         // Un servidor viejo no las manda.
         ocupadas: [for (final c in json['ocupadas'] as List<dynamic>? ?? const []) c as String],
         ultima: json['ultima'] as String?,
+        esBot: json['bot'] as bool? ?? false,
       );
 }
 

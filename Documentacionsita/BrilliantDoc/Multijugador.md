@@ -130,9 +130,45 @@ ver los números de nadie. Los puntos de cada puesto están en [[Puntuación]].
 - **Servidor:** `Brilliant-servidor/salas/` (`dominio.py`, Python puro con un reloj que los
   tests controlan; `views.py`, la API) y `juego/` (las reglas y los puntos). La API está en
   el README del servidor.
-- **Las reglas compartidas:** la app genera `tool/exportado/mapas.json` y
-  `casos_de_jugadas.json` (`dart run tool/exportar_para_el_servidor.dart`), que se copian a
-  mano a `Brilliant-servidor/juego/datos/`. Un test de cada lado falla si no coinciden.
+- **Las reglas compartidas:** la app genera `tool/exportado/mapas.json`,
+  `casos_de_jugadas.json`, `puntos.json` y `casos_de_salas.json` (`dart run
+  tool/exportar_para_el_servidor.dart`), que se copian a mano a
+  `Brilliant-servidor/juego/datos/`. Un test de cada lado falla si no coinciden.
+
+## Las salas en el celular (2026-11-20)
+
+Sin conexión (ver [[Modos de juego]]) no hay servidor: las salas se juegan dentro del
+celular, contra bots o con un celular de anfitrión en la WiFi. Para eso la app tiene un port
+de `salas/dominio.py`:
+
+- `lib/multijugador/motor/motor_de_salas.dart` — `MotorDeSalas`: el lobby, el reparto, las
+  rondas, las salidas, los puestos, la meta y la vista de cada jugador, con los mismos
+  estados, códigos y mensajes. El reloj, los dados, el azar del reparto vencido y el código
+  de la sala se le pasan (los tests los fijan). `TiemposDeSala` dice cuánto dura cada cosa;
+  con `TiemposDeSala.sinLimites()` no vence nada ni nadie queda fuera por no preguntar
+  (contra bots, que esperan al jugador). Un jugador puede ser un bot: la vista lo dice con
+  `"bot": true` (el servidor no lo manda).
+- `lib/multijugador/motor/puntuacion.dart` — la tabla de puntos, la meta y los puestos, y
+  el nombre de cada tipo de zona (`nombreDelTipo`, que antes vivía en la herramienta de
+  exportar).
+- `lib/multijugador/motor/cliente_salas_local.dart` — `ClienteSalasLocal`, un
+  `ClienteSalas` que le habla al motor como un jugador. Cada vista pasa por JSON y por
+  `VistaDeSala.desdeJson`, igual que la que llega por HTTP: **las pantallas son las mismas**
+  y no saben dónde está la sala.
+- `SalaBloc` puede empezar dentro de una sala que ya existe (`SalaRetomada`), y
+  `PantallaMultijugador` recibe su `ClienteSalas` y ese código (`salas`, `codigoInicial`).
+- `lib/juego/validacion_jugada.dart` suma `jugadasLegales` y `hayJugadaPosible`, que solo
+  existían en Python.
+
+**La paridad.** `casos_de_salas.json` son partidas guionadas que juega el motor de la app
+(una entera por mapa, rendirse, el anfitrión que se va, una desconexión, el reparto y la
+ronda vencidos, y el lobby con 30 pedidos que se rechazan): cada paso con quién hizo qué, a
+qué hora y lo que vio después. El servidor (`salas/tests/test_paridad_con_la_app.py`) repite
+cada paso con `Salas`, con los mismos dados, el mismo azar y los mismos códigos, y exige ver
+lo mismo: la sala, o el error con su código, su motivo y su mensaje. Para barajar igual el
+reparto vencido, los dos lados usan el generador de la herramienta y barajan desde el final
+(como `random.shuffle`). Se comprobó que la prueba falla si una vista cambia en un solo
+punto.
 
 ## Pruebas
 

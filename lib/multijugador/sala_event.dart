@@ -11,6 +11,14 @@ final class SalaCreada extends SalaEvent {
 }
 
 /// Entrar a una sala con el código que dictó quien la creó.
+/// Empezar dentro de una sala que ya existe (la que creó la pantalla contra bots, o la del
+/// celular que hace de anfitrión): se pregunta por ella como si se hubiera entrado.
+final class SalaRetomada extends SalaEvent {
+  final String codigo;
+
+  const SalaRetomada(this.codigo);
+}
+
 final class UnirseConCodigo extends SalaEvent {
   final String codigo;
 

@@ -7,6 +7,16 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
 
 ---
 
+## 2026-11-20 — Las salas, también dentro del celular
+
+- **El motor de salas en Dart** (app): `MotorDeSalas`, un port fiel de `salas/dominio.py`
+  con la misma vista, los mismos códigos y mensajes, y límites de tiempo opcionales (sin
+  límites, nada vence). `ClienteSalasLocal` lo juega como un jugador con las pantallas de
+  siempre. Es la base de contra bots y de la WiFi.
+- **La paridad** (app y servidor): la app exporta la tabla de puntos y partidas guionadas
+  de su motor; el servidor las repite paso a paso y exige ver lo mismo. Ver
+  [[Multijugador#Las salas en el celular (2026-11-20)]].
+
 ## 2026-11-20 — Dos modos: "Sin conexión" y "En línea"
 
 - **Sin conexión** (casual): se entra solo con un nombre, sin contraseña ni servidor, y
@@ -19,7 +29,7 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
 - **El indicador ya no parpadea**: la revisión automática cada 10 s no pasa por
   "Buscando…" si ya estaba sin servidor, y sin conexión no se hace.
 - En el inicio en línea, dentro de una sala hay flecha atrás (no había pantalla de abajo),
-  y salir de la sala vuelve a "sin sala". Ver [[Modos de juego]].
+  y salir de la sala vuelve a "sin sala" (`a0660fb`). Ver [[Modos de juego]].
 
 ## 2026-11-18 — Cuarta revisión: rendirse, los mensajes y los botones
 

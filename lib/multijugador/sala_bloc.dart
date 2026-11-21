@@ -48,6 +48,7 @@ class SalaBloc extends Bloc<SalaEvent, SalaState> {
     on<SalaEvent>(
       (event, emit) => switch (event) {
         SalaCreada() => _alCrear(emit),
+        SalaRetomada() => _alRetomar(event, emit),
         UnirseConCodigo() => _alUnirse(event, emit),
         MapaElegido() => _enSala(emit, (sala) => _cliente.elegirMapa(sala.codigo, event.nivel)),
         PartidaEmpezada() => _enSala(emit, (sala) => _cliente.empezar(sala.codigo)),
@@ -87,6 +88,15 @@ class SalaBloc extends Bloc<SalaEvent, SalaState> {
   Future<void> _alCrear(Emitter<SalaState> emit) async {
     if (state.enSala) return;
     await _accion(emit, _cliente.crear);
+  }
+
+  Future<void> _alRetomar(SalaRetomada event, Emitter<SalaState> emit) async {
+    if (state.enSala) return;
+    await _accion(emit, () async {
+      final vista = await _cliente.estado(event.codigo);
+      if (vista == null) throw const SinConexion();
+      return vista;
+    });
   }
 
   Future<void> _alUnirse(UnirseConCodigo event, Emitter<SalaState> emit) async {

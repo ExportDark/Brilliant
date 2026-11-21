@@ -79,8 +79,10 @@ lib/
   juego/      PreparacionBloc y PartidaBloc, cada uno con su estado y sus eventos,
               y evaluarJugada / hayJugada (validación de jugadas)
   cuenta/     ClienteCuentas, AlmacenDeSesion, BuscadorDeServidores,
-              ServidorCubit y SesionBloc
+              ServidorCubit, SesionBloc y ModoDeJuego
   multijugador/ modelos de la sala, ClienteSalas y SalaBloc
+    motor/    MotorDeSalas (las salas dentro del celular, sin conexión), la
+              puntuación y ClienteSalasLocal
   ui/
     widgets/    CeldaWidget, TableroWidget, DadoWidget, TarjetaDeMapa,
                 ListaDeServidores, IndicadorDelServidor…
@@ -99,7 +101,9 @@ sesión. Ver [[Cuentas en la app]].
 
 El multijugador también tiene su capa, `lib/multijugador/`: no valida jugadas ni calcula
 puntos, solo habla con el servidor (que manda) y guarda la sala como se la devuelve. Ver
-[[Multijugador]].
+[[Multijugador]]. Sin conexión no hay servidor: `lib/multijugador/motor/` tiene un port del
+motor de salas del servidor, que da la misma vista, y las pantallas no saben dónde está la
+sala. Ver [[Multijugador#Las salas en el celular (2026-11-20)]].
 
 El servidor no comparte código con la app: se hablan por HTTPS, con una API JSON. Las
 reglas del juego están en los dos (Dart y Python), y una prueba de cada lado exige que den

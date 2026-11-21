@@ -17,7 +17,9 @@ Ver también: [[Cuentas en la app]] · [[Multijugador]] · [[Arquitectura genera
 | Qué queda registrado | nada, nunca | hoy nada; a futuro, ELO, historial y clasificación |
 
 En el código, `ModoDeJuego` (`lib/cuenta/modo_de_juego.dart`) y las etapas `conSesion`
-(en línea) y `sinConexion` del `SesionBloc`.
+(en línea) y `sinConexion` del `SesionBloc`. Las salas sin conexión las juega el
+`MotorDeSalas`, un port del de servidor que da lo mismo (ver
+[[Multijugador#Las salas en el celular (2026-11-20)]]).
 
 ## La garantía para lo competitivo
 

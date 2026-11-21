@@ -27,6 +27,55 @@ void main() {
       );
     });
 
+    test('puntos.json es la tabla de puntos y la meta de la app', () {
+      expect(
+        _leer('tool/exportado/puntos.json'),
+        generarPuntos(),
+        reason: 'Cambió la tabla de puntos o la meta. Vuelve a exportar y copia '
+            'tool/exportado/ a Brilliant-servidor/juego/datos/.',
+      );
+    });
+
+    test('casos_de_salas.json es lo que juega el motor de salas de hoy', () {
+      expect(
+        _leer('tool/exportado/casos_de_salas.json'),
+        generarCasosDeSalas(),
+        reason: 'Cambió el motor de salas. Vuelve a exportar y copia tool/exportado/ a '
+            'Brilliant-servidor/juego/datos/: el servidor exige ver lo mismo.',
+      );
+    });
+
+    test('los casos de salas cubren los 4 mapas, cómo termina una partida y los rechazos', () {
+      final casos = generarCasosDeSalas();
+      for (final nivel in [1, 2, 3, 4]) {
+        expect(casos, contains('"nombre":"partida_entera_nivel_$nivel"'));
+      }
+      for (final motivo in ['meta_alcanzada', 'anfitrion_se_fue', 'ultimo_jugador', 'sala_cerrada']) {
+        expect(casos, contains('"motivo":"$motivo"'));
+      }
+      for (final codigo in [
+        'ya_estas_en_la_sala',
+        'sala_no_existe',
+        'no_eres_anfitrion',
+        'mapa_invalido',
+        'estado_incorrecto',
+        'preparacion_invalida',
+        'ya_preparaste',
+        'dado_invalido',
+        'casilla_invalida',
+        'ronda_incorrecta',
+        'jugada_invalida',
+        'tienes_jugada',
+        'ya_jugaste',
+        'no_eres_parte',
+      ]) {
+        expect(casos, contains('"codigo":"$codigo"'));
+      }
+      for (final motivo in ['casillas', 'numeros', 'zona', 'ocupada', 'sin_vecino']) {
+        expect(casos, contains('"motivo":"$motivo"'));
+      }
+    });
+
     test('los casos cubren los cuatro resultados y todos los mapas', () {
       final casos = generarCasos();
       for (final resultado in ['valida', 'ocupada', 'sin_vecino', 'regla_rota']) {

@@ -1,7 +1,7 @@
 # Pruebas
 
 Cómo está probado el proyecto: qué cubre cada carpeta de `test/`, cómo están organizadas
-las pruebas y qué se aprendió de ellas. 973 tests, todos pasando, más 18 que hablan con el
+las pruebas y qué se aprendió de ellas. 1027 tests, todos pasando, más 18 que hablan con el
 servidor de verdad y solo corren si se piden (2026-11-20). El servidor tiene los suyos
 (1104, ver abajo).
 
@@ -27,9 +27,9 @@ Si `flutter test` vuelve a fallar por el Application Control de Windows,
 | `test/reglas/` | 46 | Las funciones puras de cada restricción, las clases de cada color (con el gris y el naranja) y su `descripcion`. Algunos casos usan datos reales de la Partida 1 del manual |
 | `test/juego/` | 130 | `PreparacionBloc`, `PartidaBloc`, `PartidaState`, `evaluarJugada` / `hayJugada`, las casillas exactas que se iluminan, y las partidas completas simuladas y el camino feliz en los 4 mapas |
 | `test/cuenta/` | 155 (+4) | Las reglas del usuario y la contraseña, `ClienteCuentas` (cada pedido y cada error), `ServidorCubit` (revisar, buscar en la red, elegir, volver a revisar solo), `SesionBloc` (abrir, entrar, crear, salir, borrar, cuando el servidor se mudó, el latido y la sesión en otro aparato), leer la dirección que escribe el jugador y, si se pide, las pruebas contra el servidor de verdad |
-| `test/multijugador/` | 96 (+14) | Los modelos que manda el servidor, `ClienteSalas` (cada ruta y cada error, con `MockClient`), `SalaBloc` (preguntar cada segundo, reconectando, conexión perdida, sala que desapareció o que cerró el anfitrión, doble toque…) y el reloj que no depende de la hora del teléfono; y, si se pide, partidas contra el servidor de verdad |
+| `test/multijugador/` | 147 (+14) | Los modelos que manda el servidor, `ClienteSalas` (cada ruta y cada error, con `MockClient`), `SalaBloc` (preguntar cada segundo, reconectando, conexión perdida, sala que desapareció o que cerró el anfitrión, doble toque…) y el reloj que no depende de la hora del teléfono; y, si se pide, partidas contra el servidor de verdad |
 | `test/ui/` | 356 | `CeldaWidget`, `TableroWidget`, `DadoWidget`, el tema, la elección de mapa, la pantalla de preparación y la de partida, las de cuenta (con la lista de servidores, el usuario recordado y los mensajes), el indicador y el diálogo del servidor, las del multijugador, las pantallas en 5 tamaños, del celular chico al escritorio, y los caminos felices por la pantalla: la partida en los 4 mapas y las cuentas |
-| `test/herramientas/` | 3 | Que los JSON que se copian al servidor (`tool/exportado/`) coincidan con lo que generaría el código de hoy |
+| `test/herramientas/` | 6 | Que los JSON que se copian al servidor (`tool/exportado/`) coincidan con lo que generaría el código de hoy, y que los casos de salas cubran los 4 mapas, cómo termina una partida y cada rechazo |
 | `test/main/` | 3 | Que la app arranque en elegir el mapa sin conexión, en el inicio en línea con la sesión de la cuenta, y en "Entrar" sin ninguna |
 
 ## Cómo están organizadas
@@ -477,13 +477,14 @@ Ver [[Revisión de lógica]].
 
 ## El servidor
 
-El servidor tiene sus propios tests, en Python, con pytest: **1104** (2026-11-18), que no
+El servidor tiene sus propios tests, en Python, con pytest: **1113** (2026-11-20), que no
 entran en la cuenta de la app.
 
 - `cuentas/tests/` (88, más 1 que se salta a propósito): ver [[Servidor de cuentas]]; también `GET /servidor/`.
 - `juego/tests/` (708, con la meta alcanzable en cada mapa): las reglas en Python; `test_paridad.py` exige que den lo mismo que
   la app en todos los casos de `casos_de_jugadas.json` y en los 4 mapas.
-- `salas/tests/` (297): lobby, preparación, rondas, puntos (quien se fue no toma
+- `salas/tests/` (306; `test_paridad_con_la_app.py` repite las partidas guionadas del
+  motor de salas de la app y exige ver lo mismo en cada paso, y la tabla de puntos): lobby, preparación, rondas, puntos (quien se fue no toma
   puestos), salas abandonadas que se limpian, invariantes en cada ronda de las partidas
   simuladas (privacidad, meta, puntos de quien se fue, la caché del 304), lo que se ve del tablero de
   los demás (`test_tableros_ajenos.py`: casillas sin números, la de la ronda en curso

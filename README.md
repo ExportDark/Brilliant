@@ -454,6 +454,12 @@ pista de puntos por jugador), en las reglas y en el resultado. Quien pasa 10 s s
 fuera ("Reconectando…" a los 3 s); si se va el anfitrión, ganan los demás. Ver las notas
 "Multijugador", "Puntuación" y "Revisión de lógica" del vault.
 
+Sin conexión no hay servidor: `lib/multijugador/motor/` tiene `MotorDeSalas`, un port del
+motor de salas del servidor que arma la misma vista (con límites de tiempo opcionales), y
+`ClienteSalasLocal`, que lo juega con las pantallas de siempre. La herramienta de exportar
+genera partidas guionadas (`casos_de_salas.json`) que el servidor repite paso a paso: los
+dos motores tienen que ver lo mismo.
+
 ## Tests del camino feliz
 
 Hay dos, y los dos juegan una partida entera de la preparación al tablero lleno, en cada
