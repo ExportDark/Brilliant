@@ -9,6 +9,7 @@ import '../../../modelo/tablero.dart';
 import '../../../multijugador/modelos.dart';
 import '../../../multijugador/sala_bloc.dart';
 import '../../../multijugador/sala_event.dart';
+import '../../../multijugador/sala_state.dart';
 import '../../tema.dart';
 import '../../widgets/celda_widget.dart';
 import '../../widgets/dado_widget.dart';
@@ -62,6 +63,19 @@ class _VistaPartidaEnLineaState extends State<VistaPartidaEnLinea>
     return _opciones.length == 1 ? _opciones.single : null;
   }
 
+  /// Mi tablero, armado una vez por cada tablero que manda la sala (no con cada redibujo).
+  Tablero? _tablero;
+  Map<String, int>? _numerosDelTablero;
+
+  Tablero _tableroDe(Mapa mapa, Map<String, int> numeros) {
+    final guardado = _tablero;
+    if (guardado != null && identical(numeros, _numerosDelTablero)) return guardado;
+    _numerosDelTablero = numeros;
+    return _tablero = Tablero.desdeMapa(mapa).conValores({
+      for (final MapEntry(:key, :value) in numeros.entries) Posicion.desdeNotacion(key): value,
+    });
+  }
+
   @override
   void didUpdateWidget(VistaPartidaEnLinea anterior) {
     super.didUpdateWidget(anterior);
@@ -92,10 +106,7 @@ class _VistaPartidaEnLineaState extends State<VistaPartidaEnLinea>
     final yo = sala.yo;
     final ocupado = context.select((SalaBloc bloc) => bloc.state.ocupado);
     final mapa = mapas.firstWhere((m) => m.nivel == sala.nivel);
-    final tablero = Tablero.desdeMapa(mapa).conValores({
-      for (final MapEntry(:key, :value) in yo.tablero.entries)
-        Posicion.desdeNotacion(key): value,
-    });
+    final tablero = _tableroDe(mapa, yo.tablero);
 
     final jugada = _jugada;
     final puedeJugar = yo.puedeJugar;
@@ -107,16 +118,12 @@ class _VistaPartidaEnLineaState extends State<VistaPartidaEnLinea>
       for (final jugador in sala.jugadores)
         if (jugador.usuario != yo.usuario) jugador,
     ];
-    final tiempo = context.select(
-      (SalaBloc bloc) => bloc.state.segundosQueQuedan,
-    );
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _RondaYTiempo(
           ronda: sala.ronda,
-          segundos: tiempo?.ceil(),
+
           misPuntos: sala.jugadores.where((j) => j.usuario == yo.usuario).firstOrNull?.puntos,
           meta: sala.meta,
         ),
@@ -252,24 +259,29 @@ class _VistaPartidaEnLineaState extends State<VistaPartidaEnLinea>
 }
 
 /// "Ronda 4", mis puntos ("Tú: 12 de 26") y una ficha con los segundos que le quedan; en
-/// los últimos 10 se pone roja.
+/// los últimos 10 se pone roja. Escucha los segundos por su cuenta: con cada uno se
+/// redibuja solo esta fila, no la partida.
 class _RondaYTiempo extends StatelessWidget {
   final int ronda;
-  final int? segundos;
   final int? misPuntos;
   final int? meta;
 
   const _RondaYTiempo({
     required this.ronda,
-    required this.segundos,
     required this.misPuntos,
     required this.meta,
   });
 
   @override
   Widget build(BuildContext context) {
+    return BlocSelector<SalaBloc, SalaState, int?>(
+      selector: (state) => state.segundosQueQuedan?.ceil(),
+      builder: _conSegundos,
+    );
+  }
+
+  Widget _conSegundos(BuildContext context, int? segundos) {
     final textos = Theme.of(context).textTheme;
-    final segundos = this.segundos;
     final misPuntos = this.misPuntos;
     final meta = this.meta;
     final apurado = segundos != null && segundos <= 10;

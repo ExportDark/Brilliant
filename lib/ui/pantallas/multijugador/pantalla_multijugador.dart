@@ -145,6 +145,9 @@ class _Cuerpo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<SalaBloc, SalaState>(
+      // Con cada pregunta sin cambios solo avanza la hora: la cuenta regresiva la escucha
+      // por su lado, y lo demás no se vuelve a dibujar.
+      buildWhen: (antes, ahora) => !ahora.soloCambiaLaHora(antes),
       // Quien se va por su cuenta vuelve directo al inicio, aunque haya un
       // diálogo o la hoja de reglas abierta. Se espera a que se redibuje, para que la
       // pantalla ya deje salir.

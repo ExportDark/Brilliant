@@ -49,6 +49,7 @@ class _PantallaContraBotsState extends State<PantallaContraBots> {
       codigo: codigo,
       bots: bots,
       pausa: widget.pausaDeLosBots,
+      pensar: context.read<PensamientoDeLosBots>().pensar,
     );
     return _PartidaContraBots(
       key: ValueKey(codigo),

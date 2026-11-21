@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -13,6 +14,7 @@ import 'cuenta/servidor_cubit.dart';
 import 'cuenta/sesion_bloc.dart';
 import 'cuenta/sesion_event.dart';
 import 'cuenta/sesion_state.dart';
+import 'multijugador/bots/conductor_de_bots.dart';
 import 'multijugador/cliente_salas.dart';
 import 'ui/pantallas/puerta_de_sesion.dart';
 import 'ui/tema.dart';
@@ -28,6 +30,9 @@ Future<void> main() async {
     cambiosDeRed: Connectivity().onConnectivityChanged,
     revisarCada: const Duration(seconds: 10),
     latidoCada: const Duration(minutes: 2),
+    // Los bots piensan en otro isolate: así la pantalla no se traba mientras el difícil
+    // mira las 21 tiradas (en la web, compute piensa ahí mismo).
+    pensarDeLosBots: (pedido) => compute(decidirDelBot, pedido),
   ));
 }
 
@@ -63,6 +68,10 @@ class BrilliantApp extends StatefulWidget {
   /// cuentas; los tests pasan una sala falsa.
   final ClienteSalas? salas;
 
+  /// Cómo piensan los bots. Sin él, ahí mismo ([pensarAhora]): así en las pruebas, con un
+  /// reloj falso, no se espera a otro isolate.
+  final PensarDelBot? pensarDeLosBots;
+
   const BrilliantApp({
     super.key,
     required this.cuentas,
@@ -72,6 +81,7 @@ class BrilliantApp extends StatefulWidget {
     this.revisarCada,
     this.latidoCada,
     this.salas,
+    this.pensarDeLosBots,
   });
 
   @override
@@ -84,6 +94,7 @@ class _BrilliantAppState extends State<BrilliantApp> {
   late final ServidorCubit _servidor;
   late final SesionBloc _sesion;
   late final ClienteSalas _salas;
+  late final _pensamiento = PensamientoDeLosBots(widget.pensarDeLosBots ?? pensarAhora);
   late final AppLifecycleListener _ciclo;
   StreamSubscription<Object?>? _red;
   late final StreamSubscription<SesionState> _modo;
@@ -148,8 +159,11 @@ class _BrilliantAppState extends State<BrilliantApp> {
 
   @override
   Widget build(BuildContext context) {
-    return RepositoryProvider<ClienteSalas>.value(
-      value: _salas,
+    return MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider<ClienteSalas>.value(value: _salas),
+        RepositoryProvider<PensamientoDeLosBots>.value(value: _pensamiento),
+      ],
       child: MultiBlocProvider(
         providers: [
           BlocProvider.value(value: _servidor),

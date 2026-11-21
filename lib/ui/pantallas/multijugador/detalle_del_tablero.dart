@@ -37,6 +37,8 @@ class DetalleDelTablero extends StatelessWidget {
     final textos = Theme.of(context).textTheme;
 
     return BlocBuilder<SalaBloc, SalaState>(
+      // Solo cuando llega otra sala: no con cada segundo de la cuenta regresiva.
+      buildWhen: (antes, ahora) => !identical(antes.vista, ahora.vista),
       builder: (context, state) {
         final sala = state.vista;
         final jugador = sala?.jugadores.where((j) => j.usuario == usuario).firstOrNull;

@@ -50,6 +50,10 @@ class Bot {
 
   Bot(this.dificultad, {Random? azar}) : _azar = azar ?? Random();
 
+  /// Una semilla de su azar, para que decida en otro isolate con un azar nuevo cada vez
+  /// (y, con un azar fijo, siempre igual).
+  int semillaNueva() => _azar.nextInt(1 << 31);
+
   /// Cuántos repartos al azar prueba antes de elegir el que deja más jugadas.
   int get _repartosQuePrueba => switch (dificultad) {
         Dificultad.facil => 1,

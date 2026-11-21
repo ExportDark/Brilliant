@@ -32,7 +32,17 @@ uno de ellos): nunca como el jugador.
   sala (`codigoInicial`). Ver [[Multijugador#Las salas en el celular (2026-11-20)]].
 - `ConductorDeBots` (`lib/multijugador/bots/`) hace jugar a los bots: cada vez que la
   pantalla pregunta (cada segundo) o manda algo, mira a quién le toca y le programa su
-  jugada tras la pausa. Al salir de la partida deja de hacerlo.
+  jugada tras la pausa. Al salir de la partida deja de hacerlo. Para saber si a un bot le
+  toca le pregunta al motor (`MotorDeSalas.leToca`), sin armar su vista; la vista se arma
+  solo cuando juega (desde el 2026-11-21: antes armaba la de cada bot cada segundo).
+- **Los bots piensan en segundo plano** (desde el 2026-11-21). El difícil mira las 21
+  tiradas para cada jugada posible: en la PC tarda una mediana de 10 ms por jugada, 26 ms
+  en el 5 % más lento y hasta 47 ms (repartir, 1 ms; el normal, 0,1 ms por jugada). En un
+  celular eso son varios cuadros, y la pantalla se trababa un instante cada vez que un bot
+  jugaba. Ahora decide en otro isolate (`compute`, con un `PedidoAlBot`: la dificultad, una
+  semilla de su azar y su vista). Si se sale de la partida mientras piensa, lo que decida
+  ya no se juega. En las pruebas piensa ahí mismo (`pensarAhora`): con el reloj falso un
+  isolate no contesta. `BrilliantApp` lo da a las pantallas (`PensamientoDeLosBots`).
 - **Un bot decide con la misma vista que vería un jugador** (`Bot.repartir` y `Bot.jugar`
   reciben una `VistaDeSala`): su tablero, sus jugadas legales, las zonas con sus puestos y,
   de los demás, solo qué casillas ocuparon. Desde el 2026-11-21 la vista también trae los
@@ -70,7 +80,8 @@ están en `bot.dart`, con la nota de cómo se eligieron.
   Difícil a Normal en más del 60 % de 200 partidas; los nombres.
 - `test/multijugador/bots/conductor_de_bots_test.dart`: los bots reparten tras su pausa y no
   antes; juegan cada ronda y la ronda espera al jugador aunque pasen 10 minutos; al cerrar
-  dejan de jugar.
+  dejan de jugar; cada uno piensa con su dificultad y su vista, y si se cierra mientras
+  piensa no juega; mientras piensa no se le pide otra vez.
 - `test/ui/pantallas/contra_bots/contra_bots_de_punta_a_punta_test.dart`: por la pantalla y
   sin servidor, elegir, repartir y **jugar hasta el resultado**, sin reloj y con los
   robots, y "Jugar otra vez"; rendirse vuelve al inicio; en línea no hay bots. Desde que

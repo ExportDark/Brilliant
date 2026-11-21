@@ -5,6 +5,7 @@ import '../../../modelo/mapa.dart';
 import '../../../multijugador/modelos.dart';
 import '../../../multijugador/sala_bloc.dart';
 import '../../../multijugador/sala_event.dart';
+import '../../../multijugador/sala_state.dart';
 import '../pantalla_preparacion.dart';
 import 'lista_de_jugadores.dart';
 import 'salida_del_multijugador.dart';
@@ -20,7 +21,6 @@ class PreparacionEnLinea extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tiempo = context.select((SalaBloc bloc) => bloc.state.segundosQueQuedan);
     final enviando = context.select((SalaBloc bloc) => bloc.state.ocupado);
     final mapa = mapas.firstWhere((m) => m.nivel == sala.nivel);
 
@@ -28,8 +28,13 @@ class PreparacionEnLinea extends StatelessWidget {
       enviando: enviando,
       mapa: mapa,
       // Corto, para que quepa en la barra de arriba con la flecha y las reglas: la cuenta
-      // regresiva, o sin reloj (contra bots) el nombre del mapa.
-      titulo: tiempo == null ? mapa.nombre : 'Quedan ${tiempo.ceil()} s',
+      // regresiva, o sin reloj (contra bots) el nombre del mapa. Solo el título escucha
+      // los segundos: el reparto no se redibuja con cada uno.
+      titulo: BlocSelector<SalaBloc, SalaState, int?>(
+        selector: (state) => state.segundosQueQuedan?.ceil(),
+        builder: (context, segundos) =>
+            Text(segundos == null ? mapa.nombre : 'Quedan $segundos s'),
+      ),
       meta: sala.meta,
       alConfirmar: (valores) => context.read<SalaBloc>().add(
         PreparacionEnviada({
@@ -50,8 +55,8 @@ class VistaPreparacionEnLinea extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
-    final tiempo = context.select((SalaBloc bloc) => bloc.state.segundosQueQuedan);
-    final cuenta = tiempo == null ? '' : ' (${tiempo.ceil()} s)';
+    final segundos = context.select((SalaBloc bloc) => bloc.state.segundosQueQuedan?.ceil());
+    final cuenta = segundos == null ? '' : ' ($segundos s)';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

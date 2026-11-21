@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:brilliant/ui/tema.dart';
-import 'package:brilliant/ui/widgets/tablero_widget.dart';
+import 'package:brilliant/ui/widgets/tarjeta_de_mapa.dart';
 
 import '../../../../multijugador/ayudantes_salas.dart';
 import '../../ayudantes_pantallas.dart';
@@ -18,7 +18,7 @@ void main() {
     }
     expect(find.byType(ChoiceChip), findsNothing);
     // Cada tarjeta lleva el tablero del mapa en miniatura.
-    expect(find.byType(TableroWidget), findsNWidgets(4));
+    expect(find.byType(MiniaturaDeMapa), findsNWidgets(4));
     expect(find.text('Nivel 3'), findsOneWidget);
   });
 

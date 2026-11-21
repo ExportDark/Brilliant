@@ -27,7 +27,7 @@ class PantallaPreparacion extends StatelessWidget {
   final void Function(Map<Posicion, int> valores) alConfirmar;
 
   /// El título de la barra de arriba, si no es el nombre del mapa.
-  final String? titulo;
+  final Widget? titulo;
 
   /// Los puntos para ganar, para la hoja de reglas.
   final int? meta;
@@ -68,7 +68,7 @@ class PantallaPreparacion extends StatelessWidget {
 class _VistaPreparacion extends StatefulWidget {
   final Mapa mapa;
   final void Function(Map<Posicion, int> valores) alConfirmar;
-  final String? titulo;
+  final Widget? titulo;
   final int? meta;
   final bool enviando;
 
@@ -200,7 +200,7 @@ class _VistaPreparacionState extends State<_VistaPreparacion> {
             // La flecha está siempre, también cuando el multijugador es el inicio (la
             // pantalla de abajo de todo): sale de la sala, preguntando antes.
             leading: const BackButton(),
-            title: Text(widget.titulo ?? widget.mapa.nombre),
+            title: widget.titulo ?? Text(widget.mapa.nombre),
             actions: [
               BotonDeReglas(mapa: widget.mapa, meta: widget.meta),
             ],

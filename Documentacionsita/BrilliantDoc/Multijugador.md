@@ -175,6 +175,25 @@ vieja y una nueva no jueguen viendo cosas distintas.
 - Si el servidor se reinició, la sala ya no existe: la app lo dice y deja volver.
 - ⚠️ Si el celular pasa a segundo plano más de 10 s, queda fuera.
 
+## Fluidez (2026-11-21)
+
+La app le pregunta a la sala cada segundo, y antes **la pantalla entera se volvía a dibujar
+con cada pregunta**, aunque no hubiera cambiado nada: el estado cambia de hora para que la
+cuenta regresiva baje. Ahora:
+
+- `PantallaMultijugador` solo se redibuja si cambió algo más que la hora
+  (`SalaState.soloCambiaLaHora`);
+- la cuenta regresiva de la ronda, el "Quedan N s" del reparto y el "Esperando a los
+  demás (N s)" escuchan los segundos por su cuenta (`BlocSelector` del segundo redondeado);
+- mi tablero se arma una vez por cada tablero que manda la sala, y el vacío de cada mapa
+  una sola vez (`Tablero.desdeMapa` lo guarda: el tablero no cambia nunca);
+- el detalle del tablero de otro y "Cómo va" se redibujan solo cuando llega otra sala;
+- las miniaturas de las tarjetas de mapa se dibujan con un solo pintor;
+- los bots piensan en otro isolate (ver [[Contra bots]]).
+
+Una prueba lo exige: con tres segundos que pasan sin cambios, el reloj baja y el tablero
+es el mismo objeto (sin el arreglo, falla).
+
 ## Código
 
 - **App:** `lib/multijugador/` (modelos, `ClienteSalas` con `ClienteSalasHttp`, `SalaBloc`,

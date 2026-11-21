@@ -17,7 +17,14 @@ class Tablero {
 
   /// El tablero vacío de [mapa], con sus casillas iniciales marcadas. Las
   /// regiones se numeran desde 1 en el orden en que el mapa declara sus zonas.
-  factory Tablero.desdeMapa(Mapa mapa) {
+  ///
+  /// Se arma una sola vez por mapa: el tablero no cambia nunca (anotar devuelve otro), y
+  /// las pantallas lo piden en cada redibujo.
+  factory Tablero.desdeMapa(Mapa mapa) => _vacios[mapa] ??= _armar(mapa);
+
+  static final _vacios = Expando<Tablero>('tablero vacío de cada mapa');
+
+  static Tablero _armar(Mapa mapa) {
     final iniciales = mapa.casillasIniciales.toSet();
     final regiones = [
       for (final (indice, zona) in mapa.zonas.indexed)

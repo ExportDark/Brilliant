@@ -75,6 +75,15 @@ class SalaState {
 
   bool get enSala => vista != null && fin == FinDeSala.ninguno;
 
+  /// Si de [antes] a este solo avanzó la hora (una pregunta sin cambios): lo que muestra
+  /// la pantalla es lo mismo, salvo la cuenta regresiva, que se escucha aparte.
+  bool soloCambiaLaHora(SalaState antes) =>
+      identical(vista, antes.vista) &&
+      ocupado == antes.ocupado &&
+      error == antes.error &&
+      conexion == antes.conexion &&
+      fin == antes.fin;
+
   SalaState copiaCon({
     VistaDeSala? vista,
     bool? ocupado,

@@ -7,6 +7,17 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
 
 ---
 
+## 2026-11-21 — Fluidez: los bots piensan aparte y la pantalla no se redibuja de más
+
+- **Los bots piensan en otro isolate** (app): el difícil tarda hasta ~50 ms por jugada en
+  la PC (más en un celular) y trababa la pantalla al jugar. Ahora decide en segundo plano, y
+  para saber si a un bot le toca ya no se arma su vista cada segundo (`MotorDeSalas.leToca`).
+- **La partida no se redibuja entera cada segundo**: solo la cuenta regresiva. Mi tablero y
+  el vacío de cada mapa se arman una vez; las miniaturas de mapa son un solo pintor; el
+  detalle y "Cómo va", solo cuando cambia la sala. Ver [[Multijugador#Fluidez (2026-11-21)]].
+- **Un tablero chico que nacía con su zona resaltada se rompía** (leía `MediaQuery` en
+  `initState`): el parpadeo arranca después.
+
 ## 2026-11-21 — La partida reordenada: los tableros de los demás, "Cómo va" y los avisos
 
 - **Arriba, los tableros de los demás; abajo de mi tablero, los dados** (app). Cada tablero
@@ -17,7 +28,7 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
 - **Un aviso cuando alguien llena una zona**: "Lola llenó una zona verde: 1.º, +5", arriba,
   sin mover nada, de a uno; mientras tanto la zona parpadea en su tablero chico.
 - Se vio en el emulador: contra 3 bots y en la WiFi. Ver
-  [[Multijugador#La partida, de arriba abajo (2026-11-21)]].
+  [[Multijugador#La partida, de arriba abajo (2026-11-21)]] (`780d8a0`).
 
 ## 2026-11-21 — Los números de los demás
 

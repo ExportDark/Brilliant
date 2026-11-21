@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:brilliant/ui/widgets/tablero_widget.dart';
+import 'package:brilliant/ui/widgets/tarjeta_de_mapa.dart';
 
 import '../../../../multijugador/ayudantes_salas.dart';
 import '../../ayudantes_pantallas.dart';
@@ -13,7 +13,7 @@ void main() {
     await tester.enterText(campoCodigo, 'k7m4qx');
     await tocar(tester, botonUnirse);
 
-    expect(find.byType(TableroWidget), findsOneWidget);
+    expect(find.byType(MiniaturaDeMapa), findsOneWidget);
     expect(find.text('Nivel 2'), findsOneWidget);
     expect(find.byKey(const ValueKey('mapa-elegido')), findsOneWidget);
 

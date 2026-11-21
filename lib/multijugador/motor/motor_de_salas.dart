@@ -289,6 +289,24 @@ class MotorDeSalas {
     return _vista(sala, jugador, ahora);
   }
 
+  /// Si a [usuario] le toca hacer algo ahora: repartir sus números, o jugar la ronda. Lo
+  /// pregunta el conductor de los bots cada vez que la pantalla pregunta, sin armar la
+  /// vista entera. Como [estado], cuenta como estar conectado.
+  bool leToca(Object? codigo, String usuario) {
+    final ahora = _reloj();
+    final sala = _sala(codigo, ahora, actualizar: false);
+    final jugador = sala.jugadores[usuario];
+    if (jugador == null) return false;
+    if (jugador.estado == _activo) jugador.ultimoContacto = ahora;
+    _actualizar(sala, ahora);
+    if (jugador.estado != _activo) return false;
+    return switch (sala.estado) {
+      _preparando => !jugador.preparado,
+      _jugando => jugador.accion == _pendiente,
+      _ => false,
+    };
+  }
+
   /// El código de la sala en la que está [usuario] ahora, si está en alguna.
   String? salaDe(String usuario) => _salaActivaDe(usuario, _reloj())?.codigo;
 

@@ -52,6 +52,8 @@ class HojaComoVa extends StatelessWidget {
     final alto = MediaQuery.sizeOf(context).height;
 
     return BlocBuilder<SalaBloc, SalaState>(
+      // Solo cuando llega otra sala: no con cada segundo de la cuenta regresiva.
+      buildWhen: (antes, ahora) => !identical(antes.vista, ahora.vista),
       builder: (context, state) {
         final sala = state.vista;
         if (sala == null) return const SizedBox.shrink();

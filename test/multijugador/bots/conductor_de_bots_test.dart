@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:brilliant/multijugador/bots/bot.dart';
 import 'package:brilliant/multijugador/bots/conductor_de_bots.dart';
 import 'package:brilliant/multijugador/motor/cliente_salas_local.dart';
+import 'package:brilliant/multijugador/modelos.dart';
 import 'package:brilliant/multijugador/motor/motor_de_salas.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,7 +17,7 @@ void main() {
   late ConductorDeBots conductor;
   late ClienteSalasLocal ana;
 
-  void armar(FakeAsync tiempo) {
+  void armar(FakeAsync tiempo, {PensarDelBot pensar = pensarAhora}) {
     banco = Banco(tiempos: const TiemposDeSala.sinLimites());
     codigo = banco.motor.crear('ana');
     for (final nombre in ['Tito', 'Lola']) {
@@ -28,6 +31,7 @@ void main() {
       codigo: codigo,
       bots: {'Tito': Bot(Dificultad.normal), 'Lola': Bot(Dificultad.dificil)},
       pausa: () => const Duration(seconds: 1),
+      pensar: pensar,
     );
     ana = ClienteSalasLocal(banco.motor, 'ana', bots: conductor);
   }
@@ -74,6 +78,56 @@ void main() {
       ana.estado(codigo);
       tiempo.elapse(const Duration(seconds: 5));
       expect(banco.yo(codigo, 'Tito')['preparado'], isFalse);
+    });
+  });
+
+  test('Cada bot piensa con su dificultad y su propia vista, y si se cierra mientras piensa, '
+      'lo que decida ya no se juega', () {
+    fakeAsync((tiempo) {
+      final pedidos = <PedidoAlBot>[];
+      final pensando = <Completer<Object>>[];
+      armar(
+        tiempo,
+        pensar: (pedido) {
+          pedidos.add(pedido);
+          final decision = Completer<Object>();
+          pensando.add(decision);
+          return decision.future;
+        },
+      );
+      ana.estado(codigo);
+      tiempo.elapse(const Duration(seconds: 2));
+
+      expect({for (final p in pedidos) p.vista.yo.usuario: p.dificultad}, {
+        'Tito': Dificultad.normal,
+        'Lola': Dificultad.dificil,
+      });
+      expect(pedidos.map((p) => p.vista.estado).toSet(), {EstadoDeSala.preparando});
+
+      conductor.cerrar();
+      for (final decision in pensando) {
+        decision.complete(reparto);
+      }
+      tiempo.flushMicrotasks();
+
+      expect(banco.yo(codigo, 'Tito')['preparado'], isFalse);
+      expect(banco.yo(codigo, 'Lola')['preparado'], isFalse);
+    });
+  });
+
+  test('Mientras un bot piensa, no se le pide que piense otra vez', () {
+    fakeAsync((tiempo) {
+      var pedidos = 0;
+      final pensando = Completer<Object>();
+      armar(tiempo, pensar: (_) {
+        pedidos++;
+        return pensando.future;
+      });
+      for (var i = 0; i < 5; i++) {
+        ana.estado(codigo);
+        tiempo.elapse(const Duration(seconds: 1));
+      }
+      expect(pedidos, 2, reason: 'uno por bot, aunque la pantalla siguió preguntando');
     });
   });
 }

@@ -70,8 +70,10 @@ columnas (`TarjetaDeMapa`). Hasta el 2026-11-21 era también el inicio sin conex
 un mapa", para jugar solo). Cada tarjeta es una pieza de cartón claro con borde de tinta y
 sombra dura (la elegida es amarilla), y lleva:
 
-- **la miniatura del mapa:** el mismo `TableroWidget` de la partida, vacío y sin toque,
-  con las casillas iniciales marcadas con su aro;
+- **la miniatura del mapa** (`MiniaturaDeMapa`): las 49 casillas del color de su zona,
+  con las iniciales marcadas con su aro y su estrellita. Desde el 2026-11-21 es un solo
+  `CustomPainter`: antes era el `TableroWidget` de la partida, con 49 casillas animadas por
+  tarjeta, y en el lobby las 4 tarjetas se volvían a dibujar con cada pregunta a la sala;
 - **el nombre** ("Nivel 3") y cuántas zonas tiene.
 
 Como `TableroWidget` se adapta al ancho, las miniaturas se achican solas. Ver

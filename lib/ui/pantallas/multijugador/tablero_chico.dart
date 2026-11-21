@@ -92,9 +92,15 @@ class _TableroChicoState extends State<TableroChico> with SingleTickerProviderSt
     value: 1,
   );
 
+  var _primeraVez = true;
+
+  /// El primer parpadeo (si nace con una zona resaltada) arranca aquí y no en `initState`:
+  /// saber si hay que quitar animaciones lee `MediaQuery`, y en `initState` no se puede.
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_primeraVez) return;
+    _primeraVez = false;
     if (widget.resaltadas.isNotEmpty) _parpadear();
   }
 

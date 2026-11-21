@@ -1,12 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../modelo/mapa.dart';
 import '../../modelo/tablero.dart';
 import '../tema.dart';
-import 'tablero_widget.dart';
 
-/// Un mapa para elegir: su tablero vacío en miniatura, con las casillas iniciales
-/// marcadas, su nombre y cuántas zonas tiene. La usan "Contra bots" y el lobby del
+/// Un mapa para elegir: su tablero vacío en miniatura ([MiniaturaDeMapa]), con las
+/// casillas iniciales marcadas con su estrellita, su nombre y cuántas zonas tiene. La usan "Contra bots" y el lobby del
 /// multijugador.
 ///
 /// Con [alElegir] `null` no responde al toque (cuando solo se muestra cuál se eligió).
@@ -69,8 +70,7 @@ class TarjetaDeMapa extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
             child: Column(
               children: [
-                // Sin alTocar: el toque lo recibe la tarjeta entera.
-                TableroWidget(tablero: Tablero.desdeMapa(mapa)),
+                MiniaturaDeMapa(mapa: mapa),
                 const SizedBox(height: 10),
                 Text(
                   mapa.nombre,
@@ -92,4 +92,89 @@ class TarjetaDeMapa extends StatelessWidget {
       ),
     );
   }
+}
+
+/// La miniatura de un mapa: sus 49 casillas del color de su zona, sobre la base de tinta,
+/// y las iniciales con su aro y su estrellita, como en la tarjeta de verdad.
+///
+/// Es un solo `CustomPainter` y no 49 casillas animadas: en el lobby las 4 tarjetas se
+/// vuelven a dibujar con cada pregunta a la sala, y así no cuesta nada.
+class MiniaturaDeMapa extends StatelessWidget {
+  final Mapa mapa;
+
+  const MiniaturaDeMapa({super.key, required this.mapa});
+
+  /// Las casillas que llevan estrella (las iniciales del mapa).
+  Set<String> get conEstrella => mapa.casillasIniciales.toSet();
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: 1,
+      child: CustomPaint(painter: _PintorDeMiniatura(mapa)),
+    );
+  }
+}
+
+class _PintorDeMiniatura extends CustomPainter {
+  final Mapa mapa;
+
+  _PintorDeMiniatura(this.mapa);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final lado = size.shortestSide;
+    final relleno = lado * 0.035;
+    final separacion = lado * 0.018;
+    final celda = (lado - 2 * relleno - 6 * separacion) / 7;
+
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Offset.zero & Size.square(lado), Radius.circular(lado * 0.06)),
+      Paint()..color = Paleta.tinta,
+    );
+    final iniciales = mapa.casillasIniciales.toSet();
+    for (final casilla in Tablero.desdeMapa(mapa).celdas) {
+      final color = coloresDeZona[casilla.color]!;
+      final rect = Rect.fromLTWH(
+        relleno + casilla.posicion.columna * (celda + separacion),
+        relleno + casilla.posicion.fila * (celda + separacion),
+        celda,
+        celda,
+      );
+      final forma = RRect.fromRectAndRadius(rect, Radius.circular(celda * 0.18));
+      canvas.drawRRect(forma, Paint()..color = color);
+      if (!iniciales.contains(casilla.posicion.notacion)) continue;
+      // El aro de la inicial, en un tono más oscuro de su zona, y la estrellita arriba a
+      // la derecha, como en el tablero de la partida.
+      canvas.drawRRect(
+        forma.deflate(celda * 0.04),
+        Paint()
+          ..color = Color.lerp(color, Colors.black, 0.3)!
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = math.max(1, celda * 0.08),
+      );
+      final radio = celda * 0.17;
+      _estrella(
+        canvas,
+        Offset(rect.right - radio * 1.25, rect.top + radio * 1.25),
+        radio,
+        Paint()..color = tintaSobre(color),
+      );
+    }
+  }
+
+  /// Una estrella de 5 puntas con centro en [centro].
+  static void _estrella(Canvas canvas, Offset centro, double radio, Paint pintura) {
+    final camino = Path();
+    for (var i = 0; i < 10; i++) {
+      final r = i.isEven ? radio : radio * 0.45;
+      final angulo = -math.pi / 2 + i * math.pi / 5;
+      final punto = centro + Offset(math.cos(angulo) * r, math.sin(angulo) * r);
+      i == 0 ? camino.moveTo(punto.dx, punto.dy) : camino.lineTo(punto.dx, punto.dy);
+    }
+    canvas.drawPath(camino..close(), pintura);
+  }
+
+  @override
+  bool shouldRepaint(_PintorDeMiniatura antes) => !identical(mapa, antes.mapa);
 }
