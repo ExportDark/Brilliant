@@ -27,14 +27,14 @@ void main() {
       ),
     );
 
-    // Un solo tablero, con sus 49 casillas: el mío. No hay tableros de beto ni de carla.
+    // Un solo tablero grande, con sus 49 casillas: el mío. Los de beto y carla son chicos,
+    // sin casillas que tocar, hasta que se abren.
     expect(find.byType(TableroWidget), findsOneWidget);
     expect(find.byType(CeldaWidget), findsNWidgets(49));
   });
 
-  testWidgets('De los demás jugadores solo se ve su nombre, estado, puntos y si ya jugaron', (
-    tester,
-  ) async {
+  testWidgets('En la partida, de los demás se ve su tablero chico, sin números: el nombre, los '
+      'puntos y si ya jugó; y en "Cómo va", su fila, sin casillas', (tester) async {
     final salas = SalasFalsas();
     await abrirMultijugador(tester, salas);
 
@@ -48,17 +48,29 @@ void main() {
         tablero: const {'E1': 1, 'A3': 3},
         jugadores: [
           jugadorJson('ana', anfitrion: true),
-          jugadorJson('beto', puntos: 6, listo: true, zonas: [4]),
+          jugadorJson(
+            'beto',
+            puntos: 6,
+            listo: true,
+            zonas: [4],
+            ocupadas: ['E1', 'A3'],
+            numeros: {'E1': 4, 'A3': 5},
+          ),
         ],
       ),
     );
 
-    final fila = find.byKey(const ValueKey('jugador-beto'));
+    final ficha = find.byKey(const ValueKey('tablero-de-beto'));
+    expect(find.descendant(of: ficha, matching: find.text('beto')), findsOneWidget);
+    expect(find.descendant(of: ficha, matching: find.text('6 pts')), findsOneWidget);
+    // Su tablero chico no lleva números: ni celdas ni textos más que el nombre y los puntos.
+    expect(find.descendant(of: ficha, matching: find.byType(CeldaWidget)), findsNothing);
+    expect(find.descendant(of: ficha, matching: find.byType(Text)), findsNWidgets(2));
+    expect(find.text('5'), findsNothing, reason: 'el 5 de beto solo se ve en el detalle');
+
+    await abrirComoVa(tester);
+    final fila = enLaHoja(find.byKey(const ValueKey('jugador-beto')));
     expect(find.descendant(of: fila, matching: find.text('beto')), findsOneWidget);
-    expect(find.descendant(of: fila, matching: find.text('6 pts')), findsOneWidget);
-    // Ninguna casilla ni número de beto: en su fila no hay ninguna celda, ningún tablero
-    // ni ninguna coordenada; solo su nombre, sus puntos, un punto por zona llena y si ya
-    // jugó (un ícono).
     expect(find.descendant(of: fila, matching: find.byType(CeldaWidget)), findsNothing);
     expect(find.descendant(of: fila, matching: find.byType(TableroWidget)), findsNothing);
     expect(find.descendant(of: fila, matching: find.byType(Icon)), findsOneWidget);

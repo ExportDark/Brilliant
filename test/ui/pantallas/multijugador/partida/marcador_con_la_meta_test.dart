@@ -34,6 +34,8 @@ Future<void> abrirConMeta(WidgetTester tester, int? meta) async {
       ],
     ),
   );
+  // El marcador está en "Cómo va".
+  await abrirComoVa(tester);
 }
 
 void main() {

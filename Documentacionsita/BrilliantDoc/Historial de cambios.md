@@ -7,6 +7,18 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
 
 ---
 
+## 2026-11-21 — La partida reordenada: los tableros de los demás, "Cómo va" y los avisos
+
+- **Arriba, los tableros de los demás; abajo de mi tablero, los dados** (app). Cada tablero
+  chico lleva el nombre, los puntos y si ya jugó; tocarlo abre su tablero **en grande, con
+  sus números**, encima, y se pone al día solo. Mis puntos van junto a la ronda.
+- **"Cómo va"**, un ícono junto a "Reglas": el marcador, **"Lo que pasó"** (cada zona llena,
+  con su ronda) y las zonas, que antes iban debajo del tablero. Al terminar, "Cómo quedó".
+- **Un aviso cuando alguien llena una zona**: "Lola llenó una zona verde: 1.º, +5", arriba,
+  sin mover nada, de a uno; mientras tanto la zona parpadea en su tablero chico.
+- Se vio en el emulador: contra 3 bots y en la WiFi. Ver
+  [[Multijugador#La partida, de arriba abajo (2026-11-21)]].
+
 ## 2026-11-21 — Los números de los demás
 
 - **La sala manda los números ya jugados de los demás** (servidor y app): en `numeros`, con
@@ -15,7 +27,8 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
   número de otro: se decidió que el tablero de otro se pueda ver en grande.
 - El motor del celular hace lo mismo, y la paridad lo exige paso a paso. La sala de la WiFi
   pasa a la versión 2. Los bots no los miran. Ver
-  [[Multijugador#El tablero chico de cada uno (2026-11-17)]] (servidor `3618580`).
+  [[Multijugador#El tablero chico de cada uno (2026-11-17)]] (servidor `3618580`, app
+  `44aae1e`).
 
 ## 2026-11-21 — Estrellas en las iniciales y luz sin medias tintas
 

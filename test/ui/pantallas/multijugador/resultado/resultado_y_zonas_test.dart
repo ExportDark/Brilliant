@@ -43,7 +43,8 @@ final zonasConPuestos = [
 ];
 
 void main() {
-  testWidgets('El panel de zonas dice cuáles siguen dando puntos y cuáles ya se agotaron', (
+  testWidgets('En "Cómo va", el panel de zonas dice cuáles siguen dando puntos y cuáles ya '
+      'se agotaron', (
     tester,
   ) async {
     final salas = SalasFalsas();
@@ -61,6 +62,7 @@ void main() {
         zonas: zonasConPuestos,
       ),
     );
+    await abrirComoVa(tester);
 
     // Una azul ya tiene sus dos primeros puestos (con quién) y el tercero libre, que paga
     // 3; la otra sigue con sus tres puestos libres; la gris se agotó.
@@ -96,12 +98,14 @@ void main() {
         zonas: zonasConPuestos,
       ),
     );
+    await abrirComoVa(tester);
 
-    expect(find.text('Azul, 4 casillas'), findsNWidgets(2));
-    expect(find.text('Gris, 2 casillas'), findsOneWidget);
+    expect(enLaHoja(find.text('Azul, 4 casillas')), findsNWidgets(2));
+    expect(enLaHoja(find.text('Gris, 2 casillas')), findsOneWidget);
   });
 
-  testWidgets('Los puntos de cada jugador se ven en la partida', (tester) async {
+  testWidgets('Los puntos se ven en la partida: los míos junto a la ronda, los de los demás '
+      'en su tablero, y todos en "Cómo va"', (tester) async {
     final salas = SalasFalsas();
     await abrirMultijugador(tester, salas);
 
@@ -119,11 +123,19 @@ void main() {
       ),
     );
 
-    expect(find.text('10 pts'), findsOneWidget);
-    expect(find.text('4 pts'), findsOneWidget);
+    expect(find.text('Tú: 10 de 26'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byKey(const ValueKey('tablero-de-beto')), matching: find.text('4 pts')),
+      findsOneWidget,
+    );
+
+    await abrirComoVa(tester);
+    expect(enLaHoja(find.text('10 pts')), findsOneWidget);
+    expect(enLaHoja(find.text('4 pts')), findsOneWidget);
   });
 
-  testWidgets('El resultado muestra el ranking con puntos, el motivo y cómo quedaron las zonas', (
+  testWidgets('El resultado muestra el ranking con puntos y el motivo; las zonas, en "Cómo '
+      'quedó"', (
     tester,
   ) async {
     final salas = SalasFalsas();
@@ -153,12 +165,22 @@ void main() {
     expect(find.text('Tú, 2 primeros puestos'), findsOneWidget);
     expect(find.text('17 pts'), findsOneWidget);
     expect(find.text('Se rindió'), findsOneWidget);
-    expect(find.byKey(const ValueKey('zona-10')), findsOneWidget);
+    // Las zonas ya no van abajo del resultado: están en "Cómo quedó".
+    expect(find.byKey(const ValueKey('zona-10')), findsNothing);
+    expect(
+      tester.widget<IconButton>(find.byKey(const ValueKey('boton-como-va'))).tooltip,
+      'Cómo quedó',
+    );
     // Los jugadores se ordenan como dice el servidor.
     final filas = tester.widgetList(find.byWidgetPredicate(
       (w) => w.key is ValueKey && (w.key as ValueKey).value.toString().startsWith('fila-'),
     )).map((w) => (w.key as ValueKey).value).toList();
     expect(filas, ['fila-ana', 'fila-beto', 'fila-carla']);
+
+    await abrirComoVa(tester);
+    expect(enLaHoja(find.text('Cómo quedó')), findsOneWidget);
+    expect(enLaHoja(find.byKey(const ValueKey('zona-10'))), findsOneWidget);
+    expect(enLaHoja(find.byKey(const ValueKey('marcador'))), findsNothing);
   });
 
   testWidgets('Si ganó otro, el resultado dice quién', (tester) async {

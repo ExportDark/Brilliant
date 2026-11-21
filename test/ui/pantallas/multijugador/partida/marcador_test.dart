@@ -34,6 +34,8 @@ Future<void> abrirConJugadores(
       zonas: zonas,
     ),
   );
+  // El marcador está en "Cómo va".
+  await abrirComoVa(tester);
 }
 
 void main() {
@@ -46,15 +48,15 @@ void main() {
       jugadorJson('dani', puntos: 20, estado: 'se_rindio'),
     ]);
 
-    expect(find.byType(Marcador), findsOneWidget);
+    expect(enLaHoja(find.byType(Marcador)), findsOneWidget);
     expect(alturaDe(tester, 'carla'), lessThan(alturaDe(tester, 'beto')));
     expect(alturaDe(tester, 'beto'), lessThan(alturaDe(tester, 'ana')));
     expect(alturaDe(tester, 'ana'), lessThan(alturaDe(tester, 'dani')));
     expect(puestoDe(tester, 'carla'), '1');
     expect(puestoDe(tester, 'beto'), '2');
     // Si se fue va debajo del nombre, para que no se corte con él.
-    expect(find.text('dani'), findsOneWidget);
-    expect(find.text('Se rindió'), findsOneWidget);
+    expect(enLaHoja(find.text('dani')), findsOneWidget);
+    expect(enLaHoja(find.text('Se rindió')), findsOneWidget);
   });
 
   testWidgets('Empatados en puntos y primeros comparten puesto', (tester) async {
@@ -89,7 +91,7 @@ void main() {
     expect(mia.zonas, hasLength(2));
     expect(tester.widget<FilaDePuntos>(fila('beto')).mia, isFalse);
     expect(tester.widget<FilaDePuntos>(fila('beto')).zonas, hasLength(1));
-    expect(find.text('7 pts'), findsOneWidget);
+    expect(enLaHoja(find.text('7 pts')), findsOneWidget);
   });
 
   testWidgets('Mientras nadie tiene puntos, nadie va marcado como líder', (tester) async {
@@ -115,6 +117,7 @@ void main() {
         jugadores: [jugadorJson('ana', anfitrion: true, puntos: 2), jugadorJson('beto', puntos: 4)],
       ),
     );
+    await abrirComoVa(tester);
     expect(alturaDe(tester, 'beto'), lessThan(alturaDe(tester, 'ana')));
 
     salas.vista = vistaDePrueba(
@@ -127,7 +130,7 @@ void main() {
     await pasarSegundos(tester, 1);
     await tester.pumpAndSettle();
 
-    expect(find.text('9 pts'), findsOneWidget);
+    expect(enLaHoja(find.text('9 pts')), findsOneWidget);
     expect(alturaDe(tester, 'ana'), lessThan(alturaDe(tester, 'beto')));
     expect(tester.widget<FilaDePuntos>(fila('ana')).lider, isTrue);
   });

@@ -35,19 +35,23 @@ Future<void> abrirConTableros(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('En el marcador, cada jugador tiene su tablero chico con las casillas que ocupó '
-      'y la de la última ronda', (tester) async {
+  testWidgets('Arriba de mi tablero, cada uno de los demás tiene su tablero chico con las '
+      'casillas que ocupó y la de la última ronda; el mío no está (es el grande)', (tester) async {
     await abrirConTableros(tester);
 
-    for (final usuario in ['ana', 'beto', 'carla']) {
+    for (final usuario in ['beto', 'carla']) {
       expect(chicoDe(usuario), findsOneWidget, reason: usuario);
     }
+    expect(chicoDe('ana'), findsNothing);
     final beto = tableroChicoDe(tester, 'beto');
     expect(beto.ocupadas, {...iniciales, 'D1', 'D7'});
     expect(beto.ultima, 'D7');
-    expect(tableroChicoDe(tester, 'ana').ultima, isNull);
-    // Para lectores de pantalla, cuántas lleva.
-    expect(find.bySemanticsLabel('Tablero de beto: 8 de 49 casillas ocupadas'), findsOneWidget);
+    expect(tableroChicoDe(tester, 'carla').ultima, isNull);
+    // Para lectores de pantalla, cuántas lleva y que se puede tocar.
+    expect(
+      find.bySemanticsLabel(RegExp(r'^Tablero de beto: 8 de 49 casillas ocupadas')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('El de quien se fue se ve apagado', (tester) async {
@@ -81,6 +85,6 @@ void main() {
             pintura.style == PaintingStyle.stroke;
       });
     expect(dibujoDe('beto'), aro);
-    expect(dibujoDe('ana'), isNot(aro));
+    expect(dibujoDe('carla'), isNot(aro));
   });
 }

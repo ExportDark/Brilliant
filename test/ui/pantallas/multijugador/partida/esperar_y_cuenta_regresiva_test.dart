@@ -17,7 +17,8 @@ void main() {
     expect(find.byKey(const ValueKey('boton-pasar')), findsNothing);
   });
 
-  testWidgets('Quien ya jugó aparece con una palomita, y quien no, esperando', (tester) async {
+  testWidgets('En el tablero de cada uno de los demás, quien ya jugó aparece con una '
+      'palomita, y quien no, esperando; en "Cómo va", también yo', (tester) async {
     final salas = SalasFalsas();
     await abrirMultijugador(tester, salas);
 
@@ -37,9 +38,16 @@ void main() {
       ),
     );
 
-    expect(tester.widget<Icon>(find.byKey(const ValueKey('listo-ana'))).icon, Icons.check_circle_rounded);
     expect(tester.widget<Icon>(find.byKey(const ValueKey('listo-beto'))).icon, Icons.hourglass_empty_rounded);
     expect(tester.widget<Icon>(find.byKey(const ValueKey('listo-carla'))).icon, Icons.check_circle_rounded);
+    // Lo mío lo dice la línea de arriba del tablero; mi tablero chico no está.
+    expect(find.byKey(const ValueKey('listo-ana')), findsNothing);
+
+    await abrirComoVa(tester);
+    expect(
+      tester.widget<Icon>(enLaHoja(find.byKey(const ValueKey('listo-ana')))).icon,
+      Icons.check_circle_rounded,
+    );
   });
 
   testWidgets('La cuenta regresiva baja con lo que contesta el servidor', (tester) async {

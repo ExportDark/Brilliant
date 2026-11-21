@@ -15,18 +15,18 @@ import '../../widgets/dado_widget.dart';
 import '../../widgets/explicacion_de_jugada.dart';
 import '../../widgets/tablero_widget.dart';
 import 'confirmar_salida.dart';
-import 'marcador.dart';
-import 'panel_de_zonas.dart';
+import 'tableros_de_los_demas.dart';
 import 'salida_del_multijugador.dart';
 import 'textos_multijugador.dart';
 
-/// La partida en línea: **mi** tablero, los dos dados de la ronda (iguales para todos), la
-/// cuenta regresiva, los puntos de cada jugador y el panel de zonas.
+/// La partida, de arriba abajo: la ronda, la cuenta regresiva y mis puntos; los tableros
+/// chicos de los demás (al tocar uno se ve en grande); **mi** tablero; y abajo, los dos
+/// dados de la ronda (iguales para todos). El marcador y las zonas están en "Cómo va", en
+/// la barra de arriba.
 ///
-/// El servidor dice dónde se puede anotar con cada dado ancla; aquí solo se ilumina eso.
-/// Para explicar por qué no se puede en otra casilla, y para apagar un poco las que la
-/// regla de su zona bloquea, se usan las reglas de la app, que son las mismas del servidor
-/// (una prueba de cada lado lo exige). Nadie ve el tablero de otro jugador.
+/// La sala dice dónde se puede anotar con cada dado ancla; aquí solo se ilumina eso. Para
+/// explicar por qué no se puede en otra casilla se usan las reglas de la app, que son las
+/// mismas del servidor (una prueba de cada lado lo exige).
 class VistaPartidaEnLinea extends StatefulWidget {
   final VistaDeSala sala;
 
@@ -103,6 +103,10 @@ class _VistaPartidaEnLineaState extends State<VistaPartidaEnLinea>
         ? jugada.casillas.toSet()
         : const <String>{};
     final dados = sala.dados ?? const <int>[];
+    final otros = [
+      for (final jugador in sala.jugadores)
+        if (jugador.usuario != yo.usuario) jugador,
+    ];
     final tiempo = context.select(
       (SalaBloc bloc) => bloc.state.segundosQueQuedan,
     );
@@ -110,38 +114,17 @@ class _VistaPartidaEnLineaState extends State<VistaPartidaEnLinea>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _RondaYTiempo(ronda: sala.ronda, segundos: tiempo?.ceil()),
-        const SizedBox(height: 12),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (final (indice, valor) in dados.indexed) ...[
-              if (indice > 0) const SizedBox(width: 16),
-              // Un dado sin jugadas se ve apagado: tocarlo no hace nada. Siempre dentro
-              // del mismo Opacity, para que el dado no pierda su salto al cambiar.
-              Opacity(
-                opacity: puedeJugar && !_opciones.any((o) => o.ancla == valor)
-                    ? 0.45
-                    : 1,
-                child: DadoWidget(
-                  key: ValueKey('dado-$indice'),
-                  valor: valor,
-                  // Con cada ronda, los dados saltan; el segundo, un poquito después.
-                  tirada: sala.ronda,
-                  saltaAlAparecer: true,
-                  demora: indice == 0
-                      ? Duration.zero
-                      : Cartoon.desfaseDelSegundoDado,
-                  anclado: jugada != null && jugada.ancla == valor,
-                  alTocar: puedeJugar && _opciones.any((o) => o.ancla == valor)
-                      ? () => _elegirAncla(valor)
-                      : null,
-                ),
-              ),
-            ],
-          ],
+        _RondaYTiempo(
+          ronda: sala.ronda,
+          segundos: tiempo?.ceil(),
+          misPuntos: sala.jugadores.where((j) => j.usuario == yo.usuario).firstOrNull?.puntos,
+          meta: sala.meta,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
+        if (otros.isNotEmpty) ...[
+          TablerosDeLosDemas(jugadores: otros, mapa: mapa),
+          const SizedBox(height: 12),
+        ],
         LineaDeIndicacion(
           indicacion: _indicacion(yo, jugada, puedeJugar),
           explicacion: explicacion,
@@ -193,6 +176,36 @@ class _VistaPartidaEnLineaState extends State<VistaPartidaEnLinea>
             if (porQue != null) explicar(porQue, posicion);
           },
         ),
+        const SizedBox(height: 14),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (final (indice, valor) in dados.indexed) ...[
+              if (indice > 0) const SizedBox(width: 16),
+              // Un dado sin jugadas se ve apagado: tocarlo no hace nada. Siempre dentro
+              // del mismo Opacity, para que el dado no pierda su salto al cambiar.
+              Opacity(
+                opacity: puedeJugar && !_opciones.any((o) => o.ancla == valor)
+                    ? 0.45
+                    : 1,
+                child: DadoWidget(
+                  key: ValueKey('dado-$indice'),
+                  valor: valor,
+                  // Con cada ronda, los dados saltan; el segundo, un poquito después.
+                  tirada: sala.ronda,
+                  saltaAlAparecer: true,
+                  demora: indice == 0
+                      ? Duration.zero
+                      : Cartoon.desfaseDelSegundoDado,
+                  anclado: jugada != null && jugada.ancla == valor,
+                  alTocar: puedeJugar && _opciones.any((o) => o.ancla == valor)
+                      ? () => _elegirAncla(valor)
+                      : null,
+                ),
+              ),
+            ],
+          ],
+        ),
         if (yo.puedePasar && yo.activo && yo.accion == 'pendiente')
           Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -204,17 +217,7 @@ class _VistaPartidaEnLineaState extends State<VistaPartidaEnLinea>
               child: const Text('Pasar turno'),
             ),
           ),
-        const SizedBox(height: 20),
-        Marcador(
-          jugadores: sala.jugadores,
-          yo: yo.usuario,
-          zonas: sala.zonas,
-          meta: sala.meta,
-          mapa: mapa,
-        ),
-        const SizedBox(height: 14),
-        PanelDeZonas(zonas: sala.zonas),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         if (yo.activo)
           TextButton(
             key: const ValueKey('boton-rendirse'),
@@ -248,23 +251,61 @@ class _VistaPartidaEnLineaState extends State<VistaPartidaEnLinea>
   }
 }
 
-/// "Ronda 4" y, al lado, una ficha con los segundos que le quedan; en los últimos 10 se
-/// pone roja.
+/// "Ronda 4", mis puntos ("Tú: 12 de 26") y una ficha con los segundos que le quedan; en
+/// los últimos 10 se pone roja.
 class _RondaYTiempo extends StatelessWidget {
   final int ronda;
   final int? segundos;
+  final int? misPuntos;
+  final int? meta;
 
-  const _RondaYTiempo({required this.ronda, required this.segundos});
+  const _RondaYTiempo({
+    required this.ronda,
+    required this.segundos,
+    required this.misPuntos,
+    required this.meta,
+  });
 
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
     final segundos = this.segundos;
+    final misPuntos = this.misPuntos;
+    final meta = this.meta;
     final apurado = segundos != null && segundos <= 10;
 
+    // Si falta lugar, se achican los dos: la ronda y el reloj llevan más ancho que mis
+    // puntos (con mitades, "Ronda 1" quedaba muy chico al lado del reloj).
+    final misPuntosTexto = misPuntos == null
+        ? null
+        : Flexible(
+            flex: 2,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                meta == null ? 'Tú: $misPuntos pts' : 'Tú: $misPuntos de $meta',
+                key: const ValueKey('mis-puntos'),
+                style: textos.titleSmall?.copyWith(
+                  color: Paleta.tinta,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          );
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Flexible(flex: 3, child: _rondaYTiempo(textos, segundos, apurado)),
+        if (misPuntosTexto != null) ...[const SizedBox(width: 14), misPuntosTexto],
+      ],
+    );
+  }
+
+  Widget _rondaYTiempo(TextTheme textos, int? segundos, bool apurado) {
     return Row(
       key: const ValueKey('ronda-y-tiempo'),
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
       children: [
         // En un celular angosto, el número de ronda se achica antes que desbordarse.
         Flexible(

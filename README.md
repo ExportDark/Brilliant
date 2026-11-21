@@ -88,7 +88,7 @@ El APK para teléfonos Android modernos queda en
 ## Tests
 
 ```
-flutter test                                    # los 948 de la app
+flutter test                                    # los 972 de la app
 flutter test --dart-define=CON_SERVIDOR=true test/cuenta/contra_el_servidor_test.dart
 flutter test --dart-define=CON_SERVIDOR=true test/multijugador/contra_el_servidor_test.dart
 ```
@@ -407,12 +407,15 @@ crear sala (da un código de 6 caracteres) o unirse con él. En el lobby el
 anfitrión elige el mapa con las mismas tarjetas del inicio y empieza con 2 o más.
 
 El servidor tira los dados, valida y calcula los puntos por zona; la app (`ClienteSalas`,
-`SalaBloc`) pregunta cada segundo y dibuja. De los demás se ve su tablero chico en el
-marcador (`TableroChico`): qué casillas ocuparon, nunca con qué número, y la de la última
-ronda con un aro; la de la ronda en curso, recién cuando la ronda termina. Un panel de
-zonas dice cuáles siguen dando puntos. Gana el primero que llega a la meta de puntos
-(`VistaDeSala.meta`, que manda el servidor): se ve en el lobby, en el marcador (con una
-pista de puntos por jugador), en las reglas y en el resultado. Quien pasa 10 s sin hablarle al servidor queda
+`SalaBloc`) pregunta cada segundo y dibuja. En la partida, arriba van los tableros chicos
+de los demás (`TableroChico`), con sus puntos y si ya jugaron; al tocar uno se ve en
+grande, con sus números (lo ya jugado: la casilla de la ronda en curso, recién cuando la
+ronda termina). Abajo de mi tablero, los dados. "Cómo va", junto a las reglas, abre el
+marcador, "Lo que pasó" (cada zona llena, con su ronda) y las zonas; y cuando alguien llena
+una zona, un aviso arriba lo dice ("Lola llenó una zona verde: 1.º, +5") mientras la zona
+parpadea en su tablero chico. Gana el primero que llega a la meta de puntos
+(`VistaDeSala.meta`, que manda el servidor): se ve en el lobby, junto a la ronda, en el
+marcador (con una pista de puntos por jugador), en las reglas y en el resultado. Quien pasa 10 s sin hablarle al servidor queda
 fuera ("Reconectando…" a los 3 s); si se va el anfitrión, ganan los demás. Ver las notas
 "Multijugador", "Puntuación" y "Revisión de lógica" del vault.
 

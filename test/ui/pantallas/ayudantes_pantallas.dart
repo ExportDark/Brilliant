@@ -296,6 +296,16 @@ Future<void> pasarSegundos(WidgetTester tester, int segundos) async {
   await tester.pumpAndSettle();
 }
 
+/// Abre la hoja "Cómo va" de la partida (el marcador, lo que pasó y las zonas).
+Future<void> abrirComoVa(WidgetTester tester) =>
+    tocar(tester, find.byKey(const ValueKey('boton-como-va')));
+
+final hojaComoVa = find.byKey(const ValueKey('hoja-como-va'));
+
+/// [objetivo], solo dentro de la hoja "Cómo va" (detrás está la partida, con los mismos
+/// nombres).
+Finder enLaHoja(Finder objetivo) => find.descendant(of: hojaComoVa, matching: objetivo);
+
 final botonCrearSala = find.byKey(const ValueKey('boton-crear-sala'));
 final botonUnirse = find.byKey(const ValueKey('boton-unirse'));
 final campoCodigo = find.byKey(const ValueKey('campo-codigo'));

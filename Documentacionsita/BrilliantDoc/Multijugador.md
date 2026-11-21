@@ -42,15 +42,18 @@ Ver también: [[Puntuación]] · [[Servidor de cuentas]] · [[Cuentas en la app]
    a los demás, viendo quién ya terminó. A los 60 s, el servidor reparte al azar a quien
    no lo hizo. Si el servidor rechaza el reparto, o no le llega, la pantalla vuelve a ser
    editable con los mismos números (`PreparacionReabierta`) para corregirlo.
-4. **La partida.** Mi tablero, los dos dados (los mismos para todos), la ronda y su cuenta
-   regresiva, los jugadores con sus puntos y quién ya jugó, y el **panel de zonas**. Se
-   toca un dado (el ancla) y una casilla iluminada; las casillas legales las calcula el
+4. **La partida** (desde el 2026-11-21, ver [[#La partida, de arriba abajo (2026-11-21)]]).
+   Arriba, la ronda, su cuenta regresiva y mis puntos; los **tableros de los demás**, con
+   sus puntos y si ya jugaron; mi tablero; y abajo, los dos dados (los mismos para todos).
+   El marcador y las zonas están en **"Cómo va"**, junto a "Reglas". Se toca un dado (el
+   ancla) y una casilla iluminada; las casillas legales las calcula el
    servidor. Quien no tiene jugada con la tirada pasa solo; quien no juega en 60 s, pasa.
    Solo se iluminan las casillas donde se puede anotar; al tocar una casilla que no vale, la línea de arriba explica por qué, con las reglas de la app (la
    jugada nunca se manda).
 5. **El resultado.** Quién ganó y por qué ("Se alcanzó la meta: 26 puntos.", "Todos
    llenaron su tablero", "Ya nadie puede jugar", "El anfitrión se fue: ganan los
-   demás"…), el ranking con puntos y primeros puestos, y cómo quedaron las zonas.
+   demás"…) y el ranking con puntos, primeros puestos y el tablero chico de cada uno (se
+   toca para verlo en grande). Cómo quedaron las zonas, en "Cómo quedó", arriba.
 
 **Gana el primero que llega a la meta**: 26 puntos con 2 jugadores, 24 con 3, 22 con 4 y
 20 con 5 o 6. Se fija al empezar. Ver [[Puntuación#La meta (2026-11-17)]].
@@ -62,10 +65,50 @@ rinde a nadie. Quien quedó fuera por desconexión ve "Te desconectaste de la pa
 sale sin que se le pregunte. Quien se rinde o se desconecta conserva sus puntos, pero no
 puede ganar, ni se lleva el puesto de una zona que llenó en la ronda en que se fue.
 
+## La partida, de arriba abajo (2026-11-21)
+
+`vista_partida_en_linea.dart`, igual en las salas del servidor, contra bots y en la WiFi:
+
+1. **La ronda**, su cuenta regresiva (sin reloj contra bots) y **mis puntos** ("Tú: 12 de
+   26"). Si falta lugar se achican, la ronda menos que los puntos.
+2. **Los tableros de los demás** (`tableros_de_los_demas.dart`), en una fila, en el orden
+   de la sala (no se reordenan solos). Cada uno, en una ficha de cartón: su tablero chico,
+   el nombre (con el robot si es bot, tachado si se fue), los puntos y si ya jugó la ronda
+   (palomita o reloj de arena; si se fue, el ícono de salida). Se achican para que entren
+   hasta 5 en una fila a 320 px. **Tocar uno abre su tablero en grande**.
+3. La línea de indicación, mi tablero y, **abajo, los dados** y "Pasar turno". Antes los
+   dados iban arriba del tablero; ahí van ahora los tableros de los demás.
+
+**El tablero de otro en grande** (`detalle_del_tablero.dart`): un diálogo encima de la
+partida con su nombre, sus puntos, cuántas casillas lleva, su tablero con **sus números**
+(lo ya jugado, sin la ronda en curso, ver [[#El tablero chico de cada uno (2026-11-17)]]),
+lo de la última ronda resaltado y sus zonas llenas. Se pone al día solo mientras está
+abierto: al terminar la ronda aparece su número nuevo. En el resultado, el tablero chico de
+cada fila también se abre.
+
+**"Cómo va"** (`hoja_como_va.dart`, el ícono de barras junto a "Reglas"): una hoja que sube
+desde abajo, viva, con el **marcador**, **"Lo que pasó"** (cada zona llena, de la más nueva a
+la más vieja: "Ronda 7 · Lola llenó una zona verde: 1.º, +5"; sale de los puestos de cada
+zona, así se ve entera aunque uno entre a mitad de la partida) y las **zonas**. Al terminar
+dice "Cómo quedó", sin el marcador, que ya está en el resultado.
+
+**El aviso de zona** (`avisos_de_zona.dart`): cuando alguien llena una zona, un recuadro
+amarillo arriba lo dice ("Paco llenó una zona roja: 2.º, +4", "Llenaste…", o "…: 4.º, sin
+puntos"), encima de la partida sin mover nada ni poder tocarse, y se va solo a los 2,5 s. Si
+se llenan varias en la misma ronda, salen de a una. Mientras dura, esa zona **parpadea** en
+el tablero chico de quien la llenó (tres veces, y queda marcada hasta que se va el aviso;
+con "Quitar animaciones", marcada sin parpadear). Se detecta comparando los puestos de cada
+zona con los que ya se vieron: al entrar a una sala (o retomarla) no se avisa lo que ya
+pasó, y en el resultado tampoco. El lector de pantalla lo anuncia.
+
+Se vio en el emulador el 2026-11-21: contra 3 bots en difícil, los avisos de Lola y Paco
+con el parpadeo, "Cómo va" con lo que pasó, y el tablero de la PC con sus números en la
+WiFi.
+
 ## El marcador y el panel de zonas
 
-Debajo del tablero, dos tarjetas de cartón con borde de tinta, como las de "Elige un
-mapa":
+En la hoja "Cómo va" (hasta el 2026-11-21 iban debajo del tablero), dos tarjetas de cartón
+con borde de tinta, como las de los mapas:
 
 - **Marcador** (`marcador.dart`). Los jugadores ordenados por puntos (si empatan, por
   primeros puestos; los empatados en todo comparten puesto) y los que se fueron al
@@ -86,8 +129,9 @@ mapa":
 
 ### El tablero chico de cada uno (2026-11-17)
 
-Cada fila del marcador (y del resultado) lleva, debajo del nombre y a todo lo ancho, el
-**tablero chico** del jugador (`tablero_chico.dart`, un solo `CustomPainter`):
+El **tablero chico** de cada jugador (`tablero_chico.dart`, un solo `CustomPainter`) va,
+desde el 2026-11-21, arriba de mi tablero (el de los demás) y en cada fila del resultado.
+Antes iba en cada fila del marcador. Se escala al lado que le toca (`lado`):
 
 - las casillas **ocupadas** con el color pleno de su zona y las **vacías** aclaradas hacia
   el cartón, para que se distingan por la claridad y no solo por el color;

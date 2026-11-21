@@ -17,7 +17,7 @@ Ver también: [[Modos de juego]] · [[Multijugador]] · [[Pruebas]]
 3. La partida es la del multijugador, con sus pantallas: el reparto, la partida, el
    marcador, las zonas y el resultado. **Sin cuenta regresiva**: los bots juegan tras una
    pausa corta (de 0,6 a 2 s, para que los "listo" aparezcan de a uno) y esperan al jugador.
-   En la lista y el marcador, los bots llevan un robot.
+   En la lista, en su tablero de arriba y en el marcador, los bots llevan un robot.
 4. El resultado suma **"Jugar otra vez"**: otra partida con el mismo mapa, los mismos bots y
    la misma dificultad. Rendirse vuelve al inicio.
 

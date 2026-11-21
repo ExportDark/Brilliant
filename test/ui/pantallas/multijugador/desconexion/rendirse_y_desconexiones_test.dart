@@ -110,9 +110,12 @@ void main() {
       );
       await pasarSegundos(tester, 1);
 
-      expect(find.text('Se desconectó'), findsOneWidget);
+      // Su tablero se apaga, con el ícono de que se fue; en "Cómo va", lo dice.
+      expect(find.byKey(const ValueKey('fuera-beto')), findsOneWidget);
       expect(rondaYTiempo(tester), 'Ronda 2 · 55 s');
       expect(find.byKey(const ValueKey('resultado')), findsNothing);
+      await abrirComoVa(tester);
+      expect(enLaHoja(find.text('Se desconectó')), findsOneWidget);
     });
 
     testWidgets('con dos jugadores, si el otro se va gano yo', (tester) async {

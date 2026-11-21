@@ -364,9 +364,10 @@ List<int> puestosConEmpates<T>(List<T> ordenados, Object Function(T) valor) {
   return puestos;
 }
 
-/// El marcador de la partida en línea: los jugadores ordenados por puntos (y, si empatan,
-/// por primeros puestos), con los que siguen jugando arriba. Solo lo público: nombre,
-/// puntos, qué zonas llenó y si ya jugó la ronda. Nunca sus números.
+/// El marcador de la partida: los jugadores ordenados por puntos (y, si empatan, por
+/// primeros puestos), con los que siguen jugando arriba: nombre, puntos, la pista hacia la
+/// meta, qué zonas llenó y si ya jugó la ronda. Va en la hoja "Cómo va"; los tableros
+/// chicos van arriba de la partida.
 class Marcador extends StatelessWidget {
   final List<JugadorEnSala> jugadores;
   final String yo;
@@ -375,16 +376,12 @@ class Marcador extends StatelessWidget {
   /// La meta de la partida, o `null` si el servidor no la manda.
   final int? meta;
 
-  /// El mapa de la partida, para el tablero chico de cada uno.
-  final Mapa? mapa;
-
   const Marcador({
     super.key,
     required this.jugadores,
     required this.yo,
     required this.zonas,
     this.meta,
-    this.mapa,
   });
 
   @override
@@ -424,7 +421,6 @@ class Marcador extends StatelessWidget {
               ),
               puntos: jugador.puntos,
               meta: meta,
-              tablero: tableroChicoDe(mapa, jugador),
               bot: jugador.esBot,
               lider: hayPuntos && puestos[i] == 1 && jugador.activo,
               mia: jugador.usuario == yo,
@@ -449,15 +445,27 @@ class Marcador extends StatelessWidget {
   }
 }
 
-/// El tablero chico de [jugador], o `null` si no se sabe el mapa.
-Widget? tableroChicoDe(Mapa? mapa, JugadorEnSala? jugador) {
+/// El tablero chico de [jugador], o `null` si no se sabe el mapa. Con [alTocar], se puede
+/// tocar (para verlo en grande).
+Widget? tableroChicoDe(Mapa? mapa, JugadorEnSala? jugador, {VoidCallback? alTocar}) {
   if (mapa == null || jugador == null) return null;
-  return TableroChico(
+  final tablero = TableroChico(
     key: ValueKey('tablero-chico-${jugador.usuario}'),
     mapa: mapa,
     usuario: jugador.usuario,
     ocupadas: jugador.ocupadas.toSet(),
     ultima: jugador.ultima,
     apagado: !jugador.activo,
+  );
+  if (alTocar == null) return tablero;
+  return Semantics(
+    button: true,
+    label: 'Ver el tablero de ${jugador.usuario}',
+    child: GestureDetector(
+      key: ValueKey('ver-tablero-${jugador.usuario}'),
+      behavior: HitTestBehavior.opaque,
+      onTap: alTocar,
+      child: tablero,
+    ),
   );
 }

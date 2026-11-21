@@ -12,6 +12,8 @@ import '../../../multijugador/sala_bloc.dart';
 import '../../../multijugador/sala_event.dart';
 import '../../../multijugador/sala_state.dart';
 import '../../../modelo/mapa.dart';
+import 'avisos_de_zona.dart';
+import 'hoja_como_va.dart';
 import 'confirmar_salida.dart';
 import 'salida_del_multijugador.dart';
 import '../pantalla_mi_cuenta.dart';
@@ -232,6 +234,14 @@ class _Cuerpo extends StatelessWidget {
                                 MaterialPageRoute(builder: (_) => const PantallaMiCuenta()),
                               ),
                             ),
+                          // En la partida y al terminar, cómo va (o cómo quedó): el
+                          // marcador, lo que pasó y las zonas.
+                          if (state.enSala &&
+                              (state.vista!.estado == EstadoDeSala.jugando ||
+                                  state.vista!.estado == EstadoDeSala.terminada))
+                            BotonComoVa(
+                              terminada: state.vista!.estado == EstadoDeSala.terminada,
+                            ),
                           // En la partida, las reglas del mapa que se está jugando.
                           if (state.enSala &&
                               state.vista!.estado == EstadoDeSala.jugando)
@@ -243,7 +253,9 @@ class _Cuerpo extends StatelessWidget {
                             ),
                         ],
                       ),
-                      body: SafeArea(
+                      // Los avisos de zona van encima, sin mover nada.
+                      body: AvisosDeZona(
+                        child: SafeArea(
                         child: SingleChildScrollView(
                           padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
                           child: Center(
@@ -285,6 +297,7 @@ class _Cuerpo extends StatelessWidget {
                             ),
                           ),
                         ),
+                      ),
                       ),
                     ),
                   ),

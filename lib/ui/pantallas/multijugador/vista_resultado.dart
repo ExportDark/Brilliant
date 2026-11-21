@@ -5,11 +5,12 @@ import '../../../multijugador/modelos.dart';
 import '../../tema.dart';
 import '../../widgets/piezas.dart';
 import 'marcador.dart';
-import 'panel_de_zonas.dart';
+import 'detalle_del_tablero.dart';
 import 'textos_multijugador.dart';
 
-/// El final de la partida: quién ganó y por qué terminó, el ranking con los puntos de
-/// cada uno y cómo se repartieron las zonas. No muestra los tableros: nadie los ve.
+/// El final de la partida: quién ganó y por qué terminó, y el ranking con los puntos y el
+/// tablero chico de cada uno (al tocarlo se ve en grande, con todo). Cómo se repartieron
+/// las zonas está en "Cómo quedó", arriba.
 class VistaResultado extends StatelessWidget {
   final VistaDeSala sala;
 
@@ -94,7 +95,11 @@ class VistaResultado extends StatelessWidget {
                   nombre: fila.usuario,
                   puntos: fila.puntos,
                   meta: sala.meta,
-                  tablero: tableroChicoDe(mapa, jugadores[fila.usuario]),
+                  tablero: tableroChicoDe(
+                    mapa,
+                    jugadores[fila.usuario],
+                    alTocar: () => mostrarTableroDe(context, fila.usuario),
+                  ),
                   bot: jugadores[fila.usuario]?.esBot ?? false,
                   lider: resultado.ganadores.contains(fila.usuario),
                   mia: fila.usuario == sala.yo.usuario,
@@ -112,8 +117,6 @@ class VistaResultado extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 20),
-        PanelDeZonas(zonas: sala.zonas),
       ],
     );
   }
