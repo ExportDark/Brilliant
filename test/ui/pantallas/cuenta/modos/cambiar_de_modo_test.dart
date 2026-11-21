@@ -21,7 +21,7 @@ void main() {
     await tocar(tester, botonMiCuenta);
     await tocar(tester, enlaceSinConexion);
 
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioSinConexion, findsOneWidget);
     expect(almacen.sesion, isNull);
     expect(almacen.nombreSinConexion, 'ana');
     expect(servidor.sesiones, isEmpty, reason: 'la sesión se cerró en el servidor');
@@ -37,7 +37,7 @@ void main() {
     await tocar(tester, botonMiCuenta);
     await tocar(tester, enlaceSinConexion);
 
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioSinConexion, findsOneWidget);
     expect(almacen.porCerrar.map((s) => s.usuario), ['ana']);
   });
 
@@ -53,7 +53,7 @@ void main() {
     expect(inicioEnLinea, findsOneWidget, reason: 'sigue en línea');
     expect(enlaceSinConexion, findsOneWidget);
     await tocar(tester, enlaceSinConexion);
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioSinConexion, findsOneWidget);
   });
 
   testWidgets('Sin conexión el servidor no se busca solo, salvo en "Tu nombre": ahí se nota '
@@ -66,7 +66,7 @@ void main() {
       revisarCada: const Duration(seconds: 2),
     );
 
-    // En "Elige un mapa", nada.
+    // En el inicio, nada.
     final antes = servidor.intentados.length;
     await pasarSegundos(tester, 6);
     expect(servidor.intentados.length, antes);

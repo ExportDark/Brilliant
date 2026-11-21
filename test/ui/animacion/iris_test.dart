@@ -5,28 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'ayudantes_animacion.dart';
 
-/// Una pantalla con un botón que entra a otra con el iris.
-Future<void> abrirConRuta(WidgetTester tester) async {
-  await tester.pumpWidget(
-    MaterialApp(
-      home: Builder(
-        builder: (context) => Scaffold(
-          body: Center(
-            child: TextButton(
-              onPressed: () => Navigator.of(context).push(
-                RutaConIris<void>(
-                  builder: (_) => const Scaffold(body: Text('Partida')),
-                ),
-              ),
-              child: const Text('Inicio'),
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
 /// El iris encima de una columna con la insignia del trofeo abajo a la derecha.
 Widget conTrofeo({Object? disparador}) => MaterialApp(
   home: Scaffold(
@@ -44,36 +22,6 @@ RenderObject iris(WidgetTester tester) =>
     tester.renderObject(find.byKey(const ValueKey('iris')));
 
 void main() {
-  testWidgets('"Inicio" entra con el iris: se cierra sobre la de antes y se abre sobre la '
-      'nueva, que ya está (aunque todavía no se vea)', (tester) async {
-    await abrirConRuta(tester);
-    await tester.tap(find.text('Inicio'));
-    await tester.pump();
-
-    await tester.pump(const Duration(milliseconds: 90));
-    expect(iris(tester), paints..path());
-    expect(find.text('Partida'), findsOneWidget);
-
-    await tester.pump(const Duration(milliseconds: 200));
-    expect(iris(tester), paints..path());
-
-    await tester.pumpAndSettle();
-    expect(iris(tester), isNot(paints..path()));
-    expectQuieto(tester);
-  });
-
-  testWidgets('Con movimiento reducido, entra sin iris', (tester) async {
-    conMovimientoReducido(tester);
-    await abrirConRuta(tester);
-    await tester.tap(find.text('Inicio'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 90));
-
-    expect(find.byKey(const ValueKey('iris')), findsNothing);
-    await tester.pumpAndSettle();
-    expect(find.text('Partida'), findsOneWidget);
-  });
-
   testWidgets(
     'Al terminar, el iris se cierra sobre el trofeo, se queda un instante y se '
     'vuelve a abrir',

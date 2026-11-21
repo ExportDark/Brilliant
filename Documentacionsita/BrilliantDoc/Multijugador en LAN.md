@@ -9,9 +9,8 @@ Ver también: [[Modos de juego]] · [[Multijugador]] · [[Contra bots]] · [[Pru
 
 ## Cómo se juega
 
-1. En "Elige un mapa", el ícono de personas abre **"Jugar con otros"**, con **"Contra
-   bots"** y **"En esta WiFi"**. En la web no aparece: el navegador no deja atender una
-   sala.
+1. El inicio sin conexión tiene dos opciones: **"Contra bots"** y **"En esta WiFi"**. En
+   la web no aparece la WiFi: el navegador no deja atender una sala.
 2. **"En esta WiFi"** tiene **"Crear sala"** y la lista **"Salas en esta WiFi"**, que se
    llena sola al abrir y con "Buscar de nuevo". Cada sala dice cuántos hay ("2 de 6"), o
    por qué no se puede entrar: "Ya empezó.", "Está llena." o "Es de otra versión de la

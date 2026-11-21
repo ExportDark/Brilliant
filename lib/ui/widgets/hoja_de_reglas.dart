@@ -9,18 +9,10 @@ import 'explicacion_de_jugada.dart';
 class BotonDeReglas extends StatelessWidget {
   final Mapa mapa;
 
-  /// Si es una partida en línea: la hoja también explica los puntos.
-  final bool enLinea;
-
-  /// En línea, los puntos para ganar (si se saben).
+  /// Los puntos para ganar (si se saben).
   final int? meta;
 
-  const BotonDeReglas({
-    super.key,
-    required this.mapa,
-    this.enLinea = false,
-    this.meta,
-  });
+  const BotonDeReglas({super.key, required this.mapa, this.meta});
 
   @override
   Widget build(BuildContext context) {
@@ -28,8 +20,7 @@ class BotonDeReglas extends StatelessWidget {
       key: const ValueKey('boton-reglas'),
       tooltip: 'Reglas de las zonas',
       icon: const Icon(Icons.menu_book_rounded),
-      onPressed: () =>
-          mostrarReglas(context, mapa, enLinea: enLinea, meta: meta),
+      onPressed: () => mostrarReglas(context, mapa, meta: meta),
     );
   }
 }
@@ -38,7 +29,6 @@ class BotonDeReglas extends StatelessWidget {
 Future<void> mostrarReglas(
   BuildContext context,
   Mapa mapa, {
-  bool enLinea = false,
   int? meta,
 }) {
   return showModalBottomSheet<void>(
@@ -46,25 +36,20 @@ Future<void> mostrarReglas(
     isScrollControlled: true,
     showDragHandle: true,
     backgroundColor: Paleta.carton,
-    builder: (_) => HojaDeReglas(mapa: mapa, enLinea: enLinea, meta: meta),
+    builder: (_) => HojaDeReglas(mapa: mapa, meta: meta),
   );
 }
 
-/// Las reglas que hacen falta para jugar [mapa]: cómo se anota con el dado ancla, y la
-/// regla de cada color de zona que tiene este mapa (solo los suyos, una vez cada uno).
+/// Las reglas que hacen falta para jugar [mapa]: cómo se anota con el dado ancla, la
+/// regla de cada color de zona que tiene este mapa (solo los suyos, una vez cada uno) y
+/// cómo se ganan los puntos.
 class HojaDeReglas extends StatelessWidget {
   final Mapa mapa;
-  final bool enLinea;
 
-  /// En línea, los puntos para ganar (si se saben).
+  /// Los puntos para ganar (si se saben).
   final int? meta;
 
-  const HojaDeReglas({
-    super.key,
-    required this.mapa,
-    this.enLinea = false,
-    this.meta,
-  });
+  const HojaDeReglas({super.key, required this.mapa, this.meta});
 
   /// Los tipos de zona del mapa, sin repetir, en el orden en que aparecen.
   static List<TipoRegion> tiposDe(Mapa mapa) {
@@ -111,19 +96,17 @@ class HojaDeReglas extends StatelessWidget {
                   ),
                   const SizedBox(height: 20),
                   for (final tipo in tiposDe(mapa)) _ReglaDeZona(tipo: tipo),
-                  if (enLinea) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      '${meta == null ? 'En línea, cada' : 'En línea gana el primero que llegue a '
-                                '$meta puntos: cada'} zona da puntos al que la llena primero, segundo y '
-                      'tercero. Cuánto da cada una está en el panel de zonas.',
-                      key: const ValueKey('reglas-en-linea'),
-                      style: textos.bodyMedium?.copyWith(
-                        color: Paleta.tintaSuave,
-                        height: 1.4,
-                      ),
+                  const SizedBox(height: 12),
+                  Text(
+                    '${meta == null ? 'Cada' : 'Gana el primero que llegue a $meta puntos: cada'} '
+                    'zona da puntos al que la llena primero, segundo y tercero. Cuánto da cada '
+                    'una está en el panel de zonas.',
+                    key: const ValueKey('reglas-de-los-puntos'),
+                    style: textos.bodyMedium?.copyWith(
+                      color: Paleta.tintaSuave,
+                      height: 1.4,
                     ),
-                  ],
+                  ),
                 ],
               ),
             ),

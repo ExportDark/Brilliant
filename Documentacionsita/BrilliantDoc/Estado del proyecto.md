@@ -34,11 +34,11 @@ Ver también: [[Cómo trabajar en el proyecto]] · [[Arquitectura general]] · [
 - [x] **`PartidaBloc` y validación de jugadas** — dados (2d6), turnos, la **regla del
       dado ancla** (el otro dado va pegado, sin diagonales, a una casilla con el número
       del dado ancla), las reglas de color, pasar turno y fin de partida
-      ([[Turnos y jugadas]])
+      ([[Turnos y jugadas]]). Se quitó el 2026-11-21, con la partida sola
 - [x] **Pantalla de partida** — tirar los dados, elegir el dado ancla, iluminar el número
       de las casillas que lo tienen, iluminar dónde cabe el otro dado (y apenas dónde la
       regla de color lo impide), explicar al tocar por qué no se puede; pasar turno y fin
-      de partida. La ⚓ solo aparece en los dados
+      de partida. La ⚓ solo aparece en los dados. La de jugar solo se quitó el 2026-11-21
 - [x] **El ancla es solo un dado** (2026-10-09) — en el tablero no hay anclas, solo
       casillas con números; el código, los tests y la pantalla ya hablan así
 - [x] **Partidas completas simuladas** — 10 partidas con dados al azar (semillas fijas)
@@ -100,6 +100,9 @@ Ver también: [[Cómo trabajar en el proyecto]] · [[Arquitectura general]] · [
       tablero de otro. Jugable, sin diseño. Ver [[Multijugador]]
 - [x] **Puntos del multijugador** (2026-11-10) — la tabla por mapa y color, por puesto en
       que se llena cada zona. Ver [[Puntuación]]
+- [x] **El inicio sin conexión: contra bots y en esta WiFi** (2026-11-21) — dos opciones,
+      sin "Elige un mapa". **Jugar solo se quitó**: no es una forma de jugar; para
+      practicar, un bot. Ver [[Modos de juego]]
 - [x] **En esta WiFi** (2026-11-20) — sin conexión, un celular crea la sala y los demás de
       la misma WiFi la ven en una lista y se unen con su nombre; sin PC, sin servidor y
       sin cuentas. Ver [[Multijugador en LAN]]
@@ -110,7 +113,7 @@ Ver también: [[Cómo trabajar en el proyecto]] · [[Arquitectura general]] · [
       para jugar sin conexión con las pantallas de siempre. Ver
       [[Multijugador#Las salas en el celular (2026-11-20)]]
 - [x] **Dos modos: "Sin conexión" y "En línea"** (2026-11-20) — sin conexión se entra solo
-      con un nombre y nada queda registrado (Jugar solo); en línea, con la cuenta, el
+      con un nombre y nada queda registrado; en línea, con la cuenta, el
       inicio es el multijugador del servidor, lo único que a futuro contará para el ELO.
       "Entrar" cambia de cara sin saltos. Ver [[Modos de juego]]
 - [x] **Animaciones de cartoon viejo** (2026-11-18) — aplastar y estirar, rebotes de goma,
@@ -160,10 +163,9 @@ Ver también: [[Cómo trabajar en el proyecto]] · [[Arquitectura general]] · [
       [[Versión Android#El ícono y el arranque]]
 
 **Ya se puede jugar sin conexión y en línea**, en la PC (web) y en un teléfono Android.
-Sin conexión: solo, de la preparación hasta que ninguna tirada tiene jugada, contra bots y
-(en Android) en esta WiFi. En línea, de 2 a 6 jugadores con puntos por zona. 1063 tests
-de la app y 1113 del servidor, todos pasando, más 18 que juegan contra el servidor de
-verdad.
+Sin conexión: contra bots y (en Android) en esta WiFi. En línea, de 2 a 6 jugadores con
+puntos por zona. 937 tests de la app y 1113 del servidor, todos pasando, más 18 que
+juegan contra el servidor de verdad.
 
 ## Qué falta
 
@@ -172,9 +174,6 @@ verdad.
       el multicast
 - [ ] **Probar el multijugador con varios celulares** de verdad en la misma WiFi: el del
       servidor y "En esta WiFi" (con un celular de anfitrión, y en el hotspot de uno)
-- [ ] **Decidir cómo se puntúa jugando solo.** Con las reglas actuales el tablero
-      **siempre** termina lleno, así que contar casillas no distingue a nadie
-      ([[Puntuación]]). En línea ya hay puntos
 - [ ] Tests de integración reproduciendo las Partidas 1 y 2 del manual. Ojo: esas partidas
       se jugaron con la regla del PDF (cualquier casilla libre), sin la regla del dado
       ancla. Sirven para validar las reglas de color, no la del dado ancla

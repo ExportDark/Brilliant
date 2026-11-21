@@ -17,7 +17,6 @@ void main() {
 
   Future<void> abrirContraBots(WidgetTester tester) async {
     await abrirApp(tester, servidor: ServidorFalso()..apagado = true, sinConexion: true);
-    await tocar(tester, find.byKey(const ValueKey('boton-multijugador')));
     await tocar(tester, find.byKey(const ValueKey('opcion-contra-bots')));
   }
 
@@ -79,7 +78,7 @@ void main() {
     expect(find.text('Prepara tu tablero'), findsOneWidget, reason: 'otra partida, igual');
   });
 
-  testWidgets('Rendirse contra bots vuelve a "Elige un mapa"', (tester) async {
+  testWidgets('Rendirse contra bots vuelve al inicio sin conexión', (tester) async {
     await abrirContraBots(tester);
     await tocar(tester, botonEmpezar);
     await tocar(tester, find.widgetWithText(TextButton, 'Aleatorio'));
@@ -90,7 +89,7 @@ void main() {
     await tocar(tester, find.widgetWithText(FilledButton, 'Rendirme'));
     await pasarSegundos(tester, 1);
 
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioSinConexion, findsOneWidget);
     expect(find.byType(PantallaContraBots), findsNothing);
   });
 
@@ -99,6 +98,5 @@ void main() {
     await abrirApp(tester, salas: SalasFalsas());
     expect(find.byKey(const ValueKey('opcion-contra-bots')), findsNothing);
     expect(find.byType(PantallaContraBots), findsNothing);
-    expect(find.byKey(const ValueKey('boton-multijugador')), findsNothing);
   });
 }

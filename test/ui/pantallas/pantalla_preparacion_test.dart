@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:brilliant/modelo/mapa.dart';
 import 'package:brilliant/modelo/posicion.dart';
-import 'package:brilliant/ui/pantallas/pantalla_partida.dart';
 import 'package:brilliant/ui/pantallas/pantalla_preparacion.dart';
 import 'package:brilliant/ui/widgets/celda_widget.dart';
 
@@ -11,13 +10,25 @@ final _repartoCompleto = {
   for (final (indice, casilla) in nivel1.casillasIniciales.indexed) casilla: indice + 1,
 };
 
+/// Lo que la pantalla mandó al confirmar, en notación del manual; `null` si no confirmó.
+Map<String, int>? _confirmado;
+
 Future<void> _abrir(WidgetTester tester) async {
   // La pantalla es más alta que la superficie de prueba por defecto.
   tester.view.physicalSize = const Size(1000, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
-  await tester.pumpWidget(const MaterialApp(home: PantallaPreparacion()));
+  _confirmado = null;
+  await tester.pumpWidget(
+    MaterialApp(
+      home: PantallaPreparacion(
+        alConfirmar: (valores) => _confirmado = {
+          for (final MapEntry(:key, :value) in valores.entries) key.notacion: value,
+        },
+      ),
+    ),
+  );
 }
 
 Future<void> _tocar(WidgetTester tester, Finder boton) async {
@@ -105,17 +116,20 @@ void main() {
       expect(_habilitado(tester, _inicio), isTrue);
     });
 
-    testWidgets('"Inicio" lleva a la partida con los valores fijos', (tester) async {
+    testWidgets('"Inicio" manda el reparto a la sala, y se puede corregir si no lo acepta', (
+      tester,
+    ) async {
       await _abrir(tester);
       await _repartir(tester);
 
       await _tocar(tester, _inicio);
 
-      expect(find.byType(PantallaPartida), findsOneWidget);
-      expect(find.byType(PantallaPreparacion), findsNothing);
+      expect(_confirmado, _repartoCompleto);
+      // La sala decide: mientras tanto, el reparto se sigue viendo y se puede cambiar.
       for (final MapEntry(key: casilla, value: valor) in _repartoCompleto.entries) {
         expect(_textoEnTablero(tester, casilla), '$valor');
       }
+      expect(_habilitado(tester, _inicio), isTrue);
     });
 
     testWidgets('"Aleatorio" completa lo que falta y habilita "Inicio"', (tester) async {

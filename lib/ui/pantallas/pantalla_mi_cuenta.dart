@@ -71,7 +71,7 @@ class PantallaMiCuenta extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                       // Cierra la sesión de la cuenta y entra sin conexión con el mismo
-                      // nombre: para jugar solo, contra bots o en la WiFi.
+                      // nombre: para jugar contra bots o en la WiFi.
                       TextButton(
                         key: const ValueKey('boton-jugar-sin-conexion'),
                         onPressed: state.ocupado

@@ -8,19 +8,18 @@ Ver también: [[Modos de juego]] · [[Multijugador]] · [[Pruebas]]
 
 ## Cómo se juega
 
-1. En "Elige un mapa", el ícono de personas abre **"Jugar con otros"**, con las opciones
-   **"Contra bots"** y "En esta WiFi" ([[Multijugador en LAN]]), y la línea "Las partidas
-   sin conexión no se guardan.".
+1. El inicio sin conexión tiene dos opciones: **"Contra bots"** y "En esta WiFi"
+   ([[Multijugador en LAN]]), y la línea "Las partidas sin conexión no se guardan.". Para
+   practicar solo, un bot.
 2. **"Contra bots"**: el mapa (las mismas tarjetas de siempre), cuántos bots (de 1 a 5) y la
-   dificultad. "Empezar" lleva directo al reparto, con el nombre del mapa arriba (como
-   jugando solo: "Reparte tus números" no cabía en un celular de 360, se vio en el
-   emulador).
+   dificultad. "Empezar" lleva directo al reparto, con el nombre del mapa arriba
+   ("Reparte tus números" no cabía en un celular de 360, se vio en el emulador).
 3. La partida es la del multijugador, con sus pantallas: el reparto, la partida, el
    marcador, las zonas y el resultado. **Sin cuenta regresiva**: los bots juegan tras una
    pausa corta (de 0,6 a 2 s, para que los "listo" aparezcan de a uno) y esperan al jugador.
    En la lista y el marcador, los bots llevan un robot.
 4. El resultado suma **"Jugar otra vez"**: otra partida con el mismo mapa, los mismos bots y
-   la misma dificultad. Rendirse vuelve a "Elige un mapa".
+   la misma dificultad. Rendirse vuelve al inicio.
 
 Los bots se llaman Tito, Lola, Paco, Nina, Rita (y Memo y Lupe si el jugador se llama como
 uno de ellos): nunca como el jugador.
@@ -73,6 +72,7 @@ están en `bot.dart`, con la nota de cómo se eligieron.
   dejan de jugar.
 - `test/ui/pantallas/contra_bots/contra_bots_de_punta_a_punta_test.dart`: por la pantalla y
   sin servidor, elegir, repartir y **jugar hasta el resultado**, sin reloj y con los
-  robots, y "Jugar otra vez"; rendirse vuelve a "Elige un mapa"; en línea no hay bots.
+  robots, y "Jugar otra vez"; rendirse vuelve al inicio; en línea no hay bots. Desde que
+  se quitó la partida sola (2026-11-21), es también el camino feliz por la pantalla.
 - `test/ui/pantallas/tamanos/contra_bots_sin_desbordes_test.dart`: las dos pantallas en los 5
   tamaños.

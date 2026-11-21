@@ -30,11 +30,9 @@ void main() {
     expect(find.text('Solo del 4 al 6.'), findsOneWidget);
   });
 
-  testWidgets('En línea, la hoja también dice cómo se ganan los puntos', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(home: Scaffold(body: HojaDeReglas(mapa: nivel2, enLinea: true))),
-    );
+  testWidgets('La hoja también dice cómo se ganan los puntos', (tester) async {
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: HojaDeReglas(mapa: nivel2))));
 
-    expect(find.textContaining('cada zona da puntos al que la llena primero'), findsOneWidget);
+    expect(find.textContaining('Cada zona da puntos al que la llena primero'), findsOneWidget);
   });
 }

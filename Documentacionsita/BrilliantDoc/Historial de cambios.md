@@ -7,11 +7,21 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
 
 ---
 
+## 2026-11-21 — El inicio sin conexión: contra bots y en esta WiFi
+
+- **El inicio sin conexión tiene dos opciones** (app): "Contra bots" y "En esta WiFi",
+  sin pasar por "Elige un mapa" ni por el ícono de personas. "Tu nombre" sigue arriba.
+- **Jugar solo se quitó**: no es una forma de jugar. Para practicar está "Contra bots" con
+  un bot. Se borraron `PartidaBloc`, la partida sola, "Elige un mapa" como inicio y sus
+  pruebas (quedan en git); el reparto queda solo para las salas, y la hoja de reglas
+  siempre explica los puntos. Las pruebas de la pantalla de la partida que también valían
+  en una sala se mudaron allá. Ver [[Modos de juego]] y [[Turnos y jugadas]].
+
 ## 2026-11-20 — En esta WiFi, sin conexión
 
 - **En esta WiFi** (app): un celular crea la sala y los demás de la misma WiFi (o del
   hotspot de uno) la ven en una lista y se unen con su nombre de sin conexión. Sin PC, sin
-  servidor y sin cuentas; nada queda registrado. En la web no está.
+  servidor y sin cuentas; nada queda registrado. En la web no está (`03de9a9`).
 - **El anfitrión atiende su sala por HTTP** con las mismas rutas y el mismo JSON que el
   servidor de la PC, así los invitados juegan con el cliente de siempre. Un token propio
   de la sala, nombres que no se repiten, cuerpos de hasta 4 KB; se anuncia por mDNS y

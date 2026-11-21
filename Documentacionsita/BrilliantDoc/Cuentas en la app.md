@@ -18,8 +18,8 @@ Ver también: [[Servidor de cuentas]] · [[Modos de juego]] · [[Arquitectura ge
 - **Sin conexión** el nombre sigue las mismas reglas que el usuario de una cuenta
   (`problemaConElUsuario`), se guarda en el aparato (`leerNombreSinConexion`) y al abrir
   la app se entra directo, sin esperar al servidor. Nada se le manda al servidor.
-- **Con la cuenta**, el inicio es el multijugador (no "Elige un mapa": Jugar solo es de
-  sin conexión). "Mi cuenta" suma **"Jugar sin conexión"**, que cierra la sesión de la
+- **Con la cuenta**, el inicio es el multijugador del servidor (contra bots y la WiFi son
+  de sin conexión). "Mi cuenta" suma **"Jugar sin conexión"**, que cierra la sesión de la
   cuenta y entra sin conexión con el mismo nombre.
 - **Sin conexión**, el ícono de persona abre **"Tu nombre"** (`pantalla_tu_nombre.dart`):
   cambiar el nombre, el indicador del servidor e "Iniciar sesión".
@@ -31,7 +31,8 @@ Ver también: [[Servidor de cuentas]] · [[Modos de juego]] · [[Arquitectura ge
 
 ## El recorrido
 
-1. **Al abrir la app**, si se entró sin conexión, entra directo a "Elige un mapa". Si hay
+1. **Al abrir la app**, si se entró sin conexión, entra directo al inicio sin conexión
+   (contra bots o en la WiFi). Si hay
    una sesión de cuenta guardada, se revisa con el servidor (`quién soy`):
    - si el token sirve, entra directo al **inicio en línea** (el multijugador);
    - si venció, lo olvida y muestra **"Iniciar sesión"** con el aviso "Tu sesión se cerró. Vuelve a entrar.";
@@ -78,7 +79,8 @@ Las pantallas están en `lib/ui/pantallas/`:
   sesión";
 - `pantalla_tu_nombre.dart`, sin conexión: el nombre, cambiarlo e "Iniciar sesión";
 - `puerta_de_sesion.dart`, la raíz: muestra "Entrar", el inicio en línea (el
-  multijugador) o "Elige un mapa" (sin conexión) según la sesión.
+  multijugador) o el inicio sin conexión (`pantalla_inicio_sin_conexion.dart`) según la
+  sesión.
 
 Tres piezas son compartidas:
 

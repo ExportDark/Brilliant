@@ -141,7 +141,7 @@ class SalaBloc extends Bloc<SalaEvent, SalaState> {
     }
   }
 
-  /// Rendirse (o salir del lobby) siempre saca de la pantalla: vuelve a "Elige un mapa",
+  /// Rendirse (o salir del lobby) siempre saca de la pantalla: vuelve al inicio,
   /// también si la partida de los demás sigue. Si la sala ya no está en el estado que el
   /// jugador veía al pedirlo, no se hace nada.
   Future<void> _alRendirse(Rendirse event, Emitter<SalaState> emit) async {

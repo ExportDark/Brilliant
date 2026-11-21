@@ -63,9 +63,6 @@ class BrilliantApp extends StatefulWidget {
   /// cuentas; los tests pasan una sala falsa.
   final ClienteSalas? salas;
 
-  /// Decide qué sale en los dados. Sin él salen al azar; los tests lo fijan.
-  final int Function()? tirarDado;
-
   const BrilliantApp({
     super.key,
     required this.cuentas,
@@ -75,7 +72,6 @@ class BrilliantApp extends StatefulWidget {
     this.revisarCada,
     this.latidoCada,
     this.salas,
-    this.tirarDado,
   });
 
   @override
@@ -175,7 +171,7 @@ class _BrilliantAppState extends State<BrilliantApp> {
         navigatorKey: _navegador,
         debugShowCheckedModeBanner: false,
         theme: temaBrilliant(),
-        home: PuertaDeSesion(tirarDado: widget.tirarDado),
+        home: const PuertaDeSesion(),
       ),
     );
   }

@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:brilliant/main.dart';
-import 'package:brilliant/modelo/mapa.dart';
 import 'package:brilliant/ui/pantallas/pantalla_entrar.dart';
 
 import '../../cuenta/ayudantes_cuenta.dart';
-import '../../juego/ayudantes.dart';
 import '../pantallas/ayudantes_pantallas.dart';
 
 void main() {
@@ -20,7 +18,7 @@ void main() {
     final almacen = AlmacenEnMemoria();
     Future<void> abrirLaApp() async {
       await tester.pumpWidget(
-        BrilliantApp(cuentas: servidor.cliente(), almacen: almacen, tirarDado: dadoConCaras([4, 3])),
+        BrilliantApp(cuentas: servidor.cliente(), almacen: almacen),
       );
       await tester.pumpAndSettle();
     }
@@ -29,30 +27,26 @@ void main() {
     await abrirLaApp();
     expect(find.byType(PantallaEntrar), findsOneWidget);
 
-    // 2. Crear la cuenta lleva directo al inicio en línea: las salas, sin "Elige un mapa".
+    // 2. Crear la cuenta lleva directo al inicio en línea: las salas, sin contra bots.
     await tocar(tester, enlaceCrearCuenta);
     await escribir(tester, 'campo-usuario-nuevo', 'carla');
     await escribir(tester, 'campo-contrasena-nueva', contrasenaDePrueba);
     await escribir(tester, 'campo-contrasena-repetida', contrasenaDePrueba);
     await tocar(tester, botonCrearCuenta);
     expect(inicioEnLinea, findsOneWidget);
-    expect(find.text('Elige un mapa'), findsNothing);
+    expect(inicioSinConexion, findsNothing);
 
-    // 3. Para jugar solo, se pasa a sin conexión desde "Mi cuenta": con el mismo nombre, y
-    //    la sesión de la cuenta se cierra.
+    // 3. Para jugar contra bots, se pasa a sin conexión desde "Mi cuenta": con el mismo
+    //    nombre, y la sesión de la cuenta se cierra.
     await tocar(tester, botonMiCuenta);
     await tocar(tester, find.widgetWithText(TextButton, 'Jugar sin conexión'));
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioSinConexion, findsOneWidget);
     expect(almacen.sesion, isNull);
-    await tocar(tester, tarjetaDe(nivel1));
-    await tocar(tester, find.widgetWithText(TextButton, 'Aleatorio'));
-    await tocar(tester, find.widgetWithText(FilledButton, 'Inicio'));
-    await tocar(tester, botonTirar);
-    expect(find.text('Turno 1'), findsOneWidget);
+    await tocar(tester, inicioSinConexion);
+    expect(find.byKey(const ValueKey('boton-empezar-contra-bots')), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tocar(tester, find.widgetWithText(FilledButton, 'Salir'));
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioSinConexion, findsOneWidget);
 
     // 4. "Iniciar sesión" desde "Tu nombre" vuelve a "Entrar", con el nombre escrito.
     await tocar(tester, botonMiCuenta);

@@ -13,7 +13,7 @@ import '../tema.dart';
 import '../widgets/piezas.dart';
 import '../widgets/recuadro_de_aviso.dart';
 import 'multijugador/pantalla_multijugador.dart';
-import 'pantalla_jugar_con_otros.dart';
+import 'pantalla_inicio_sin_conexion.dart';
 
 /// "En esta WiFi" (sin conexión): un celular crea la sala y los demás de la misma WiFi (o
 /// del hotspot de uno de ellos) la ven en la lista y se unen con su nombre. Sin PC, sin

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../animacion/iris.dart';
 import '../../juego/preparacion_bloc.dart';
 import '../../juego/preparacion_event.dart';
 import '../../juego/preparacion_state.dart';
@@ -11,42 +10,35 @@ import '../../modelo/tablero.dart';
 import '../tema.dart';
 import '../widgets/hoja_de_reglas.dart';
 import '../widgets/tablero_widget.dart';
-import 'pantalla_partida.dart';
 import '../widgets/piezas.dart';
 
-/// La pantalla donde el jugador reparte los números del 1 al 6 entre las
-/// casillas iniciales de [mapa], antes de tirar el primer dado.
+/// La pantalla de una sala donde el jugador reparte los números del 1 al 6 entre las
+/// casillas iniciales de [mapa], antes de la primera ronda.
 ///
 /// Se toca una casilla inicial (las que tienen aro) y después un número, o
 /// "Aleatorio" para que el azar complete lo que falta. El botón "Inicio" solo
-/// se habilita con todas las casillas llenas; al oprimirlo se pasa a la
-/// [PantallaPartida] con los valores ya fijos.
+/// se habilita con todas las casillas llenas; al oprimirlo, el reparto va a
+/// [alConfirmar].
 class PantallaPreparacion extends StatelessWidget {
   final Mapa mapa;
 
-  /// Decide qué sale en los dados de la partida que arranca desde aquí. Sin él
-  /// salen al azar; los tests lo fijan.
-  final int Function()? tirarDado;
-
-  /// En el multijugador, qué hacer con el reparto al tocar "Inicio" en vez de
-  /// pasar a la partida de un jugador: se le manda al servidor.
-  final void Function(Map<Posicion, int> valores)? alConfirmar;
+  /// Qué hacer con el reparto al tocar "Inicio": se le manda a la sala.
+  final void Function(Map<Posicion, int> valores) alConfirmar;
 
   /// El título de la barra de arriba, si no es el nombre del mapa.
   final String? titulo;
 
-  /// En línea, los puntos para ganar, para la hoja de reglas.
+  /// Los puntos para ganar, para la hoja de reglas.
   final int? meta;
 
-  /// En línea, si el reparto se está mandando: mientras tanto "Inicio" no responde, así
-  /// un doble toque no lo manda dos veces.
+  /// Si el reparto se está mandando: mientras tanto "Inicio" no responde, así un doble
+  /// toque no lo manda dos veces.
   final bool enviando;
 
   const PantallaPreparacion({
     super.key,
     this.mapa = nivel1,
-    this.tirarDado,
-    this.alConfirmar,
+    required this.alConfirmar,
     this.titulo,
     this.meta,
     this.enviando = false,
@@ -63,7 +55,6 @@ class PantallaPreparacion extends StatelessWidget {
       ),
       child: _VistaPreparacion(
         mapa: mapa,
-        tirarDado: tirarDado,
         alConfirmar: alConfirmar,
         titulo: titulo,
         meta: meta,
@@ -75,15 +66,13 @@ class PantallaPreparacion extends StatelessWidget {
 
 class _VistaPreparacion extends StatefulWidget {
   final Mapa mapa;
-  final int Function()? tirarDado;
-  final void Function(Map<Posicion, int> valores)? alConfirmar;
+  final void Function(Map<Posicion, int> valores) alConfirmar;
   final String? titulo;
   final int? meta;
   final bool enviando;
 
   const _VistaPreparacion({
     required this.mapa,
-    required this.tirarDado,
     required this.alConfirmar,
     required this.titulo,
     required this.meta,
@@ -172,25 +161,11 @@ class _VistaPreparacionState extends State<_VistaPreparacion> {
     return BlocConsumer<PreparacionBloc, PreparacionState>(
       listenWhen: (antes, ahora) => !antes.confirmada && ahora.confirmada,
       listener: (context, state) {
-        final alConfirmar = widget.alConfirmar;
-        if (alConfirmar != null) {
-          alConfirmar(state.valores);
-          // En línea el reparto lo acepta o lo rechaza el servidor. Si lo acepta, esta
-          // pantalla se va sola; si lo rechaza o no le llega, se puede corregir y volver
-          // a mandar, sin tener que empezar de cero.
-          context.read<PreparacionBloc>().add(const PreparacionReabierta());
-          return;
-        }
-        // Empezar la partida es un momento clave: entra con el iris.
-        Navigator.of(context).pushReplacement(
-          RutaConIris(
-            builder: (_) => PantallaPartida(
-              tablero: _tableroBase.conValores(state.valores),
-              mapa: widget.mapa,
-              tirarDado: widget.tirarDado,
-            ),
-          ),
-        );
+        widget.alConfirmar(state.valores);
+        // El reparto lo acepta o lo rechaza la sala. Si lo acepta, esta pantalla se va
+        // sola; si lo rechaza o no le llega, se puede corregir y volver a mandar, sin
+        // tener que empezar de cero.
+        context.read<PreparacionBloc>().add(const PreparacionReabierta());
       },
       builder: (context, state) {
         final seleccionada = _seleccionada;
@@ -198,17 +173,12 @@ class _VistaPreparacionState extends State<_VistaPreparacion> {
 
         return Scaffold(
           appBar: AppBar(
-            // En línea, la flecha está siempre, también cuando el multijugador es el
-            // inicio (la pantalla de abajo de todo): sale de la sala, preguntando antes.
-            leading: widget.alConfirmar != null ? const BackButton() : null,
+            // La flecha está siempre, también cuando el multijugador es el inicio (la
+            // pantalla de abajo de todo): sale de la sala, preguntando antes.
+            leading: const BackButton(),
             title: Text(widget.titulo ?? widget.mapa.nombre),
-            // En línea, la preparación es la misma pantalla con `alConfirmar`.
             actions: [
-              BotonDeReglas(
-                mapa: widget.mapa,
-                enLinea: widget.alConfirmar != null,
-                meta: widget.meta,
-              ),
+              BotonDeReglas(mapa: widget.mapa, meta: widget.meta),
             ],
           ),
           body: SafeArea(

@@ -81,114 +81,45 @@ quede solo en la línea de abajo.
 `hayJugada(tablero, ancla: a, valor: v)` dice si alguna casilla acepta `v` cuando el dado
 ancla sacó `a`. Con eso se calculan "no hay jugada" y "la partida terminó".
 
-## PartidaBloc
+## En la partida
 
-Es un bloc local, igual que `PreparacionBloc`: se crea en la pantalla de partida con el
-tablero que ya tiene los valores iniciales.
+Se juega siempre en una sala: la del servidor (en línea), o una dentro del celular (contra
+bots y en la WiFi, ver [[Multijugador#Las salas en el celular (2026-11-20)]]). Cada
+**ronda** es un turno para todos a la vez, con los mismos dados: la sala los tira, manda a
+cada uno sus jugadas legales (`jugadas`, una por dado de ancla) y espera a que cada uno
+anote o pase.
 
-### Los eventos
+La pantalla (`vista_partida_en_linea.dart`), de arriba abajo:
 
-| Evento | Qué hace | Cuándo se ignora |
-|---|---|---|
-| `DadosTirados` | Saca los dos dados | Si ya hay una tirada pendiente o la partida terminó |
-| `DadoElegido(indice)` | Hace dado ancla al dado 0 o 1 | Si no se ha tirado, o el índice no es 0 ni 1 |
-| `ValorColocado(posicion)` | Anota el otro dado y cierra el turno | Sin dado ancla elegido, o si la jugada no es `JugadaValida` |
-| `TurnoPasado` | Cierra el turno sin anotar | Si hay jugada con alguno de los dos dados como ancla |
-
-### El estado
-
-```dart
-class PartidaState {
-  final Tablero tablero;
-  final List<int>? dados;     // null antes de tirar
-  final int? dadoElegido;     // el índice del dado ancla
-  final int turno;            // empieza en 1
-}
-```
-
-Lo demás se calcula a partir de esos campos:
-
-- `valorAncla` y `valorAColocar`: lo que sacó el dado ancla y lo que sacó el otro
-- `evaluar(posicion)`: el resultado de anotar `valorAColocar` ahí
-- `tieneNumeroBuscado(posicion)`: si esa casilla tiene el número que sacó el dado ancla
-- `sinJugada`: se tiró y no hay jugada con ningún dado como ancla
-- `terminada` y `casillasLlenas`
-
-## La pantalla
-
-`PantallaPartida` (`lib/ui/pantallas/pantalla_partida.dart`) recibe el tablero preparado y
-su `Mapa`, crea el `PartidaBloc` con `BlocProvider` y dibuja su estado. La barra superior
-dice el nivel. De arriba abajo:
-
-- **El turno** ("Turno 3", o "Partida terminada" al final), y debajo una **barra de
-  progreso** fina con la cuenta de casillas llenas: "12 de 49 casillas".
-- **Una indicación** de qué hacer:
-
-  | Momento | Indicación |
-  |---|---|
-  | Antes de tirar | "Tira los dados." |
-  | Sin dado ancla | "Toca un dado para usarlo de ancla: el otro va junto a una casilla con ese número." |
-  | Con dado ancla | "Pon el 2 en una casilla iluminada, junto a un 4." |
-  | Sin jugada | "Ningún dado tiene jugada. Pasa el turno." |
-
+- **La ronda** y los segundos que quedan (sin reloj contra bots).
+- **Los dos dados** (`DadoWidget`). Se toca uno para hacerlo dado ancla: lleva aro lavanda
+  y debajo ⚓ "ancla". Es el único lugar donde aparece el ancla. Un dado sin jugadas se ve
+  apagado y no responde; si solo uno tiene jugadas, queda elegido solo.
+- **Una indicación** de qué hacer: "Toca un dado: es el ancla…", "Anota el 2 en una casilla
+  iluminada.", "Anotaste. Esperando a los demás…".
 - **El tablero.** Las casillas que tienen el número del dado ancla **iluminan su número**:
-  va en tinta oscura sobre un círculo blanco. Cada casilla vacía se ilumina según
-  `state.evaluar(posicion)`:
-  - mucho, y queda encendida con aro blanco y brillo (`Iluminacion.posible`), si es una
-    jugada válida
-  - apenas (`Iluminacion.bloqueada`) si está junto a una casilla con el número pero la
-    regla de su zona no lo permite
-  - nada si no está junto a ninguna casilla con el número
-
-  **En el tablero no aparece ninguna ⚓ ni ninguna coordenada.** Ver
-  [[Interfaz del tablero]].
+  va en tinta oscura sobre un círculo blanco. Las casillas donde se puede anotar (las que
+  mandó la sala) quedan encendidas, con aro blanco y brillo (`Iluminacion.posible`); las
+  que están junto al número pero la regla de su zona no deja, apenas
+  (`Iluminacion.bloqueada`, con las reglas de la app). **En el tablero no aparece ninguna ⚓
+  ni ninguna coordenada.** Ver [[Interfaz del tablero]].
 - **La explicación.** Al tocar una casilla vacía donde no se puede, la línea de arriba del
   tablero dice por qué durante 4 segundos (un punto del color de la zona y el texto, sin
-  recuadro), y la casilla lleva un aro suave: no está junto a ninguna casilla con el
-  número, o la regla de la zona lo impide. Al tocar una iluminada se anota el número. En
-  la partida en línea pasa lo mismo, con las reglas de la app (iguales a las del
-  servidor).
-- **Los dos dados**, dibujados con sus puntos (`DadoWidget`). Se toca uno para hacerlo
-  dado ancla: lleva aro lavanda y debajo ⚓ "ancla". Es el único lugar donde aparece el
-  ancla.
-- **Tirar dados**, que solo se ve mientras no hay dados en la mesa: con la tirada
-  pendiente, lo que toca es elegir el ancla y colocar. Cuando no hay jugada, en su lugar
-  aparece **Pasar turno**.
-- **Al terminar**, una tarjeta con un trofeo: "¡Tablero completo!" (o "Fin de la partida"
-  si quedaron casillas libres, algo que solo pasa en los tests), "Lo jugaste en 73
-  turnos." y el botón **Jugar otra vez**, que vuelve a la preparación del **mismo mapa**
-  con un tablero nuevo.
-
-**Salir a mitad de partida pide confirmación.** La flecha de atrás (o el botón de atrás
-de Android) vuelve a elegir mapa, pero antes pregunta "¿Salir de la partida?" con
-"Seguir jugando" y "Salir", para no perder lo jugado con un toque sin querer. Con la
-partida terminada sale sin preguntar. Es un `PopScope` con `canPop: state.terminada`.
-
-La explicación que se está mostrando es estado de la pantalla, no del bloc, igual que la
-casilla seleccionada en la preparación. Se borra al tirar, al cambiar de dado ancla y al
-colocar.
+  recuadro), con las reglas de la app, y no se manda nada. Se borra al cambiar de dado
+  ancla, al anotar y con la ronda nueva.
+- **Pasar turno**, solo cuando ningún dado tiene dónde anotar. La sala no pasa sola: así
+  el jugador ve la tirada que le tocó, y solo se acepta si de verdad no hay jugada.
 
 `CeldaWidget` recibe la `Iluminacion` y `numeroResaltado`, y `TableroWidget` los reparte con
 `iluminacionDe` y `numeroResaltadoEn`. Así el tablero no sabe nada de dados ni de reglas:
 solo dibuja lo que le dicen.
 
-## Decisión: los dados se inyectan
-
-El constructor recibe `tirarDado`, una función que devuelve una cara del 1 al 6.
-`PantallaPartida` también la recibe y se la pasa al bloc. En la app es un `Random`; en los
-tests es una secuencia fija, para saber exactamente qué sale y probar casos como "no hay
-jugada" sin depender de la suerte.
-
-Desde el 2026-10-19 también la reciben `BrilliantApp` y `PantallaPreparacion` (y, desde
-el 2026-10-24, `PantallaEleccionDeMapa`), que la pasan a la partida que arranca con Inicio. "Jugar otra vez" se la devuelve a la preparación
-nueva. Así un test puede abrir la app entera y jugar con dados fijos de punta a punta. Ver
-[[Pruebas]].
-
-## Decisión: "pasar" es un evento explícito
-
-Cuando no hay jugada, el bloc no pasa el turno solo: espera `TurnoPasado`. Así el jugador ve
-la tirada que le tocó antes de seguir, y el bloc solo lo acepta si de verdad no hay jugada,
-de modo que no se puede usar para saltarse un turno que sí tenía dónde anotar.
+> [!note] La partida sola se quitó (2026-11-21)
+> Hasta entonces se podía jugar solo, sin conexión: `PartidaBloc` (tirar, elegir el ancla,
+> anotar, pasar) y `PantallaPartida`, con "Tirar dados", una barra de progreso de las 49
+> casillas y "Jugar otra vez". Se decidió que no era una forma de jugar: sin conexión se
+> juega contra bots o en la WiFi, y para practicar está "Contra bots" con un bot. Su código
+> y sus pruebas quedan en git.
 
 ## Decisión: el ancla es solo un dado (2026-10-09)
 

@@ -21,8 +21,7 @@ Construcción incremental, módulo por módulo:
 - [x] `TableroWidget`: las 7×7 fichas con los números anotados
 - [x] Preparación de la partida (`PreparacionBloc`): repartir los valores iniciales
 - [x] Pantalla de preparación: repartir los 6 números en el tablero y botón **Inicio**
-- [x] Motor de partida (`PartidaBloc`): dados, regla del dado ancla, turnos, validación de
-      jugadas
+- [x] Validación de jugadas: la regla del dado ancla y las reglas de color
 - [x] Pantalla de partida: dados, números buscados iluminados, jugadas iluminadas y la regla
       explicada
 - [x] Interfaz de piezas de mesa: fondo de fieltro, bandejas de cartón con borde de tinta,
@@ -37,12 +36,11 @@ Construcción incremental, módulo por módulo:
       varios, se elige de la lista en "Iniciar sesión"
 - [x] Multijugador: salas con código de 2 a 6 jugadores, con puntos por zona; gana el primero
       que llega a la meta (26 puntos con 2 jugadores, 24 con 3, 22 con 4, 20 con 5 o 6)
-- [x] Dos modos: **sin conexión** (solo un nombre; Jugar solo, contra bots y en esta WiFi;
-      nada queda registrado) y **en línea** (con la cuenta; las salas del servidor)
+- [x] Dos modos: **sin conexión** (solo un nombre; contra bots y en esta WiFi; nada queda
+      registrado) y **en línea** (con la cuenta; las salas del servidor)
 - [x] Contra bots, sin conexión: de 1 a 5 bots, en fácil, normal o difícil, sin reloj
 - [x] En esta WiFi, sin conexión: un celular crea la sala y los demás se unen, sin PC ni
       servidor
-- [ ] Puntuación jugando solo
 
 ## Estructura
 
@@ -60,8 +58,9 @@ lib/
                 ServidorParaEntrar, IndicadorDelServidor, HojaDeReglas, y las piezas
                 (Bandeja, PiezaPresionable)
     pantallas/  PuertaDeSesion, PantallaEntrar, DialogoDelServidor, PantallaCrearCuenta,
-                PantallaMiCuenta, PantallaEleccionDeMapa, PantallaPreparacion,
-                PantallaPartida, y multijugador/ (lobby, partida en línea, resultado)
+                PantallaMiCuenta, PantallaInicioSinConexion, PantallaContraBots,
+                PantallaEnEstaWifi, PantallaPreparacion y multijugador/ (lobby,
+                partida, resultado)
     tema.dart   colores, letra y estilo de la app
 assets/fuentes/ Archivo y Archivo Black (licencia OFL)
   main.dart
@@ -89,7 +88,7 @@ El APK para teléfonos Android modernos queda en
 ## Tests
 
 ```
-flutter test                                    # los 710 de la app
+flutter test                                    # los 937 de la app
 flutter test --dart-define=CON_SERVIDOR=true test/cuenta/contra_el_servidor_test.dart
 flutter test --dart-define=CON_SERVIDOR=true test/multijugador/contra_el_servidor_test.dart
 ```
@@ -298,35 +297,21 @@ del proyecto.
   `JugadaValida`. Las vecinas salen de `Posicion.vecinas` y la regla de color, de
   `region.tipo.regla.puedeAgregar`. `hayJugada(tablero, ancla: a, valor: v)` dice si
   alguna casilla acepta `v` cuando el dado ancla sacó `a`.
-- `partida_event.dart`: `DadosTirados`, `DadoElegido(indice)` (el dado ancla),
-  `ValorColocado(posicion)` y `TurnoPasado`.
-- `partida_state.dart`: `PartidaState{tablero, dados, dadoElegido, turno}`, con
-  `valorAncla`, `valorAColocar`, `evaluar(posicion)`, `tieneNumeroBuscado(posicion)`,
-  `sinJugada`, `terminada` y `casillasLlenas` derivados.
-- `partida_bloc.dart`: `PartidaBloc`. Recibe el tablero con los valores iniciales y una
-  función `tirarDado` opcional, para que los tests decidan qué sale.
+- `jugadasLegales(tablero, ancla: a, valor: v)` da las casillas donde se puede anotar, y
+  `hayJugadaPosible(tablero)` si alguna tirada tendría jugada: con eso el motor de salas
+  del celular arma las jugadas de cada ronda, como el servidor.
 
-Reglas que hace cumplir:
-
-1. Una sola tirada por turno: hasta colocar o pasar no se vuelve a tirar.
-2. Solo se coloca con un dado ancla elegido, en una casilla libre pegada a una casilla con
-   su número, y si la regla de su zona lo acepta. Colocar cierra el turno.
-3. `TurnoPasado` solo procede si no hay jugada con ninguno de los dos dados como ancla.
-4. La partida termina cuando ninguna combinación de dado ancla y número del 1 al 6 tiene
-   jugada.
-
-## Módulo: elección de mapa (`lib/ui/pantallas/pantalla_eleccion_de_mapa.dart`)
-
-Es el inicio **sin conexión** (ver "Módulo: cuentas" abajo): "Elige un mapa" y los 4 mapas oficiales en
-tarjetas de dos columnas, cada una con su tablero vacío en miniatura (el mismo
-`TableroWidget`), su nombre ("Nivel 3") y cuántas zonas tiene. Al tocar una tarjeta se
-pasa a la preparación de ese mapa.
+Las rondas las manda la sala (el servidor, o el motor dentro del celular): tira los dados,
+le da a cada jugador sus jugadas legales y espera a que anote o pase. Hasta el
+2026-11-21 había también una partida sola (`PartidaBloc`, `PantallaPartida`), que se quitó:
+sin conexión se juega contra bots o en la WiFi.
 
 ## Módulo: pantalla de preparación (`lib/ui/pantallas/`)
 
-El jugador reparte los números del 1 al 6 entre las 6 casillas iniciales del mapa que
-eligió, viendo en el tablero qué número va quedando en cada posición. La barra superior
-dice el nivel, y la flecha de atrás vuelve a elegir mapa.
+Cuando la sala pasa al reparto, el jugador reparte los números del 1 al 6 entre las 6
+casillas iniciales del mapa, viendo en el tablero qué número va quedando en cada posición.
+La barra superior dice la cuenta regresiva (o, sin reloj, el nombre del mapa), y la
+flecha de atrás sale de la sala, preguntando antes.
 
 - `pantalla_preparacion.dart`: `PantallaPreparacion` crea el `PreparacionBloc` (vía
   `flutter_bloc`) con las casillas iniciales del mapa y dibuja su estado:
@@ -339,8 +324,8 @@ dice el nivel, y la flecha de atrás vuelve a elegir mapa.
   - **Aleatorio** (completa al azar lo que falta), **Quitar** y **Reiniciar**, como
     acciones discretas;
   - el botón **Inicio**, habilitado solo cuando `state.completa`.
-- Al oprimir Inicio el bloc confirma el reparto y la app pasa a `PantallaPartida` con el
-  tablero y los 6 valores ya fijos.
+- Al oprimir Inicio el bloc confirma el reparto y se lo manda a la sala (`alConfirmar`).
+  Si la sala no lo recibe, se puede corregir y volver a mandar.
 
 Para asignar un número se toca una casilla inicial (las que tienen aro) y después el
 número. La selección salta sola a la siguiente casilla vacía. Qué casilla está
@@ -350,54 +335,18 @@ mirando.
 El botón Inicio deshabilitado es solo la cara visible de la regla. Aunque se oprimiera, el
 bloc no confirma un reparto incompleto.
 
-## Módulo: pantalla de partida (`lib/ui/pantallas/pantalla_partida.dart`)
-
-`PantallaPartida` crea el `PartidaBloc` con el tablero que dejó la preparación y dibuja
-cada turno. La barra superior dice el nivel. Salir a mitad de partida con la flecha de
-atrás pide confirmación ("¿Salir de la partida?"), para no perder lo jugado sin querer.
-
-Arriba van el turno y una barra de progreso con las casillas llenas ("12 de 49
-casillas").
-
-1. **Tirar dados** saca los dos dados, dibujados con sus puntos. El botón se esconde
-   mientras haya dados en la mesa.
-2. Se toca un dado para hacerlo **dado ancla** (aro lavanda y ⚓ "ancla" debajo).
-   Mientras no se coloque, se puede cambiar al otro. Es el único lugar donde aparece el
-   ancla.
-3. Las casillas del tablero que tienen el número del dado ancla **iluminan su número**
-   (en tinta oscura sobre un círculo blanco). Sus vecinas donde el otro dado cabe se
-   **encienden** (más claras, con aro blanco y brillo), y las vecinas cuya zona no lo
-   acepta se aclaran apenas.
-4. Tocar una casilla encendida anota el número y pasa al siguiente turno. Tocar cualquier
-   otra casilla vacía explica debajo del tablero por qué no se puede, sin coordenadas,
-   por ejemplo:
-   - *"Esa casilla no está junto a ningún 4: el 2 va arriba, abajo o a un lado de un 4."*
-   - *"Zona azul — Todos iguales: todas las casillas llevan el mismo número. Ya tiene: 4"*
-5. Si no hay jugada con ningún dado como ancla, aparece **Pasar turno** en lugar de
-   Tirar dados. Cuando ninguna tirada posible tiene jugada, aparece una tarjeta con
-   "¡Tablero completo!", en cuántos turnos se jugó y el botón **Jugar otra vez**, que
-   vuelve a la preparación.
-
-Qué casillas se iluminan sale de `state.evaluar(posicion)`, es decir, de la misma
-validación que usa el bloc para aceptar o rechazar la jugada. La pantalla no decide nada
-por su cuenta. `PantallaPartida` recibe un `tirarDado` opcional, para que los tests fijen
-qué sale en los dados. `BrilliantApp`, `PantallaEleccionDeMapa` y `PantallaPreparacion`
-también lo reciben y lo pasan a la partida, así un test puede jugar la app entera con
-dados fijos.
-
 ## Módulo: cuentas (`lib/cuenta/` y sus pantallas)
 
 La app tiene **dos modos** (`ModoDeJuego`):
 
 - **Sin conexión** (casual): se entra solo con un nombre, sin contraseña ni servidor, y
-  **nada queda registrado**. El inicio es "Elige un mapa" (Jugar solo); el ícono de
-  personas abre "Jugar con otros", con **contra bots** (de 1 a 5, en fácil, normal o
-  difícil, sin reloj: `lib/multijugador/bots/`) y **"En esta WiFi"** (un celular crea la
-  sala y los demás de la misma red se unen: `lib/multijugador/lan/`; en la web no), y el
-  de persona abre **"Tu nombre"**
-  (cambiarlo, o "Iniciar sesión").
+  **nada queda registrado**. El inicio tiene dos opciones: **contra bots** (de 1 a 5, en
+  fácil, normal o difícil, sin reloj: `lib/multijugador/bots/`) y **"En esta WiFi"** (un
+  celular crea la sala y los demás de la misma red se unen: `lib/multijugador/lan/`; en la
+  web no). El ícono de persona abre **"Tu nombre"** (cambiarlo, o "Iniciar sesión"). Jugar
+  solo se quitó el 2026-11-21: para practicar, un bot.
 - **En línea** (competitivo): se entra con la cuenta. El inicio es **el multijugador**
-  del servidor, sin Jugar solo: solo lo que valida el servidor podrá contar a futuro para
+  del servidor, sin bots ni la WiFi: solo lo que valida el servidor podrá contar a futuro para
   el ELO y el historial. El ícono de persona abre **"Mi cuenta"**: cerrar sesión, **"Jugar
   sin conexión"** (cierra la sesión y entra sin conexión con el mismo nombre) y borrar la
   cuenta, que pide la contraseña en un diálogo.
@@ -482,17 +431,17 @@ para que los demás vean el final. Ver la nota "Multijugador en LAN" del vault.
 
 ## Tests del camino feliz
 
-Hay dos, y los dos juegan una partida entera de la preparación al tablero lleno, en cada
-uno de los 4 mapas:
+- `test/ui/pantallas/contra_bots/contra_bots_de_punta_a_punta_test.dart`: abre la app sin
+  conexión, elige contra bots, reparte y juega por la pantalla hasta el resultado, y
+  "Jugar otra vez".
+- `test/ui/camino_feliz/cuentas_de_punta_a_punta_test.dart`: crear la cuenta, pasar a sin
+  conexión y volver, cerrar sesión, reabrir la app y borrar la cuenta.
 
-- `test/juego/camino_feliz/partida_entera_test.dart`: un **unit test** que maneja los blocs
-  directo, sin pantalla.
-- `test/ui/camino_feliz/partida_entera_por_la_pantalla_test.dart`: un **widget test** que
-  abre la app, elige el mapa y juega tocando, hasta "¡Tablero completo!" y "Jugar otra
-  vez".
+Hasta el 2026-11-21 había también el de la partida sola, sin pantalla y por la pantalla,
+que se quitaron con ella.
 
 Las animaciones también se prueban como recorridos por la pantalla, en `test/ui/animacion/`
-(`partida_sola_animada`, `fin_de_partida_con_iris`, `en_linea_animada`…): qué se mueve en
-cada momento, que nada se repita con cada pregunta al servidor, una partida entera con
-"Quitar animaciones" sin que nada se mueva (`todo_sin_movimiento`), y que nada se desborde
+(`en_linea_animada`, `el_tablero_festeja`…): qué se mueve en cada momento, que nada se
+repita con cada pregunta al servidor, una partida con "Quitar animaciones" sin que nada se
+mueva (`todo_sin_movimiento`), y que nada se desborde
 a mitad de una animación (`test/ui/pantallas/tamanos/a_mitad_de_animacion_test.dart`).

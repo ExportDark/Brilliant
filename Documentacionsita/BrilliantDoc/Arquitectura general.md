@@ -38,13 +38,16 @@ tenga que buscar nada en tiempo de ejecución.
 
 Encima van los **blocs**, uno por cada momento del juego: reciben lo que el jugador
 intenta hacer, deciden si es válido y publican el estado resultante para que la pantalla
-lo dibuje. Son dos:
+lo dibuje:
 
 - `PreparacionBloc` administra el reparto de los valores iniciales. Ver
   [[Preparación de la partida]].
-- `PartidaBloc` administra los turnos: tirar los dados, elegir uno como ancla y anotar el
-  otro junto a una casilla con ese número, donde la regla de color lo permita. La validación de cada jugada es una función pura aparte,
-  `evaluarJugada`. Ver [[Turnos y jugadas]].
+- `SalaBloc` sigue la sala en la que se juega: las rondas las manda la sala (el servidor,
+  o el motor de salas dentro del celular). La validación de cada jugada es una función
+  pura aparte, `evaluarJugada`, con la que la app explica por qué no se puede anotar en
+  una casilla. Ver [[Turnos y jugadas]] y [[Multijugador]].
+
+Hasta el 2026-11-21 también estaba `PartidaBloc`, de la partida sola, que se quitó.
 
 Las pantallas (`ui/pantallas/`) se conectan a los blocs con `flutter_bloc`: cada una crea
 su bloc con `BlocProvider`, lo dibuja con `BlocBuilder`/`BlocConsumer` y solo le manda
@@ -76,8 +79,8 @@ se resuelva agregando código en su capa, sin tocar lo que ya funciona y ya est�
 lib/
   modelo/     Posicion, Celda, ColorZona, TipoRegion, Region, extraerValores, Tablero
   reglas/     ReglaColor + funciones puras + una clase por color
-  juego/      PreparacionBloc y PartidaBloc, cada uno con su estado y sus eventos,
-              y evaluarJugada / hayJugada (validación de jugadas)
+  juego/      PreparacionBloc, con su estado y sus eventos, y evaluarJugada /
+              jugadasLegales (validación de jugadas)
   cuenta/     ClienteCuentas, AlmacenDeSesion, BuscadorDeServidores,
               ServidorCubit, SesionBloc y ModoDeJuego
   multijugador/ modelos de la sala, ClienteSalas y SalaBloc

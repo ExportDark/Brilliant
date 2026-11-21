@@ -28,7 +28,7 @@ class PreparacionEnLinea extends StatelessWidget {
       enviando: enviando,
       mapa: mapa,
       // Corto, para que quepa en la barra de arriba con la flecha y las reglas: la cuenta
-      // regresiva, o sin reloj (contra bots) el nombre del mapa, como jugando solo.
+      // regresiva, o sin reloj (contra bots) el nombre del mapa.
       titulo: tiempo == null ? mapa.nombre : 'Quedan ${tiempo.ceil()} s',
       meta: sala.meta,
       alConfirmar: (valores) => context.read<SalaBloc>().add(

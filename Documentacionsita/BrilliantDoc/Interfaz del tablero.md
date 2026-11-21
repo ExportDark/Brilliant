@@ -65,17 +65,17 @@ el que más contraste tenga con el fondo. Sobre todos los colores de zona gana l
 
 ## La elección de mapa
 
-`PantallaEleccionDeMapa` es la pantalla con la que arranca la app: "Elige un mapa" y las 4
-tarjetas, siempre en dos columnas (`TarjetaDeMapa`, la misma del lobby). Cada tarjeta es
-una pieza de cartón claro con borde de tinta y sombra dura (en el lobby, la elegida es
-amarilla), y lleva:
+El mapa se elige en "Contra bots" y en el lobby, con las 4 tarjetas siempre en dos
+columnas (`TarjetaDeMapa`). Hasta el 2026-11-21 era también el inicio sin conexión ("Elige
+un mapa", para jugar solo). Cada tarjeta es una pieza de cartón claro con borde de tinta y
+sombra dura (la elegida es amarilla), y lleva:
 
 - **la miniatura del mapa:** el mismo `TableroWidget` de la partida, vacío y sin toque,
   con las casillas iniciales marcadas con su aro;
 - **el nombre** ("Nivel 3") y cuántas zonas tiene.
 
-Como `TableroWidget` se adapta al ancho, las miniaturas se achican solas. Al tocar una
-tarjeta se pasa a la preparación de ese mapa. Ver [[Mapas]].
+Como `TableroWidget` se adapta al ancho, las miniaturas se achican solas. Ver
+[[Mapas]].
 
 ## El tablero
 
@@ -176,8 +176,7 @@ o deslizando hacia abajo, y la partida sigue igual.
 - **Los íconos de los diálogos van en tinta**: el amarillo casi no se veía sobre el cartón.
 - **Los avisos de la sesión** ("Cerraste sesión.", "Tu sesión venció…") llevan un ícono de
   información, no una palomita: no todos son buenas noticias.
-- **El final**: el de una partida sola y el cartel del resultado en línea llevan una
-  **insignia**, una ficha redonda con el trofeo (`Insignia`). En línea, si ganaste, el
+- **El final**: el cartel del resultado lleva una **insignia**, una ficha redonda con el trofeo (`Insignia`). En línea, si ganaste, el
   cartel entero es amarillo; si ganó otro, de cartón con el trofeo amarillo; si nadie,
   con una bandera.
 - **El código de la sala va en fichas**, una por letra, como las letras de un juego de
@@ -228,9 +227,9 @@ Todo vive en `lib/ui/animacion/cartoon.dart`, con las duraciones con nombre
 | La ficha del tiempo (`Sacudida`) | Cada segundo de los últimos 10 | Tiembla un instante, de un lado al otro, cada vez menos: 0,22 s |
 | El logo (`LogoBrilliant`) | Al aparecer "Iniciar sesión" | Las 5 fichas caen una tras otra, como con gravedad, y rebotan al tocar la bandeja: 0,65 s, una sola vez |
 | La insignia (`Insignia`) | Al aparecer el final | Entra de golpe con la goma y suelta rayitas de brillo alrededor, "en dos": 0,48 s |
-| El iris al empezar (`RutaConIris`, `Iris.apertura`) | Al tocar "Inicio" jugando solo; en línea, al empezar la ronda 1 | Jugando solo, el círculo se cierra sobre la preparación hasta quedar todo en tinta y se abre desde el centro sobre la partida: 0,45 s (al volver, al revés). En línea solo se abre, aunque la partida llegue de golpe sin pasar por la espera; en su primera mitad, nada se puede tocar. Mientras se cierra, nada se puede tocar: la pantalla nueva ya está encima pero no se ve |
-| El iris al terminar (`Iris.cierre`) | Al terminar la partida, sola o en línea (no si se cerró el lobby) | Sobre toda la pantalla, con la barra de arriba (como el de empezar). El círculo se cierra hasta dejar solo el trofeo, se queda un instante y se vuelve a abrir: 1,1 s, una vez por partida. Si el trofeo quedó fuera de la pantalla, se lleva a la vista; si no se lo encuentra, se cierra sobre el centro. Mientras tapa (hasta que empieza a abrirse), lo de abajo no se puede tocar: no se ve (desde el 2026-11-18) |
-| Una zona llena | La vez que se llena | Sus casillas se menean y se agrandan un poco, en ola: 0,46 s. Se detecta comparando el tablero de antes con el nuevo (`Region.completada`), así que sirve igual jugando solo y en línea |
+| El iris al empezar (`Iris.apertura`) | Al empezar la ronda 1 | Se abre desde el centro, aunque la partida llegue de golpe sin pasar por la espera: 0,45 s; en su primera mitad, nada se puede tocar. Hasta el 2026-11-21, jugando solo, se cerraba antes sobre la preparación (`RutaConIris`, que se quitó con la partida sola) |
+| El iris al terminar (`Iris.cierre`) | Al terminar la partida (no si se cerró el lobby) | Sobre toda la pantalla, con la barra de arriba (como el de empezar). El círculo se cierra hasta dejar solo el trofeo, se queda un instante y se vuelve a abrir: 1,1 s, una vez por partida. Si el trofeo quedó fuera de la pantalla, se lleva a la vista; si no se lo encuentra, se cierra sobre el centro. Mientras tapa (hasta que empieza a abrirse), lo de abajo no se puede tocar: no se ve (desde el 2026-11-18) |
+| Una zona llena | La vez que se llena | Sus casillas se menean y se agrandan un poco, en ola: 0,46 s. Se detecta comparando el tablero de antes con el nuevo (`Region.completada`), así que sirve en cualquier sala |
 
 Al dibujarse por primera vez (por ejemplo, al abrir una partida ya empezada) el tablero no
 se mueve: todo sale de comparar con lo que había antes. Tampoco cuando pasa a ser el

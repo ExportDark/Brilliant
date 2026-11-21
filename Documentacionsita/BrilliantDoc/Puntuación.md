@@ -78,7 +78,7 @@ empiezan: con más jugadores las zonas se reparten entre más, así que la meta 
 Vive en `Brilliant-servidor/juego/puntuacion.py` (`META_POR_JUGADORES`, `meta_para`); el
 servidor la manda en la sala (`meta`).
 
-## En el modo de un jugador: sin puntaje todavía
+## En el modo de un jugador: nunca tuvo puntaje
 
 > [!important] Con las reglas actuales, el tablero siempre se llena (2026-10-08)
 > Las 10 partidas simuladas de [[Pruebas]] terminaron con **49 de 49 casillas**; solo
@@ -90,6 +90,10 @@ Opciones para cuando se decida: contar los turnos que se tardó en llenar el tab
 los pasados), o fijar un número de rondas, como en las partidas del PDF (que terminaron con
 34 y 31 casillas llenas). En el multijugador esto no hace falta: se compite por **quién
 llena cada zona primero**.
+
+> [!note] La partida sola se quitó (2026-11-21)
+> Sin conexión se juega contra bots o en la WiFi, con los puntos del multijugador. Esta
+> decisión ya no hace falta.
 
 ## Fin de la partida
 

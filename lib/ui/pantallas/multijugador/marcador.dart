@@ -9,7 +9,7 @@ import 'tablero_chico.dart';
 import 'textos_multijugador.dart';
 
 /// La tarjeta blanca de las secciones del multijugador (marcador, zonas, resultado): la
-/// misma forma que las tarjetas de "Elige un mapa".
+/// misma forma que las tarjetas de los mapas.
 class TarjetaDeSeccion extends StatelessWidget {
   final String titulo;
   final String? nota;

@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../juego/ayudantes.dart';
 import '../../../multijugador/ayudantes_salas.dart';
-import '../../animacion/ayudantes_animacion.dart';
 import '../ayudantes_pantallas.dart';
 
 /// Las animaciones solo transforman (nunca cambian tamaños), así que a mitad de camino
@@ -30,41 +28,28 @@ void main() {
   for (final nombre in _tamanos) {
     final tamano = tamanosDePantalla[nombre]!;
 
-    testWidgets(
-      'Jugando solo, en $nombre: la tirada en el aire, las casillas que se encienden, '
-      'el polvo y el iris del final',
-      (tester) async {
-        await abrirPartida(
-          tester,
-          tablero: soloCabeElSeisEnE5(),
-          caras: [6, 1],
-          tamano: tamano,
-        );
-        await tester.ensureVisible(botonTirar);
-        await tester.pump();
-        await tester.tap(botonTirar);
-        await sinDesbordesDurante(tester, 'la tirada');
+    testWidgets('En línea, en $nombre: las casillas que se encienden y el polvo de la jugada', (
+      tester,
+    ) async {
+      final salas = SalasFalsas();
+      await abrirSalaSola(tester, salas, tamano: tamano);
+      await crearSala(tester, salas, partidaEnJuego());
 
-        await tester.ensureVisible(dadoEn(1));
-        await tester.pump();
-        await tester.tap(dadoEn(1));
-        await sinDesbordesDurante(tester, 'las casillas que se encienden');
-        expect(irisPintando(tester), isFalse);
+      await tester.ensureVisible(dadoEn(0));
+      await tester.pump();
+      await tester.tap(dadoEn(0));
+      await sinDesbordesDurante(tester, 'las casillas que se encienden');
 
-        await tester.ensureVisible(casillaTocable('E5'));
-        await tester.pump();
-        await tester.tap(casillaTocable('E5'));
-        await tester.pump();
-        expect(irisPintando(tester), isFalse);
-        await tester.pump(const Duration(milliseconds: 100));
-        expect(irisPintando(tester), isTrue);
-        await sinDesbordesDurante(
-          tester,
-          'el polvo y el iris del final',
-          ms: 1200,
-        );
-      },
-    );
+      salas.vista = partidaEnJuego(
+        version: 6,
+        accion: 'coloco',
+        tablero: const {'E1': 1, 'A3': 3, 'C4': 4, 'F5': 5, 'B6': 6, 'E7': 2, 'D1': 3},
+      );
+      await tester.ensureVisible(casillaTocable('D1'));
+      await tester.pump();
+      await tester.tap(casillaTocable('D1'));
+      await sinDesbordesDurante(tester, 'el polvo de la jugada');
+    });
 
     testWidgets(
       'En línea, en $nombre: el iris al empezar, los dados de la ronda nueva y el '

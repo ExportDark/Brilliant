@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../cuenta/ayudantes_cuenta.dart';
+import '../../multijugador/ayudantes_salas.dart';
 import '../pantallas/ayudantes_pantallas.dart';
 
 /// Toca [objetivo] como un dedo de verdad: lo apoya, lo deja [cuadros] cuadros (un dedo
@@ -68,23 +69,29 @@ void main() {
     expect(inicioEnLinea, findsOneWidget);
   });
 
-  testWidgets('"Tirar dados" tira con un solo toque', (tester) async {
-    await abrirPartida(tester);
-    await tester.pumpAndSettle();
-
-    await tocarConElDedo(tester, botonTirar);
-    await tester.pumpAndSettle();
-
-    expect(dadoEn(0), findsOneWidget);
-    expect(botonTirar, findsNothing);
-  });
-
-  testWidgets('Un dado que está cayendo se elige de ancla con un solo toque', (
+  testWidgets('En línea, un dado que está cayendo se elige de ancla con un solo toque', (
     tester,
   ) async {
-    await abrirPartida(tester);
-    await tester.pumpAndSettle();
-    await tester.tap(botonTirar);
+    final salas = SalasFalsas();
+    await abrirSalaSola(tester, salas);
+    await crearSala(tester, salas, vistaDePrueba());
+    salas.vista = partidaEnJuego(version: 9);
+    await pasarSegundos(tester, 1);
+
+    // La ronda nueva: los dados caen otra vez.
+    salas.vista = vistaDePrueba(
+      version: 10,
+      estado: 'jugando',
+      ronda: 2,
+      dados: const [2, 5],
+      segundosRestantes: 60,
+      tablero: const {'E1': 1, 'A3': 3, 'C4': 4, 'F5': 5, 'B6': 6, 'E7': 2, 'D1': 3},
+      jugadas: const [
+        {'ancla': 2, 'valor': 5, 'casillas': ['D2']},
+        {'ancla': 5, 'valor': 2, 'casillas': ['F4']},
+      ],
+    );
+    await tester.pump(const Duration(seconds: 1));
     await tester.pump();
     // El dado todavía está cayendo, aplastado: mientras el dedo está apoyado (unos 0,3 s,
     // todavía un toque y no una pulsación larga) termina de asentarse.

@@ -8,7 +8,7 @@ void main() {
   testWidgets('La hoja de reglas es de cartón, no del verde de la mesa: la letra oscura se lee', (
     tester,
   ) async {
-    await abrirPartida(tester);
+    await abrirPreparacion(tester);
 
     await tocar(tester, find.byKey(const ValueKey('boton-reglas')));
 

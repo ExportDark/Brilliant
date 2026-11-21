@@ -5,18 +5,14 @@ import '../../cuenta/sesion_bloc.dart';
 import '../../cuenta/sesion_state.dart';
 import '../widgets/logo_brilliant.dart';
 import 'multijugador/pantalla_multijugador.dart';
-import 'pantalla_eleccion_de_mapa.dart';
 import 'pantalla_entrar.dart';
+import 'pantalla_inicio_sin_conexion.dart';
 
 /// La raíz de la app: sin sesión muestra "Entrar"; con la cuenta, el inicio en línea
-/// (las salas del servidor); y sin conexión, "Elige un mapa". Mientras revisa la sesión
-/// guardada, el logo.
+/// (las salas del servidor); y sin conexión, contra bots o en la WiFi. Mientras revisa la
+/// sesión guardada, el logo.
 class PuertaDeSesion extends StatelessWidget {
-  /// Decide qué sale en los dados de las partidas. Sin él salen al azar; los
-  /// tests lo fijan.
-  final int Function()? tirarDado;
-
-  const PuertaDeSesion({super.key, this.tirarDado});
+  const PuertaDeSesion({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +22,7 @@ class PuertaDeSesion extends StatelessWidget {
         EtapaDeSesion.revisando => const _Revisando(),
         EtapaDeSesion.sinSesion => const PantallaEntrar(),
         EtapaDeSesion.conSesion => const PantallaInicioEnLinea(),
-        EtapaDeSesion.sinConexion => PantallaEleccionDeMapa(tirarDado: tirarDado),
+        EtapaDeSesion.sinConexion => const PantallaInicioSinConexion(),
       },
     );
   }

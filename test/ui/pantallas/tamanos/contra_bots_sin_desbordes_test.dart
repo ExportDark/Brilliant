@@ -10,8 +10,7 @@ void main() {
 
       testWidgets('en $nombre ($medidas)', (tester) async {
         await abrirApp(tester, sinConexion: true, tamano: tamano);
-        await tocar(tester, find.byKey(const ValueKey('boton-multijugador')));
-        expect(tester.takeException(), isNull, reason: '"Jugar con otros"');
+        expect(tester.takeException(), isNull, reason: 'el inicio sin conexión');
 
         await tocar(tester, find.byKey(const ValueKey('opcion-contra-bots')));
         expect(tester.takeException(), isNull, reason: '"Contra bots"');

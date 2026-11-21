@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 /// Cómo se sale del multijugador, para todo lo que está adentro: rendirse, "Salir" del
 /// resultado, "Volver" cuando la sala se cerró...
 ///
-/// Sin conexión, el multijugador se abre encima de "Elige un mapa", y salir lo cierra. En
+/// Sin conexión, el multijugador se abre encima del inicio sin conexión, y salir lo cierra. En
 /// línea, el multijugador **es** el inicio (la pantalla de abajo de todo): salir de la sala
 /// no cierra nada, vuelve a "sin sala" con [volverAlInicio].
 class SalidaDelMultijugador extends InheritedWidget {

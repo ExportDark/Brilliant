@@ -13,7 +13,7 @@ https://github.com/ExportDark/Brilliant-Servidor (el servidor)
 - [[Reglas del juego]] — objetivo, reglas por color, desarrollo de un turno
 - [[Tablero y regiones]] — el Nivel 1: el mapa 7×7, las 9 regiones y las casillas iniciales
 - [[Mapas]] — los 4 mapas oficiales, sus zonas, las reglas por símbolo y cómo se sacaron de la foto
-- [[Puntuación]] — los puntos por zona del multijugador, y por qué jugando solo todavía no hay
+- [[Puntuación]] — los puntos por zona del multijugador, y por qué jugando solo no había
 - [[Multijugador]] — salas con código de 2 a 6 jugadores: el lobby, la partida en línea, el panel de zonas y las desconexiones
 
 ## El código

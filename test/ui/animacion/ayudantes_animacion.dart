@@ -47,7 +47,7 @@ bool irisPintando(WidgetTester tester) => irisJugandose.evaluate().any(
   (e) => _pintaAlgo(e.renderObject!, paints..path()),
 );
 
-/// Si algún tablero está soltando polvo (en "Elige un mapa" hay uno en cada tarjeta).
+/// Si algún tablero está soltando polvo (en la elección de mapa hay uno en cada tarjeta).
 bool polvoEnElTablero(WidgetTester tester) => find
     .byKey(const ValueKey('polvo-del-tablero'))
     .evaluate()

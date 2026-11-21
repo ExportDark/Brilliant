@@ -562,7 +562,7 @@ void main() {
 
   group('SalaBloc: rendirse y el final', () {
     test('rendirse en la partida sale, aunque la partida termine con eso (decidido el '
-        '2026-11-18: quien se rinde vuelve a "Elige un mapa")', () async {
+        '2026-11-18: quien se rinde vuelve al inicio)', () async {
       await entrar(partidaEnJuego());
       salas.alRendirse = vistaDePrueba(
         version: 8,

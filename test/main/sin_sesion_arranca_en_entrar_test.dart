@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:brilliant/ui/pantallas/pantalla_eleccion_de_mapa.dart';
 import 'package:brilliant/ui/pantallas/pantalla_entrar.dart';
+import 'package:brilliant/ui/pantallas/pantalla_inicio_sin_conexion.dart';
 
 import '../ui/pantallas/ayudantes_pantallas.dart';
 
@@ -12,6 +12,6 @@ void main() {
 
     expect(find.byType(PantallaEntrar), findsOneWidget);
     expect(find.text('Inicia sesión para jugar.'), findsOneWidget);
-    expect(find.byType(PantallaEleccionDeMapa), findsNothing);
+    expect(find.byType(PantallaInicioSinConexion), findsNothing);
   });
 }

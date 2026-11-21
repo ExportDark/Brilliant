@@ -1,7 +1,4 @@
-import 'package:brilliant/modelo/mapa.dart';
 import 'package:brilliant/multijugador/modelos.dart';
-import 'package:brilliant/ui/pantallas/pantalla_partida.dart';
-import 'package:brilliant/ui/widgets/celda_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -39,73 +36,7 @@ Future<void> llegaSinMovimiento(
   await tester.pumpAndSettle();
 }
 
-List<String> encendidas(WidgetTester tester) => celdasDibujadasDonde(
-  tester,
-  (CeldaWidget celda) => celda.iluminacion == Iluminacion.posible,
-).toList();
-
 void main() {
-  testWidgets(
-    'Con "Quitar animaciones", "Inicio" entra sin iris y salir vuelve sin iris',
-    (tester) async {
-      conMovimientoReducido(tester);
-      await abrirApp(tester, sinConexion: true, tirarDado: () => 4);
-      await tocarSinMovimiento(tester, tarjetaDe(nivel1));
-      await tocarSinMovimiento(
-        tester,
-        find.widgetWithText(TextButton, 'Aleatorio'),
-      );
-
-      await tocarSinMovimiento(
-        tester,
-        find.widgetWithText(FilledButton, 'Inicio'),
-      );
-      expect(find.byType(PantallaPartida), findsOneWidget);
-
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      await tocarSinMovimiento(
-        tester,
-        find.widgetWithText(FilledButton, 'Salir'),
-      );
-      expect(find.text('Elige un mapa'), findsOneWidget);
-    },
-  );
-
-  testWidgets('Con "Quitar animaciones", una partida sola de punta a punta: nada se mueve en '
-      'ningún turno, ni al final', (tester) async {
-    conMovimientoReducido(tester);
-    // Las 36 combinaciones de dos dados, en orden: la partida siempre avanza.
-    await abrirPartida(
-      tester,
-      caras: [
-        for (var a = 1; a <= 6; a++)
-          for (var b = 1; b <= 6; b++) ...[a, b],
-      ],
-    );
-
-    final fin = find.byKey(const ValueKey('fin-de-partida'));
-    for (var turno = 1; !tester.any(fin); turno++) {
-      if (turno > 300) fail('la partida no terminó');
-      await tocarSinMovimiento(tester, botonTirar);
-      if (tester.any(botonPasar)) {
-        await tocarSinMovimiento(tester, botonPasar);
-        continue;
-      }
-      await tocarSinMovimiento(tester, dadoEn(0));
-      if (encendidas(tester).isEmpty) {
-        await tocarSinMovimiento(tester, dadoEn(1));
-      }
-      await tocarSinMovimiento(
-        tester,
-        casillaTocable(encendidas(tester).first),
-      );
-    }
-
-    expect(find.text('¡Tablero completo!'), findsOneWidget);
-    expectQuieto(tester);
-  });
-
   testWidgets(
     'Con "Quitar animaciones", en línea: empezar, anotar, la ronda nueva y el '
     'resultado, sin que nada se mueva',

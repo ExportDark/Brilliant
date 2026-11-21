@@ -12,7 +12,7 @@ import '../../ayudantes_pantallas.dart';
 void main() {
   final botonSinConexion = find.widgetWithText(FilledButton, 'Jugar sin conexión');
 
-  testWidgets('Sin servidor, con un nombre se entra a "Elige un mapa", y no se le pide nada '
+  testWidgets('Sin servidor, con un nombre se entra al inicio sin conexión, y no se le pide nada '
       'al servidor', (tester) async {
     final servidor = ServidorFalso()..apagado = true;
     final almacen = AlmacenEnMemoria();
@@ -22,7 +22,7 @@ void main() {
     await escribir(tester, 'campo-usuario', 'beto');
     await tocar(tester, botonSinConexion);
 
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioSinConexion, findsOneWidget);
     expect(almacen.nombreSinConexion, 'beto');
     expect(almacen.ultimoModo, ModoDeJuego.sinConexion);
     expect(servidor.intentados.length, antes);
@@ -35,7 +35,7 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
 
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioSinConexion, findsOneWidget);
   });
 
   testWidgets('El nombre sigue las reglas del usuario de una cuenta, con el mismo mensaje bajo '
@@ -58,7 +58,7 @@ void main() {
       ..ultimoModo = ModoDeJuego.sinConexion;
     await abrirApp(tester, servidor: ServidorFalso()..apagado = true, almacen: almacen);
 
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioSinConexion, findsOneWidget);
     await tocar(tester, botonMiCuenta);
     expect(find.byKey(const ValueKey('usuario-de-la-sesion')), findsOneWidget);
     expect(find.text('beto'), findsWidgets);
@@ -72,6 +72,6 @@ void main() {
     await tocar(tester, find.byKey(const ValueKey('enlace-sin-conexion')));
     await tocar(tester, botonSinConexion);
 
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioSinConexion, findsOneWidget);
   });
 }

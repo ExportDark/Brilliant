@@ -2,6 +2,10 @@
 // que `flutter test` no lo corre: solo lo importan los tests.
 
 import 'package:brilliant/cuenta/cliente_cuentas.dart';
+import 'package:brilliant/juego/validacion_jugada.dart';
+import 'package:brilliant/modelo/mapa.dart';
+import 'package:brilliant/modelo/posicion.dart';
+import 'package:brilliant/modelo/tablero.dart';
 import 'package:brilliant/multijugador/cliente_salas.dart';
 import 'package:brilliant/multijugador/modelos.dart';
 
@@ -165,6 +169,54 @@ VistaDeSala partidaEnJuego({
     tablero: tablero,
     accion: accion,
     jugadas: jugadas,
+  );
+}
+
+/// El reparto de prueba de [mapa] (casilla inicial -> número): el de la Partida 1 del
+/// manual (4, 1, 2, 5, 3, 6), con el 3 y el 6 cambiados en el Nivel 4, donde B7 solo
+/// acepta del 1 al 3.
+Map<String, int> inicialesDePrueba(Mapa mapa) {
+  final numeros = mapa == nivel4 ? const [4, 1, 2, 5, 6, 3] : const [4, 1, 2, 5, 3, 6];
+  return {for (final (i, casilla) in mapa.casillasIniciales.indexed) casilla: numeros[i]};
+}
+
+/// Una ronda en juego en el mapa de [nivel], con [tablero] (casilla -> número) y los
+/// dados [a] y [b]. Las jugadas legales salen de las reglas de la app, como las manda el
+/// servidor.
+VistaDeSala rondaConLasReglas({
+  required int nivel,
+  required Map<String, int> tablero,
+  int a = 4,
+  int b = 3,
+  int ronda = 1,
+  int version = 5,
+}) {
+  final mapa = mapas.firstWhere((m) => m.nivel == nivel);
+  final elTablero = Tablero.desdeMapa(mapa).conValores({
+    for (final MapEntry(:key, :value) in tablero.entries) Posicion.desdeNotacion(key): value,
+  });
+  final combinaciones = a == b ? [(a, b)] : [(a, b), (b, a)]
+    ..sort((x, y) => x.$1.compareTo(y.$1));
+  final jugadas = [
+    for (final (ancla, valor) in combinaciones)
+      {
+        'ancla': ancla,
+        'valor': valor,
+        'casillas': [
+          for (final p in jugadasLegales(elTablero, ancla: ancla, valor: valor)) p.notacion,
+        ],
+      },
+  ];
+  return vistaDePrueba(
+    version: version,
+    estado: 'jugando',
+    nivel: nivel,
+    ronda: ronda,
+    dados: [a, b],
+    segundosRestantes: 60,
+    tablero: tablero,
+    jugadas: jugadas,
+    puedePasar: jugadas.every((j) => (j['casillas']! as List).isEmpty),
   );
 }
 

@@ -5,7 +5,7 @@ import 'package:brilliant/ui/pantallas/pantalla_mi_cuenta.dart';
 import '../../ayudantes_pantallas.dart';
 
 void main() {
-  testWidgets('PantallaMiCuenta: se abre desde "Elige un mapa" y muestra el usuario', (
+  testWidgets('PantallaMiCuenta: se abre desde el inicio en línea y muestra el usuario', (
     tester,
   ) async {
     await abrirApp(tester);

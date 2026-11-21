@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../juego/ayudantes.dart';
 import '../../multijugador/ayudantes_salas.dart';
 import '../pantallas/ayudantes_pantallas.dart';
 import 'ayudantes_animacion.dart';
@@ -31,23 +30,6 @@ Future<void> llega(
 }
 
 void main() {
-  testWidgets(
-    'Jugando solo, el iris del final tapa también la barra de arriba',
-    (tester) async {
-      // E5 es la última casilla libre: con el 1 de ancla, el 6 va ahí.
-      await abrirPartida(tester, tablero: soloCabeElSeisEnE5(), caras: [6, 1]);
-      await tirarYElegirAncla(tester, 1);
-      await tester.tap(casillaTocable('E5'));
-      await tester.pump();
-
-      await tester.pump(const Duration(milliseconds: 550));
-      expect(find.text('¡Tablero completo!'), findsOneWidget);
-      expectCubreTodo(tester);
-      await tester.pumpAndSettle();
-      expectQuieto(tester);
-    },
-  );
-
   testWidgets(
     'En línea, el iris al empezar y el del final tapan también la barra de '
     'arriba',

@@ -15,8 +15,7 @@ import 'package:brilliant/ui/pantallas/multijugador/pantalla_multijugador.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:brilliant/main.dart';
 import 'package:brilliant/modelo/mapa.dart';
-import 'package:brilliant/modelo/tablero.dart';
-import 'package:brilliant/ui/pantallas/pantalla_partida.dart';
+import 'package:brilliant/modelo/posicion.dart';
 import 'package:brilliant/ui/pantallas/pantalla_preparacion.dart';
 import 'package:brilliant/ui/widgets/celda_widget.dart';
 import 'package:brilliant/ui/widgets/indicador_del_servidor.dart';
@@ -43,12 +42,12 @@ void _superficie(WidgetTester tester, Size tamano) {
   addTearDown(tester.view.reset);
 }
 
-/// Abre la app entera, como al lanzarla, con dados que decide [tirarDado]
-/// (sin él, al azar). Habla con [servidor] (por defecto, uno falso nuevo).
+/// Abre la app entera, como al lanzarla. Habla con [servidor] (por defecto, uno falso
+/// nuevo).
 ///
 /// Con [conSesion], la app ya tiene guardada una sesión de la cuenta "ana" y arranca
 /// directo en el inicio en línea (las salas); sin ella, en "Entrar". Con [sinConexion],
-/// "ana" ya entró sin conexión y arranca en "Elige un mapa". Con [almacen],
+/// "ana" ya entró sin conexión y arranca en el inicio sin conexión. Con [almacen],
 /// usa ese, con lo que tenga guardado. Con [buscador], busca servidores en la
 /// red con ese; sin él, no busca. Con [cambiosDeRed], cada evento es como si
 /// el aparato cambiara de red; con [revisarCada], revisa solo el servidor
@@ -56,7 +55,6 @@ void _superficie(WidgetTester tester, Size tamano) {
 /// en uso.
 Future<void> abrirApp(
   WidgetTester tester, {
-  int Function()? tirarDado,
   Size tamano = const Size(1000, 1400),
   ServidorFalso? servidor,
   bool conSesion = true,
@@ -85,41 +83,22 @@ Future<void> abrirApp(
       revisarCada: revisarCada,
       latidoCada: latidoCada,
       salas: salas,
-      tirarDado: tirarDado,
     ),
   );
   await tester.pumpAndSettle();
 }
 
-/// Abre la preparación de [mapa] (por defecto, el Nivel 1).
+/// Abre la preparación de [mapa] (por defecto, el Nivel 1), sola, sin la sala alrededor.
+/// El reparto que se confirma va a [alConfirmar].
 Future<void> abrirPreparacion(
   WidgetTester tester, {
   Mapa mapa = nivel1,
   Size tamano = const Size(1000, 1400),
-}) async {
-  _superficie(tester, tamano);
-  await tester.pumpWidget(MaterialApp(home: PantallaPreparacion(mapa: mapa)));
-}
-
-/// Abre la partida de [mapa] (por defecto, el Nivel 1) sobre [tablero] (por
-/// defecto, el mapa con los números de la Partida 1) con dados que sacan
-/// [caras] (por defecto 4 y 3).
-Future<void> abrirPartida(
-  WidgetTester tester, {
-  Mapa mapa = nivel1,
-  Tablero? tablero,
-  List<int> caras = const [4, 3],
-  Size tamano = const Size(1000, 1400),
+  void Function(Map<Posicion, int> valores)? alConfirmar,
 }) async {
   _superficie(tester, tamano);
   await tester.pumpWidget(
-    MaterialApp(
-      home: PantallaPartida(
-        tablero: tablero ?? tableroPreparado(mapa),
-        mapa: mapa,
-        tirarDado: dadoConCaras(caras),
-      ),
-    ),
+    MaterialApp(home: PantallaPreparacion(mapa: mapa, alConfirmar: alConfirmar ?? (_) {})),
   );
 }
 
@@ -149,10 +128,11 @@ Future<void> tocar(WidgetTester tester, Finder objetivo) async {
   await tester.pumpAndSettle();
 }
 
-/// La tarjeta de [mapa] en la pantalla de elección.
+/// La tarjeta de [mapa] donde se elige el mapa (contra bots, el lobby).
 Finder tarjetaDe(Mapa mapa) => find.byKey(ValueKey('mapa-${mapa.nivel}'));
 
-final botonTirar = find.widgetWithText(FilledButton, 'Tirar dados');
+/// El inicio sin conexión: "Contra bots" a la vista.
+final inicioSinConexion = find.byKey(const ValueKey('opcion-contra-bots'));
 
 /// Escribe [texto] en el campo de clave [clave] (un `TextFormField` o un
 /// `CampoDeContrasena`).
@@ -271,12 +251,6 @@ bool cabeALoAncho(WidgetTester tester, Finder objetivo) {
 
 bool habilitado(WidgetTester tester, Finder boton) =>
     tester.widget<ButtonStyleButton>(boton).onPressed != null;
-
-/// Tira los dados y elige como dado ancla el de [indice].
-Future<void> tirarYElegirAncla(WidgetTester tester, int indice) async {
-  await tocar(tester, botonTirar);
-  await tocar(tester, dadoEn(indice));
-}
 
 /// Abre la app con la cuenta y [salas] (una sala falsa): en línea, el inicio es el
 /// multijugador.

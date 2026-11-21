@@ -1,8 +1,8 @@
 # Pruebas
 
 Cómo está probado el proyecto: qué cubre cada carpeta de `test/`, cómo están organizadas
-las pruebas y qué se aprendió de ellas. 1063 tests, todos pasando, más 18 que hablan con el
-servidor de verdad y solo corren si se piden (2026-11-20). El servidor tiene los suyos
+las pruebas y qué se aprendió de ellas. 937 tests, todos pasando, más 18 que hablan con el
+servidor de verdad y solo corren si se piden (2026-11-21). El servidor tiene los suyos
 (1113, ver abajo).
 
 Ver también: [[Cómo trabajar en el proyecto]] · [[Estado del proyecto]] · [[Historial de cambios]]
@@ -13,7 +13,7 @@ Ver también: [[Cómo trabajar en el proyecto]] · [[Estado del proyecto]] · [[
 bash tool/probar_todo.sh                                   # todo: servidor, app y contra el servidor
 C:\src\flutter\bin\flutter.bat test                       # todas las de la app
 C:\src\flutter\bin\flutter.bat test test/juego             # solo una carpeta
-C:\src\flutter\bin\flutter.bat test test/juego/partida/dados_iguales_test.dart
+C:\src\flutter\bin\flutter.bat test test/juego/validacion/ocupada_gana_test.dart
 ```
 
 Si `flutter test` vuelve a fallar por el Application Control de Windows,
@@ -25,35 +25,34 @@ Si `flutter test` vuelve a fallar por el Application Control de Windows,
 |---|---|---|
 | `test/modelo/` | 80 | `Posicion` (notación, vecinas), `Celda`, `Region`, `extraerValores`, `TipoRegion`, `Tablero` (layout del manual, anotar y vaciar casillas) y los 4 mapas |
 | `test/reglas/` | 46 | Las funciones puras de cada restricción, las clases de cada color (con el gris y el naranja) y su `descripcion`. Algunos casos usan datos reales de la Partida 1 del manual |
-| `test/juego/` | 130 | `PreparacionBloc`, `PartidaBloc`, `PartidaState`, `evaluarJugada` / `hayJugada`, las casillas exactas que se iluminan, y las partidas completas simuladas y el camino feliz en los 4 mapas |
+| `test/juego/` | 57 | `PreparacionBloc`, `evaluarJugada` / `hayJugada` y las casillas exactas donde se puede anotar |
 | `test/cuenta/` | 164 (+4) | Las reglas del usuario y la contraseña, `ClienteCuentas` (cada pedido y cada error), `ServidorCubit` (revisar, buscar en la red, elegir, volver a revisar solo), `SesionBloc` (abrir, entrar, crear, salir, borrar, cuando el servidor se mudó, el latido y la sesión en otro aparato), leer la dirección que escribe el jugador y, si se pide, las pruebas contra el servidor de verdad |
 | `test/multijugador/` | 171 (+14) | El motor de salas del celular (`motor/`), los bots (`bots/`) y la sala de la WiFi por HTTP en `localhost` (`lan/`); los modelos que manda el servidor, `ClienteSalas` (cada ruta y cada error, con `MockClient`), `SalaBloc` (preguntar cada segundo, reconectando, conexión perdida, sala que desapareció o que cerró el anfitrión, doble toque…) y el reloj que no depende de la hora del teléfono; y, si se pide, partidas contra el servidor de verdad |
-| `test/ui/` | 463 | `CeldaWidget`, `TableroWidget`, `DadoWidget`, el tema, la elección de mapa, la pantalla de preparación y la de partida, las de cuenta (con la lista de servidores, el usuario recordado, los mensajes y los dos modos), contra bots, en esta WiFi, el indicador y el diálogo del servidor, las del multijugador, las pantallas en 5 tamaños, del celular chico al escritorio, y los caminos felices por la pantalla: la partida en los 4 mapas y las cuentas |
+| `test/ui/` | 410 | `CeldaWidget`, `TableroWidget`, `DadoWidget`, el tema, el inicio sin conexión, la pantalla de preparación, las de cuenta (con la lista de servidores, el usuario recordado, los mensajes y los dos modos), contra bots, en esta WiFi, el indicador y el diálogo del servidor, las del multijugador, las pantallas en 5 tamaños, del celular chico al escritorio, y el camino feliz de las cuentas por la pantalla |
 | `test/herramientas/` | 6 | Que los JSON que se copian al servidor (`tool/exportado/`) coincidan con lo que generaría el código de hoy, y que los casos de salas cubran los 4 mapas, cómo termina una partida y cada rechazo |
-| `test/main/` | 3 | Que la app arranque en elegir el mapa sin conexión, en el inicio en línea con la sesión de la cuenta, y en "Entrar" sin ninguna |
+| `test/main/` | 3 | Que la app arranque en el inicio sin conexión (contra bots o en la WiFi), en el inicio en línea con la sesión de la cuenta, y en "Entrar" sin ninguna |
 
 ## Cómo están organizadas
 
 - **Un archivo de test por archivo de lógica**, con la misma estructura de carpetas que
-  `lib/`. Por ejemplo, `lib/juego/partida_bloc.dart` se prueba en
-  `test/juego/partida_bloc_test.dart`. Son los tests que se escribieron junto con cada
+  `lib/`. Por ejemplo, `lib/juego/preparacion_bloc.dart` se prueba en
+  `test/juego/preparacion_bloc_test.dart`. Son los tests que se escribieron junto con cada
   pieza.
 - **Las pruebas sueltas, una por archivo.** Todo test que se agrega después para cubrir un
   caso puntual vive en su propio archivo, dentro de una subcarpeta con el nombre de lo que
-  prueba (`test/modelo/region/`, `test/juego/partida/`, `test/ui/pantallas/partida/`…). El
+  prueba (`test/modelo/region/`, `test/juego/validacion/`, `test/ui/pantallas/preparacion/`…). El
   nombre del archivo dice qué prueba. La lista completa está abajo.
 - **Ayudantes compartidos**, en archivos que no terminan en `_test.dart` (así `flutter test`
   no los corre solos):
   - `test/juego/ayudantes.dart`: `pos('C1')`, `tableroPartida1()` (los valores iniciales de
     la Partida 1: C1=4, F2=1, B4=2, E4=5, C6=3, E7=6), `repartoDePrueba(mapa)` y
     `tableroPreparado(mapa)` (lo mismo en cualquier mapa), `llenoMenos('E5')`,
-    `soloCabeElSeisEnE5()`, `dadoConCaras([4, 3])`, `partidaBloc()`, `evaluarEn()`, y
-    `posiblesEn()` / `bloqueadasEn()` / `casillasDonde()`, que dan en notación las casillas
-    que se iluminan. Para partidas enteras: `enviar()`, `jugarHastaElFinal()` (el jugador
-    automático), `expectZonasCumplenSusReglas()` y `dadosConTodasLasCombinaciones()`.
-  - `test/ui/pantallas/ayudantes_pantallas.dart`: `abrirApp()` (la app entera, con dados
-    fijos), `abrirPreparacion()`, `abrirPartida()`,
-    `tocar()`, `tirarYElegirAncla()`, `celdaEn()`, `celdasDibujadasDonde()` y los
+    `soloCabeElSeisEnE5()`, `dadoConCaras([4, 3])`, `evaluarEn()`, y `posiblesEn()` /
+    `bloqueadasEn()` / `casillasDonde()`, que dan en notación las casillas donde se puede
+    anotar y las que la regla rechaza.
+  - `test/ui/pantallas/ayudantes_pantallas.dart`: `abrirApp()` (la app entera),
+    `abrirPreparacion()`, `abrirMultijugador()`, `crearSala()`, `tocar()`, `celdaEn()`,
+    `celdasDibujadasDonde()` y los
     buscadores de botones, dados y casillas. Desde el 2026-11-18, `tocar()` toca como un
     dedo: lo apoya, dibuja un cuadro y recién entonces lo levanta, sin adelantar el reloj.
     `tester.tap` lo levanta sin dibujar nada en el medio, y así no se veía que los
@@ -112,18 +111,6 @@ Las reglas nuevas tienen su archivo, como las demás: `reglas/regla_rango_test.d
 
 | Archivo | Qué prueba |
 |---|---|
-| `juego/partida/numero_recien_anotado_test.dart` | Un número recién anotado ya cuenta al buscar en el turno siguiente |
-| `juego/partida/jugar_junto_al_numero_nuevo_test.dart` | Se puede jugar junto a ese número nuevo, aunque quede lejos de las iniciales |
-| `juego/partida/iluminacion_crece_con_la_cadena_test.dart` | Con un 4 anotado en C2, sus vecinas se suman a las que se iluminan: {B1, D1, B2, C3}, y D2 apenas |
-| `juego/partida/dados_iguales_test.dart` | Con 4 y 4, el dado ancla y el número a anotar son el mismo |
-| `juego/partida/dado_ancla_sin_jugada_test.dart` | Elegir un dado ancla sin jugada no ilumina nada, y el otro dado sí |
-| `juego/partida/ningun_numero_en_el_tablero_test.dart` | Si ningún dado sacó un número que esté en el tablero, no hay jugada |
-| `juego/partida/tirar_tras_pasar_test.dart` | Después de pasar el turno se vuelve a tirar |
-| `juego/partida/fin_tras_la_ultima_jugada_test.dart` | Al anotar la última jugada posible la partida termina y ya no deja tirar |
-| `juego/partida/estado_sin_dado_ancla_test.dart` | Sin dado ancla elegido, el estado no evalúa ni resalta nada |
-| `juego/partida/dado_por_defecto_test.dart` | El dado de la app saca caras del 1 al 6, y en 200 dados salen todas |
-| `juego/partida/indice_negativo_test.dart` | Un índice de dado negativo se ignora |
-| `juego/partida/posicion_fuera_del_tablero_test.dart` | Una posición fuera del tablero se ignora sin errores |
 
 ### Validación: qué casillas se iluminan
 
@@ -144,18 +131,15 @@ Las reglas nuevas tienen su archivo, como las demás: `reglas/regla_rango_test.d
 | `ui/animacion/curvas_cartoon_test.dart` | La goma empieza en 0, se pasa de 1 y termina exacto en 1; "en dos" se queda quieto dentro de cada cuadro de 1/12 s (3 casos) |
 | `ui/animacion/el_tablero_festeja_test.dart` | Al anotar, el número aparece de golpe (por debajo de 1, después por encima) con polvo, y queda quieto; al dibujarse con números ya anotados no se mueve; la marcada sacude la cabeza; las que se encienden saltan en ola (la lejana, después); al llenarse una zona se menean solo sus casillas y solo esa vez; con movimiento reducido, nada (6 casos) |
 | `ui/animacion/festejos_test.dart` | Los puntos nuevos se pasan de tamaño y vuelven, la pista se pasa un poco y se asienta (y la primera vez se dibuja donde está); la ficha del tiempo tiembla solo en los últimos 10 s; las fichas del logo caen una tras otra; la insignia entra rebotando con rayitas que se van; con movimiento reducido, nada (5 casos) |
-| `ui/animacion/el_iris_cubre_toda_la_pantalla_test.dart` | A mitad del iris, la tinta tapa la pantalla entera, con la barra de arriba: el del final jugando solo (tras anotar el último número), y en línea el de empezar y el del final (2 casos; sin el arreglo empezaba debajo de la barra y terminaba donde terminaba el contenido) |
+| `ui/animacion/el_iris_cubre_toda_la_pantalla_test.dart` | A mitad del iris, la tinta tapa la pantalla entera, con la barra de arriba: el de empezar y el del final (sin el arreglo empezaba debajo de la barra y terminaba donde terminaba el contenido) |
 | `ui/animacion/tablero_de_otro_mapa_no_festeja_test.dart` | El Nivel 3 y el Nivel 4 tienen 8 zonas cada uno; si el tablero pasa a ser de otro mapa con números, no sale polvo ni aparece ningún número, y con los mismos números en otras zonas no se menea ninguna; en el mismo mapa, el número que llena una zona aparece con polvo y las otras casillas de la zona se menean (4 casos; sin el arreglo salía polvo y se meneaban D2 y B4) |
-| `ui/animacion/inicio_y_vuelta_con_iris_test.dart` | La app entera: "Inicio" entra a la partida con el iris y después queda solo la partida; mientras el iris se cierra, un toque donde va a estar "Tirar dados" no tira nada; un doble toque en "Inicio" entra una sola vez (y atrás vuelve a elegir el mapa); salir de la partida vuelve a elegir el mapa con el iris al revés (4 casos; sin el arreglo, el toque a ciegas tiraba los dados) |
-| `ui/animacion/partida_sola_animada_test.dart` | Un recorrido por la pantalla: la tirada salta, el ancla se elige con el dado en el aire, las casillas que se encienden dan su saltito, anotar suelta polvo una vez y el número aparece, y el turno siguiente vuelve a saltar sin mover el número de antes; tocar donde no se puede sacude la cabeza sin polvo ni número (2 casos) |
-| `ui/animacion/fin_de_partida_con_iris_test.dart` | Con la última jugada, el iris se cierra sobre el trofeo (su centro, radio 52) y se vuelve a abrir; en 320×568, lleva el trofeo a la vista y se cierra sobre él; mientras el iris tapa, "Jugar otra vez" no responde, y abierto lleva a la preparación (hasta el 2026-11-18 se podía tocar a ciegas); una partida que se abre ya terminada no juega el iris (4 casos) |
 | `ui/animacion/en_linea_animada_test.dart` | En línea: el iris al empezar sale después de esperar a los demás y directo desde el reparto, y no se repite con cada pregunta; los dados saltan con cada ronda nueva y no con cada pregunta ni cuando otro anota; mi jugada aceptada aparece con polvo una sola vez; al terminar, el iris se cierra sobre el trofeo del resultado; si el anfitrión cierra la sala, no hay iris (7 casos) |
-| `ui/animacion/todo_sin_movimiento_test.dart` | Con "Quitar animaciones", mirando el cuadro siguiente a cada toque y uno un poco después: "Inicio" y salir sin iris; una partida sola entera, turno por turno, sin que nada se mueva; y en línea empezar, anotar, la ronda nueva con pocos segundos y el resultado (3 casos) |
+| `ui/animacion/todo_sin_movimiento_test.dart` | Con "Quitar animaciones", mirando el cuadro siguiente a cada toque y uno un poco después: en una sala, empezar, anotar, la ronda nueva con pocos segundos y el resultado, sin que nada se mueva |
 | `ui/animacion/dos_jugadas_seguidas_test.dart` | Dos números antes de que se vaya el polvo del primero: los dos aparecen y el polvo sale entero con el segundo; el mismo tablero otra vez (otra respuesta igual) no vuelve a festejar (2 casos) |
-| `ui/animacion/iris_test.dart` | "Inicio" entra con el iris (la pantalla nueva ya está aunque no se vea) y al terminar no queda tinta; con movimiento reducido no hay iris; al terminar, el iris se queda alrededor del trofeo (su centro, radio 52) y se vuelve a abrir; la apertura se juega al aparecer si se pide; sin disparador, nada (5 casos) |
-| `ui/animacion/nada_se_mueve_solo_test.dart` | Después de abrir cada pantalla y dejar que se asiente, no queda ningún cuadro pendiente: iniciar sesión, elegir mapa, preparación, partida con los dados, lobby, partida en línea y resultado (5 casos) |
+| `ui/animacion/iris_test.dart` | Con movimiento reducido no hay iris; al terminar, el iris se queda alrededor del trofeo (su centro, radio 52) y se vuelve a abrir; la apertura se juega al aparecer si se pide; sin disparador, nada |
+| `ui/animacion/nada_se_mueve_solo_test.dart` | Después de abrir cada pantalla y dejar que se asiente, no queda ningún cuadro pendiente: iniciar sesión, el inicio sin conexión, la preparación, el lobby, la partida y el resultado (4 casos) |
 | `ui/animacion/la_tirada_salta_test.dart` | El dado salta, gira y cae quieto y derecho en su cara; durante el salto se lee "Dado: N" con la cara real y se puede tocar; salta cuando cambia la tirada y no si sigue la misma; el ancla brinca; con movimiento reducido, nada (5 casos) |
-| `ui/animacion/un_toque_alcanza_test.dart` | Con el dedo apoyado varios cuadros, como un dedo de verdad: un botón que se aplasta responde a un solo toque (y otra vez después del rebote); "Entrar" entra; "Tirar dados" tira; un dado que está cayendo se elige de ancla (4 casos; sin el arreglo, los 4 perdían el toque) |
+| `ui/animacion/un_toque_alcanza_test.dart` | Con el dedo apoyado varios cuadros, como un dedo de verdad: un botón que se aplasta responde a un solo toque (y otra vez después del rebote); "Entrar" entra; en una ronda nueva, un dado que está cayendo se elige de ancla |
 | `ui/animacion/pieza_que_se_aplasta_test.dart` | El botón se aplasta al apretarlo, al soltarlo se estira un instante y se asienta como era, y después no queda nada moviéndose; con movimiento reducido o deshabilitado, no se aplasta (3 casos) |
 | `ui/animacion/boton_que_se_deshabilita_apretado_test.dart` | Si el botón se deshabilita con el dedo encima, al volver a habilitarse no queda hundido ni aplastado; y si se habilita antes de soltar, tampoco (2 casos; sin el arreglo quedaba aplastado en 0,08) |
 | `ui/animacion/explicacion_sin_movimiento_test.dart` | La explicación aparece con un fundido; con movimiento reducido aparece y se va de una vez (2 casos) |
@@ -169,32 +153,16 @@ Las reglas nuevas tienen su archivo, como las demás: `reglas/regla_rango_test.d
 | `ui/pantallas/preparacion/solo_iniciales_tocables_test.dart` | En cada mapa, solo se pueden tocar sus 6 casillas iniciales (4 casos) |
 | `ui/pantallas/preparacion/fichas_segun_el_rango_test.dart` | En el Nivel 4, con E1 seleccionada solo se pueden tocar el 4, el 5 y el 6; con B7, del 1 al 3; con C3, todas |
 | `ui/pantallas/preparacion/aleatorio_en_el_nivel_4_test.dart` | En el Nivel 4, Aleatorio en la pantalla respeta los rangos naranjas |
-| `ui/pantallas/preparacion/aleatorio_e_inicio_test.dart` | Aleatorio y luego Inicio arranca la partida con los 6 números |
-| `ui/pantallas/partida/indicaciones_test.dart` | La indicación acompaña cada paso del turno |
-| `ui/pantallas/partida/pasar_turno_reemplaza_tirar_test.dart` | Sin jugada, "Pasar turno" ocupa el lugar de "Tirar dados" |
-| `ui/pantallas/partida/explicacion_se_borra_al_cambiar_de_dado_test.dart` | Al cambiar de dado ancla, la explicación anterior desaparece |
-| `ui/pantallas/partida/casilla_ocupada_no_responde_test.dart` | Tocar una casilla ocupada no hace nada |
-| `ui/pantallas/partida/tras_colocar_nada_iluminado_test.dart` | Al anotar se apaga toda la iluminación del turno |
-| `ui/pantallas/partida/solo_el_numero_exacto_se_resalta_test.dart` | Solo se resalta el número exacto que sacó el dado ancla |
-| `ui/pantallas/partida/pantalla_coincide_con_la_validacion_test.dart` | La pantalla ilumina exactamente lo que la validación acepta y rechaza |
-| `ui/pantallas/partida/barra_de_progreso_test.dart` | La barra de progreso cuenta las casillas llenas: 6 de 49 al empezar, 7 de 49 tras una jugada |
-| `ui/pantallas/pantalla_eleccion_de_mapa_test.dart` | La elección muestra los 4 mapas con su nombre y su miniatura de 49 casillas; las miniaturas son los mapas de verdad, con sus iniciales; tocar "Nivel 3" abre su preparación (3 casos), y el límite de intentos llega como "demasiados intentos" con sus segundos (4 casos en total) |
-| `ui/pantallas/eleccion/flecha_atras_vuelve_a_elegir_test.dart` | Desde la preparación, la flecha de atrás vuelve a elegir el mapa |
-| `ui/pantallas/partida/jugar_otra_vez_mismo_mapa_test.dart` | Al terminar el Nivel 4, "Jugar otra vez" prepara el Nivel 4 |
-| `ui/pantallas/partida/explicacion_zona_naranja_test.dart` | Un 2 en D1, en la fila naranja "4-6", se explica como "Zona naranja — Solo del 4 al 6. Ya tiene: 4" |
-| `ui/pantallas/partida/explicacion_zona_vacia_sin_ya_tiene_test.dart` | En un tablero armado a mano con la zona naranja vacía, el mensaje no dice "Ya tiene" |
-| `ui/pantallas/partida/salir_pide_confirmacion_test.dart` | A mitad de partida, la flecha de atrás pregunta: "Seguir jugando" se queda y "Salir" vuelve a elegir el mapa |
-| `ui/pantallas/partida/salir_al_terminar_sin_preguntar_test.dart` | Con la partida terminada, la flecha de atrás sale sin preguntar |
-| `ui/pantallas/partida/fin_de_partida_y_jugar_otra_vez_test.dart` | Con el tablero lleno sale "¡Tablero completo!", y "Jugar otra vez" vuelve a la preparación |
-| `main/arranca_en_eleccion_de_mapa_test.dart` | La app arranca en la pantalla para elegir el mapa (hasta el 2026-10-24, `arranca_en_preparacion_test`) |
+| `ui/pantallas/preparacion/aleatorio_e_inicio_test.dart` | Aleatorio y luego Inicio manda a la sala los 6 números, uno en cada casilla inicial |
+| `main/arranca_en_el_inicio_sin_conexion_test.dart` | Sin conexión, la app arranca en el inicio sin conexión (contra bots o en la WiFi); con la cuenta, en el de las salas (hasta el 2026-10-24, `arranca_en_preparacion_test`; hasta el 2026-11-21, `arranca_en_eleccion_de_mapa_test`) |
 | `ui/widgets/tablero/se_adapta_al_ancho_test.dart` | Las fichas miden 48 si caben y se achican si no: 42 con 336 px, 36 con 296 px |
-| `ui/pantallas/reglas/boton_de_reglas_en_la_partida_test.dart` | En la partida, "Reglas" abre las reglas de cada color del mapa, y al cerrarlas la partida sigue igual |
+| `ui/pantallas/reglas/boton_de_reglas_en_la_partida_test.dart` | En la partida (una sala del Nivel 1), "Reglas" abre las reglas de cada color del mapa, y al cerrarlas la ronda sigue igual, con el mismo dado ancla |
 | `ui/pantallas/reglas/boton_de_reglas_en_preparacion_y_en_linea_test.dart` | La preparación también tiene "Reglas"; en línea aparece en la partida, con el mapa de la sala, y no en el lobby (2 casos) |
 | `ui/pantallas/reglas/cada_mapa_muestra_sus_colores_test.dart` | En cada mapa, cada color de zona sale una sola vez; en el Nivel 4, las dos naranjas con su rango; en línea, también cómo se ganan los puntos (6 casos) |
 | `ui/pantallas/reglas/la_hoja_de_reglas_es_de_carton_test.dart` | La hoja de reglas es de cartón y no del verde de la mesa, para que la letra oscura se lea |
 | `ui/pantallas/reglas/la_meta_en_las_reglas_test.dart` | En línea, la hoja de reglas dice la meta, también abierta desde la partida con la meta de la sala (2 casos) |
 | `multijugador/rendirse_segun_lo_que_se_veia_test.dart` | Rendirse lleva el estado que se veía: salir del lobby con la partida ya empezada no rinde a nadie, y un "sí" con la partida terminada no manda nada; rendirse en la partida sale aunque los demás sigan, y también si el servidor lo rechaza; dos seguidos mandan uno (5 casos) |
-| `ui/pantallas/multijugador/rendirse/rendirse_vuelve_a_elegir_mapa_test.dart` | Con 3 jugadores y sin ser anfitrión, rendirse vuelve a "Elige un mapa" (antes quedaba atrapado); con 2 también, sin el resultado; "Rendirme" no se manda dos veces; sin conexión y con la hoja de reglas abierta, igual vuelve (4 casos) |
+| `ui/pantallas/multijugador/rendirse/rendirse_vuelve_al_inicio_test.dart` | Con 3 jugadores y sin ser anfitrión, rendirse vuelve al inicio (antes quedaba atrapado); con 2 también, sin el resultado; "Rendirme" no se manda dos veces; sin conexión y con la hoja de reglas abierta, igual vuelve (4 casos) |
 | `ui/pantallas/multijugador/rendirse/la_flecha_y_el_lobby_test.dart` | La flecha pregunta lo mismo que "Rendirme", en la partida y en el reparto; quien se desconectó sale sin pregunta, con la flecha o con "Salir"; el anfitrión confirma al cerrar la sala (botón y flecha); el invitado sale de un toque (5 casos) |
 | `multijugador/la_jugada_lleva_su_ronda_test.dart` | La jugada y "Pasar" tocados en la ronda 1 salen como de la ronda 1, aunque antes llegue una pregunta con la 2 (2 casos; sin el arreglo salían como de la 2) |
 | `multijugador/mapa_o_casilla_desconocidos_test.dart` | Un mapa que la app no tiene, una casilla fuera del tablero o una jugada legal en una casilla que no existe se avisan como respuesta rara al leer la sala; una sala de verdad se lee bien (4 casos) |
@@ -211,7 +179,7 @@ Las reglas nuevas tienen su archivo, como las demás: `reglas/regla_rango_test.d
 | `multijugador/respuesta_rara_test.dart` | Una sala con un campo de otro tipo, algo que no es JSON o un rechazo con el código de otro tipo se avisan como "respuesta rara"; y la sala no queda trabada: avisa y se puede volver a tocar (4 casos; sin el arreglo, la del bloc se quedaba esperando) |
 | `multijugador/el_tablero_chico_se_lee_test.dart` | De cada jugador llegan sus casillas ocupadas y la de la última ronda; con un servidor viejo, ninguna (2 casos) |
 | `multijugador/la_meta_se_lee_test.dart` | La sala trae la meta; con un servidor viejo que no la manda, queda en `null` (2 casos) |
-| `ui/widgets/confirmacion/salir_en_rojo_y_arriba_test.dart` | "Salir" de la partida es rojo con letra clara y, en 320 px, va arriba de "Seguir jugando" y centrado. Al escribirla salió que "Tirar dados" se desbordaba 9 px en 320 px |
+| `ui/widgets/confirmacion/salir_en_rojo_y_arriba_test.dart` | "Rendirme" es rojo con letra clara y, en 320 px, va arriba de "Seguir jugando" y centrado (hasta el 2026-11-21 lo probaba con "Salir" de la partida sola) |
 | `ui/pantallas/multijugador/resultado/el_cartel_del_resultado_test.dart` | El cartel del resultado es amarillo si ganaste, de cartón con el trofeo si ganó otro, y con una bandera si nadie ganó (3 casos) |
 | `ui/pantallas/multijugador/partida/etiquetas_bajo_el_nombre_test.dart` | La línea bajo el nombre: "Tú", si se fue y los primeros puestos, en orden y con mayúscula al empezar, o nada (4 casos) |
 
@@ -223,12 +191,10 @@ Cada uno se repite en 5 tamaños, de `tamanosDePantalla` (en
 
 | Archivo | Qué prueba |
 |---|---|
-| `ui/pantallas/tamanos/eleccion_sin_desbordes_test.dart` | La elección de mapa se abre sin desbordarse y las 4 tarjetas caben a lo ancho |
 | `ui/pantallas/tamanos/preparacion_sin_desbordes_test.dart` | La preparación se abre sin desbordarse |
-| `ui/pantallas/tamanos/partida_sin_desbordes_test.dart` | La partida no se desborda ni en su estado más alto: con dados, dado ancla y explicación |
-| `ui/pantallas/tamanos/tablero_entero_a_lo_ancho_test.dart` | Las 49 casillas caben a lo ancho de la pantalla, en los 4 mapas (20 casos) |
-| `ui/pantallas/tamanos/turno_jugable_en_cada_tamano_test.dart` | Se puede jugar un turno entero, haciendo scroll si los botones quedan abajo |
-| `ui/pantallas/tamanos/a_mitad_de_animacion_test.dart` | Solo en celular chico y escritorio: cada 50 ms de cada animación, nada se desborda, jugando solo (la tirada, las casillas que se encienden, el polvo y el iris del final) y en línea (el iris al empezar, los dados de la ronda nueva con el tiempo temblando y el iris del resultado) (4 casos) |
+| `ui/pantallas/tamanos/tablero_entero_a_lo_ancho_test.dart` | En la partida, las 49 casillas caben a lo ancho de la pantalla, en los 4 mapas (20 casos) |
+| `ui/pantallas/tamanos/turno_jugable_en_cada_tamano_test.dart` | Se puede jugar una ronda entera (elegir el ancla y anotar), haciendo scroll si hace falta |
+| `ui/pantallas/tamanos/a_mitad_de_animacion_test.dart` | Solo en celular chico y escritorio: cada 50 ms de cada animación de la partida, nada se desborda: las casillas que se encienden y el polvo de la jugada, el iris al empezar, los dados de la ronda nueva con pocos segundos y el iris del resultado |
 
 Se comprobó que detectan el problema de verdad: con el tablero fijo de 48 px, los 8 casos
 de celular fallan ("A RenderFlex overflowed by 32 pixels" a 360 de ancho y por 72 a 320),
@@ -255,124 +221,27 @@ redondeada, el orden de iluminación y el aro blanco con brillo de las encendida
 casilla anima su color, esos tests esperan a que termine la transición
 (`pumpAndSettle`) antes de mirarlo.
 
-## Los dados en las pruebas
+## La partida sola (se quitó el 2026-11-21)
 
-`PartidaBloc` y `PantallaPartida` reciben `tirarDado`, una función que devuelve la cara
-del dado. En las pruebas se le pasa una secuencia fija (`dadoConCaras([4, 3])`) para saber
-exactamente qué sale, y así probar casos como "no hay jugada" sin depender de la suerte.
-Lo mismo con `PreparacionBloc`, que recibe un `Random` con semilla para el botón
-Aleatorio. Ver [[Turnos y jugadas]].
+Hasta el 2026-11-21 había una partida sola, con sus pruebas: `PartidaBloc` con dados
+fijos (`dadoConCaras`), 10 partidas completas simuladas en cada mapa, el camino feliz sin
+pantalla (los dos blocs encadenados) y por la pantalla (de la tarjeta del mapa a "¡Tablero
+completo!" y "Jugar otra vez"). Se quitaron con la partida sola y quedan en git.
 
-El dado de verdad (sin `tirarDado`) también tiene su prueba: `dado_por_defecto_test`
-comprueba que saque caras del 1 al 6 y que salgan todas.
+> [!info] Lo que mostraron sigue valiendo: el tablero siempre se llena
+> Las partidas simuladas terminaron todas con **49 de 49 casillas**, en los 4 mapas: con
+> las reglas actuales ninguna zona se queda sin salida y toda casilla vacía tarde o
+> temprano queda junto a una llena. Ver [[Puntuación]].
 
-## Partidas completas simuladas
-
-`test/juego/partida_completa_test.dart` juega **10 partidas enteras en cada uno de los 4
-mapas** con el `PartidaBloc`, cada una con una semilla fija (1 a 10), así que si alguna
-falla se puede repetir exactamente igual. En cada partida:
-
-1. La preparación es una permutación al azar del 1 al 6 en la que cada número cabe en su
-   casilla (en el Nivel 4, E1 lleva del 4 al 6 y B7 del 1 al 3).
-2. Un jugador automático tira, elige como ancla el dado que tenga jugada, anota en la
-   primera casilla válida, y pasa el turno cuando no hay jugada.
-3. Al final se comprueba que la partida **terminó** (antes de 2000 turnos, para detectar
-   un ciclo infinito de pasar turno), que **cada jugada fue aceptada** y que **ninguna
-   zona rompe su regla de color**.
-
-Las 40 corren en unos 3 segundos. Con el Nivel 1, las semillas dan exactamente las mismas
-partidas que antes de que hubiera mapas.
-
-> [!info] Lo que mostraron: la partida siempre llena el tablero
-> Las 10 partidas del Nivel 1 terminaron con **49 de 49 casillas**, en 58 a 104 turnos, y
-> lo mismo pasa en los otros tres mapas (ver [[Mapas]]). No es casualidad: con las reglas actuales ninguna zona se queda sin salida (a la roja siempre
-> le falta un número de la corrida, la morada ya eligió sus dos números, la azul repite
-> el suyo) y toda casilla vacía tarde o temprano queda junto a una llena. Por eso contar
-> casillas llenas no distinguiría a nadie. Ver [[Puntuación]].
-
-## Camino feliz: una partida entera
-
-`test/juego/camino_feliz/partida_entera_test.dart` es el **happy path** del juego: una
-partida en la que todo sale bien, de punta a punta, sin pantalla, **en cada uno de los 4
-mapas**. Es el único unit test que encadena los dos blocs:
-
-1. **Preparación.** `PreparacionBloc` reparte el `repartoDePrueba` del mapa en sus
-   casillas iniciales, en orden, y se confirma: los números de la Partida 1 (4, 1, 2,
-   5, 3, 6), salvo en el Nivel 4, donde se cambian de lugar el 3 y el 6 para que B7, en
-   la zona "1-3", lleve un 3.
-2. **Paso a la partida.** El tablero se arma igual que al oprimir Inicio:
-   `Tablero.desdeMapa(mapa).conValores(preparacion.state.valores)`.
-3. **Partida.** `PartidaBloc` con dados **sin azar** que recorren las 36 combinaciones de
-   dos dados en orden, (1,1), (1,2), …, (6,6), y vuelven a empezar
-   (`dadosConTodasLasCombinaciones()`). Como el dado ancla puede ser cualquiera de los
-   dos, toda jugada que haga falta sale a más tardar en 36 turnos, así que la partida
-   siempre avanza. El jugador automático es `jugarHastaElFinal()`.
-4. **Final.** Termina con **las 49 casillas llenas**, los 6 iniciales en su lugar, y
-   cada zona cumpliendo las reglas de las tarjetas:
-   - las rojas y la amarilla, sin repetir;
-   - cada azul y cada gris, con un solo número;
-   - cada morada, con dos números como máximo;
-   - cada naranja, solo con números de su rango.
-
-Como no hay azar, cada mapa juega siempre la misma partida, con 43 números anotados:
-
-| Mapa | Turnos | Pasados |
-|---|---|---|
-| Nivel 1 | 73 | 30 |
-| Nivel 2 | 73 | 30 |
-| Nivel 3 | 51 | 8 |
-| Nivel 4 | 52 | 9 |
-
-> [!tip] Las reglas del final se revisan a mano
-> El final no usa las clases de reglas del código para juzgarse: revisa cada color con su
-> regla escrita directo en el test. Se comprobó rompiendo el código a propósito. Si la
-> regla de "todos diferentes" dejara pasar repetidos, este test falla ("la zona #1
-> (amarillo) con [1, 2, 3, 1, 2]: no puede repetir"); una verificación que usara la
-> misma regla rota no lo notaría. Si la preparación entregara mal los números, también
-> falla. Y si la regla naranja aceptara cualquier número, falla el Nivel 4 ("la zona #7
-> (naranja) con [5, 6, 6, 1, 1, 5, 6]: solo números de {4, 5, 6}").
-
-### El mismo camino, tocando la pantalla
-
-`test/ui/camino_feliz/partida_entera_por_la_pantalla_test.dart` es el happy path como
-**widget test**, uno por mapa: juega la partida tocando la app como una persona, sin
-mandarle nada a los blocs.
-
-1. Abre la app entera (`BrilliantApp`, con `abrirApp()`), con los mismos dados sin azar,
-   y toca la tarjeta del mapa.
-2. En la preparación toca cada casilla con aro y su número (el `repartoDePrueba`), y
-   comprueba que cada número aparece en el tablero y que Inicio se habilita.
-3. Toca **Inicio** y juega turno por turno. Toca **Tirar dados**. Si aparece **Pasar
-   turno**, lo toca. Si no, toca el primer dado como ancla y, si no se enciende ninguna
-   casilla, el segundo. Después toca la primera casilla encendida y comprueba que ahí
-   quedó el número del otro dado, que el turno avanza y que la barra cuenta una casilla
-   más.
-4. Al final ve "¡Tablero completo!", "49 de 49 casillas" y en cuántos turnos se jugó,
-   los 6 iniciales en su lugar, y ninguna zona rompiendo su regla.
-5. Toca **Jugar otra vez** y vuelve a una preparación vacía **del mismo mapa**.
-
-Por la pantalla, cada mapa dura distinto que en el unit test:
-
-| Mapa | Por la pantalla | En el unit test |
-|---|---|---|
-| Nivel 1 | 56 turnos (13 pasados) | 73 |
-| Nivel 2 | 55 turnos (12 pasados) | 73 |
-| Nivel 3 | 49 turnos (6 pasados) | 51 |
-| Nivel 4 | 55 turnos (12 pasados) | 52 |
-
-Es porque eligen otra casilla: este toma la primera encendida en el orden en que se lee
-el tablero, y el jugador del unit test la primera de `tablero.celdas`, que va zona por
-zona. Son partidas distintas, y todas llenan el tablero. Cada mapa corre en unos 9
-segundos, así que la suite entera tarda unos 50.
-
-Para que los dados lleguen fijos desde el arranque, `BrilliantApp`,
-`PantallaEleccionDeMapa` y `PantallaPreparacion` reciben un `tirarDado` opcional que
-pasan a la partida, igual que `PantallaPartida`. En la app no se pasa, y los dados salen al azar.
-
-> [!tip] Se comprobó que detecta errores de la pantalla
-> Si la pantalla encendiera también las casillas que rompen la regla de su zona, el test
-> falla en el turno 4 ("en E2 tenía que quedar el 4"): toca una casilla encendida y el
-> bloc no la acepta. El unit test no lo notaría, porque no mira la pantalla.
+Hoy las partidas enteras las juegan los bots (`multijugador/bots/dificultades_test.dart`,
+ver [[Contra bots#Pruebas]]) y el motor de salas, y el camino feliz por la pantalla es
+`ui/pantallas/contra_bots/contra_bots_de_punta_a_punta_test.dart`. Las pruebas de la
+pantalla de la partida que también valían en una sala se mudaron allá:
+`ui/pantallas/multijugador/partida/la_pantalla_sigue_las_reglas_test.dart` (en los 4
+mapas, se encienden exactamente las casillas legales con cada dado y solo se resalta el
+número del ancla; la explicación que se borra al cambiar de dado; la casilla ocupada que
+no responde; la zona naranja y la zona vacía sin "Ya tiene"; y que al anotar se apaga la
+luz) y los tamaños.
 
 ## Las cuentas
 
@@ -380,9 +249,9 @@ Los tests de la app no hablan con el servidor de verdad: usan `ServidorFalso`
 (`test/cuenta/ayudantes_cuenta.dart`), un servidor en memoria que contesta como el de
 verdad, con las mismas rutas, los mismos códigos y los mismos mensajes en español. Los
 tests que abren la app entera (`abrirApp`) entran con una sesión de la cuenta "ana" ya
-guardada, y llegan al inicio en línea (el multijugador). Los de Jugar solo abren con
-`sinConexion: true`: "ana" entró sin conexión y la app arranca en "Elige un mapa"
-(desde el 2026-11-20, ver [[Modos de juego]]).
+guardada, y llegan al inicio en línea (el multijugador). Los de contra bots y la WiFi
+abren con `sinConexion: true`: "ana" entró sin conexión y la app arranca en el inicio sin
+conexión (desde el 2026-11-20, ver [[Modos de juego]]).
 
 Para que la app revise el servidor en medio de una prueba está `revisarElServidor`: el
 `Future` de `revisar()` no se espera directo, porque los relojes de la prueba solo corren
@@ -401,7 +270,7 @@ con `pump` y la prueba se quedaba colgada para siempre (se encontró al escribir
 | `ui/pantallas/cuenta/crear_cuenta/…` | Revisa lo básico antes de mandar; el usuario repetido va en su campo, también con otras mayúsculas; los caracteres raros y el largo del usuario avisan sin mandar nada (y no deja escribir más de 20); una contraseña de más de 128 avisa; la contraseña se manda tal cual, con sus espacios, y el usuario recortado; crear la cuenta entra sola |
 | `ui/pantallas/cuenta/sesion/…` | Cada 2 minutos, con la app abierta, avisa al servidor con el token; en segundo plano no avisa, y al volver avisa enseguida; si el servidor cerró la sesión, vuelve a "Iniciar sesión" con el aviso |
 | `ui/pantallas/cuenta/mi_cuenta/…` | Muestra el usuario; cerrar sesión vuelve a entrar; borrar pide la contraseña y se puede cancelar; con la mala no borra; con la buena borra y vuelve a entrar |
-| `ui/camino_feliz/cuentas_de_punta_a_punta_test.dart` | Crear la cuenta (al inicio en línea), pasar a sin conexión y jugar un turno, "Iniciar sesión" y volver a entrar, cerrar sesión, reabrir la app (sigue la sesión), borrar la cuenta y que ya no se pueda entrar |
+| `ui/camino_feliz/cuentas_de_punta_a_punta_test.dart` | Crear la cuenta (al inicio en línea), pasar a sin conexión y abrir "Contra bots", "Iniciar sesión" y volver a entrar, cerrar sesión, reabrir la app (sigue la sesión), borrar la cuenta y que ya no se pueda entrar |
 | `ui/pantallas/cuenta/servidor/…` | El indicador: "Servidor disponible" con su punto verde, "Sin servidor" con el servidor apagado; vuelve a buscar al cambiar la red, al volver a la app y solo cada tanto hasta que se enciende. Cambiar la dirección a mano cuando la PC cambia de red, que se recuerde, una dirección inválida, restablecer; los servidores de la red aparecen ("Buscando servidores…" mientras busca, "Disponible" en cada uno) y basta con tocar uno; si no hay ninguno lo dice y se puede buscar de nuevo; entrar sin escribir la dirección nueva. `sin_datos_internos_test`: mientras se busca, sin encontrar nada, con uno encontrado, en la web y en los avisos de "no se pudo conectar" y "tardó demasiado", ningún texto a la vista nombra iniciar.bat ni la PC, ni muestra una dirección o el puerto (4 casos). Como la dirección ya no se ve, las pruebas la leen del estado con `servidorEnUso()` |
 | `cuenta/buscador_por_barrido_test.dart` | Buscar el servidor probando direcciones: las 253 de la red del aparato y no la propia, en orden; no recorre la red de los datos móviles; sin red no prueba nada; dos redes como mucho; no más de 48 a la vez. Y el buscador combinado: junta los resultados, y si uno falla cuentan los demás |
 | `cuenta/sesion/…`, `cuenta/almacen/…` | Entrar con un 401 o con un "sí" sin token no deja "Entrar" esperando; dos cierres de sesión sin servidor se recuerdan y se cierran los dos; el almacén seguro guarda la lista y no pierde la sesión por cerrar de la versión anterior |
@@ -463,7 +332,7 @@ regresiva sin esperar.
 |---|---|
 | `lobby/` | La meta de puntos, que baja cuando entran más; crear la sala muestra el código; unirse con el código (en mayúsculas, sin símbolos), código vacío, que no existe o sala llena; "Empezar" solo con 2 o más y solo el anfitrión; el mapa se elige con las tarjetas con tablero, la elegida con borde, y quien no es anfitrión ve solo la elegida; si el anfitrión cierra la sala los demás lo ven (sin un resultado falso), y salir del lobby, o la flecha de atrás, vuelve directo |
 | `preparacion/` | La preparación de siempre manda los 6 números; "Inicio" no manda nada si faltan; esperar a los demás viendo quién terminó; pasar sola a la partida; un reparto rechazado, o que no llegó por falta de conexión, se corrige y se vuelve a mandar |
-| `partida/` | El tablero chico de cada jugador: sus casillas ocupadas, la de la última ronda con el aro amarillo (y sin última, sin aro), apagado el de quien se fue, nunca un número, y vacías bastante más claras que las ocupadas en los 7 colores; la nota del marcador con la meta y la pista de puntos de cada uno (llena hasta la meta, sin pasarse), y sin meta como antes; elegir el ancla y anotar; un doble toque no muestra error; pasar; cambiar de ronda olvida el ancla; la cuenta regresiva baja cada segundo aunque el servidor conteste 304, también sin conexión; tocar una casilla que no vale explica por qué (la regla de la zona o "no está junto a ningún…") sin mandar nada, y se va sola; el marcador ordena por puntos y primeros, los empatados comparten puesto, mi fila resaltada, un punto de color por zona llena, y se reordena cuando suben los puntos |
+| `partida/` | El tablero chico de cada jugador: sus casillas ocupadas, la de la última ronda con el aro amarillo (y sin última, sin aro), apagado el de quien se fue, nunca un número, y vacías bastante más claras que las ocupadas en los 7 colores; la nota del marcador con la meta y la pista de puntos de cada uno (llena hasta la meta, sin pasarse), y sin meta como antes; elegir el ancla y anotar; un doble toque no muestra error; pasar; cambiar de ronda olvida el ancla; la cuenta regresiva baja cada segundo aunque el servidor conteste 304, también sin conexión; tocar una casilla que no vale explica por qué (la regla de la zona o "no está junto a ningún…") sin mandar nada, y se va sola; en los 4 mapas, con cada dado se encienden exactamente las casillas legales y solo se resalta el número del ancla, la casilla ocupada no responde, la zona naranja explica su rango (y sin "Ya tiene" si está vacía) y al anotar se apaga la luz (desde el 2026-11-21, `la_pantalla_sigue_las_reglas_test`); el marcador ordena por puntos y primeros, los empatados comparten puesto, mi fila resaltada, un punto de color por zona llena, y se reordena cuando suben los puntos |
 | `tiempos/` | La cuenta de la ronda se queda en "0 s" y vuelve a 60 en la ronda nueva; la del reparto y la de "esperando a los demás" bajan cada segundo; al terminar deja de preguntar; si el servidor tarda, las preguntas no se amontonan |
 | `desconexion/` | "Reconectando…" a los 3 s y "se perdió la conexión" a los 10; se sigue viendo el tablero; el aviso se va al volver; la sala que desapareció; rendirse con confirmación; el otro se desconecta; el anfitrión se va |
 | `privacidad/` | Se dibuja un solo tablero grande (el mío) y solo mis números; de los demás, nombre, estado, puntos, si jugaron y su tablero chico, sin números |

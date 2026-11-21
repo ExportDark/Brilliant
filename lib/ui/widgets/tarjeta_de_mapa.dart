@@ -6,7 +6,7 @@ import '../tema.dart';
 import 'tablero_widget.dart';
 
 /// Un mapa para elegir: su tablero vacío en miniatura, con las casillas iniciales
-/// marcadas, su nombre y cuántas zonas tiene. La usan "Elige un mapa" y el lobby del
+/// marcadas, su nombre y cuántas zonas tiene. La usan "Contra bots" y el lobby del
 /// multijugador.
 ///
 /// Con [alElegir] `null` no responde al toque (cuando solo se muestra cuál se eligió).

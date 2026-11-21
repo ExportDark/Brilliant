@@ -85,10 +85,11 @@ final.
 
 ## La pantalla
 
-`PantallaPreparacion` (`lib/ui/pantallas/pantalla_preparacion.dart`) se abre al elegir un
-mapa en la pantalla de inicio. Recibe el `Mapa` (por defecto, el Nivel 1), crea el bloc
-con sus casillas iniciales usando `BlocProvider` (de `flutter_bloc`) y dibuja su estado.
-La barra superior dice el nivel ("Nivel 2"), y su flecha de atrás vuelve a elegir mapa.
+`PantallaPreparacion` (`lib/ui/pantallas/pantalla_preparacion.dart`) se abre cuando la
+sala pasa al reparto. Recibe el `Mapa`, crea el bloc con sus casillas iniciales usando
+`BlocProvider` (de `flutter_bloc`) y dibuja su estado. La barra superior dice la cuenta
+regresiva (o, sin reloj, el nombre del mapa), y su flecha de atrás sale de la sala,
+preguntando antes.
 De arriba abajo:
 
 - **"Prepara tu tablero"** y una indicación corta: "Toca una casilla con aro y elige su
@@ -110,8 +111,9 @@ De arriba abajo:
   - **Quitar**, que vacía la casilla seleccionada.
   - **Reiniciar**.
 - **Inicio**, el botón principal, grande, habilitado solo cuando `state.completa`. Al
-  oprimirlo manda `PreparacionConfirmada`, y cuando el estado pasa a `confirmada` la app
-  navega a `PantallaPartida` con el tablero y los 6 valores ya fijos.
+  oprimirlo manda `PreparacionConfirmada`, y cuando el estado pasa a `confirmada` el
+  reparto va a la sala (`alConfirmar`). Si la sala lo acepta, la pantalla se va sola; si no
+  le llega, se puede corregir y volver a mandar.
 
 Para asignar, se toca una casilla con aro y luego un número. Después la selección salta
 sola a la siguiente casilla vacía, con lo que repartir los 6 son 6 toques de número si se
@@ -123,7 +125,7 @@ Hasta el 2026-10-18 había además una chip por casilla con su coordenada (`C1 =
 Qué casilla está seleccionada lo guarda la pantalla, no el bloc. Es estado de la interfaz:
 al reparto no le importa qué casilla se está mirando.
 
-Lo que pasa en `PantallaPartida` está en [[Turnos y jugadas]].
+Lo que pasa en la partida está en [[Turnos y jugadas]].
 
 ## Decisión: el reparto aleatorio respeta lo ya puesto
 

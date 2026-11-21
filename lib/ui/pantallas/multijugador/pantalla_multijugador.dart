@@ -143,7 +143,7 @@ class _Cuerpo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<SalaBloc, SalaState>(
-      // Quien se va por su cuenta vuelve directo a "Elige un mapa", aunque haya un
+      // Quien se va por su cuenta vuelve directo al inicio, aunque haya un
       // diálogo o la hoja de reglas abierta. Se espera a que se redibuje, para que la
       // pantalla ya deje salir.
       listenWhen: (antes, ahora) =>
@@ -239,7 +239,6 @@ class _Cuerpo extends StatelessWidget {
                               mapa: mapas.firstWhere(
                                 (m) => m.nivel == state.vista!.nivel,
                               ),
-                              enLinea: true,
                               meta: state.vista!.meta,
                             ),
                         ],

@@ -14,7 +14,7 @@ void main() {
     expectQuieto(tester);
   });
 
-  testWidgets('Elige un mapa', (tester) async {
+  testWidgets('El inicio sin conexión', (tester) async {
     await abrirApp(tester, sinConexion: true);
     await tester.pumpAndSettle();
     expectQuieto(tester);
@@ -22,13 +22,6 @@ void main() {
 
   testWidgets('La preparación', (tester) async {
     await abrirPreparacion(tester);
-    await tester.pumpAndSettle();
-    expectQuieto(tester);
-  });
-
-  testWidgets('La partida, con los dados en la mesa', (tester) async {
-    await abrirPartida(tester);
-    await tocar(tester, botonTirar);
     await tester.pumpAndSettle();
     expectQuieto(tester);
   });

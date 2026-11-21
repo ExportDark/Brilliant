@@ -5,18 +5,31 @@ import '../tema.dart';
 import '../widgets/piezas.dart';
 import 'pantalla_contra_bots.dart';
 import 'pantalla_en_esta_wifi.dart';
+import 'pantalla_tu_nombre.dart';
 
-/// "Jugar con otros" sin conexión: contra bots, o con otros celulares de la misma WiFi (en
-/// la web no: el navegador no deja). Se abre desde el ícono de personas de "Elige un mapa".
-class PantallaJugarConOtros extends StatelessWidget {
-  const PantallaJugarConOtros({super.key});
+/// El inicio sin conexión: jugar contra bots, o con otros celulares de la misma WiFi (en
+/// la web no: el navegador no deja atender una sala). Arriba, "Tu nombre".
+class PantallaInicioSinConexion extends StatelessWidget {
+  const PantallaInicioSinConexion({super.key});
 
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Jugar con otros')),
+      appBar: AppBar(
+        title: const Text('Brilliant'),
+        actions: [
+          IconButton(
+            key: const ValueKey('boton-mi-cuenta'),
+            tooltip: 'Tu nombre',
+            icon: const Icon(Icons.account_circle_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const PantallaTuNombre()),
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
@@ -26,6 +39,15 @@ class PantallaJugarConOtros extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  Text(
+                    '¿Cómo quieres jugar?',
+                    textAlign: TextAlign.center,
+                    style: textos.headlineSmall?.copyWith(
+                      color: Paleta.tinta,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
                   OpcionDeJuego(
                     key: const ValueKey('opcion-contra-bots'),
                     icono: Icons.smart_toy_outlined,

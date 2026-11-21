@@ -82,9 +82,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('Sin conexión, "Jugar con otros" tiene "En esta WiFi"', (tester) async {
+  testWidgets('Sin conexión, el inicio tiene "En esta WiFi"', (tester) async {
     await abrirApp(tester, servidor: ServidorFalso()..apagado = true, sinConexion: true);
-    await tocar(tester, find.byKey(const ValueKey('boton-multijugador')));
     expect(find.byKey(const ValueKey('opcion-en-esta-wifi')), findsOneWidget);
   });
 
@@ -156,7 +155,7 @@ void main() {
     await tocar(tester, find.widgetWithText(FilledButton, 'Cerrar'));
     await pasarSegundos(tester, 1);
     expect(anfitrion.cerrado, isTrue);
-    expect(find.text('Elige un mapa'), findsOneWidget);
+    expect(inicioSinConexion, findsOneWidget);
   });
 
   testWidgets('Si no se puede abrir la sala, lo dice', (tester) async {
