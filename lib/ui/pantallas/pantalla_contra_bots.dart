@@ -7,7 +7,6 @@ import '../../multijugador/bots/bot.dart';
 import '../../multijugador/bots/conductor_de_bots.dart';
 import '../../multijugador/motor/cliente_salas_local.dart';
 import '../../multijugador/motor/motor_de_salas.dart';
-import '../tema.dart';
 import '../widgets/piezas.dart';
 import '../widgets/tarjeta_de_mapa.dart';
 import 'multijugador/pantalla_multijugador.dart';
@@ -70,71 +69,83 @@ class _PantallaContraBotsState extends State<PantallaContraBots> {
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
 
+    // Todo en una pantalla: el mapa (los 4 en una fila), cuántos bots y qué tan bien
+    // juegan arriba, y "Empezar" fijo abajo, siempre a la vista. Lo de arriba solo se
+    // desplaza si la pantalla es muy baja.
     return Scaffold(
       appBar: AppBar(title: const Text('Contra bots')),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
-          child: Center(
-            child: Bandeja(
-              anchoMaximo: 480,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'Sin reloj: los bots esperan a que juegues.',
-                    textAlign: TextAlign.center,
-                    style: textos.bodyLarge?.copyWith(color: Paleta.tintaSuave),
-                  ),
-                  const SizedBox(height: 20),
-                  Text('Mapa', style: textos.titleMedium),
-                  const SizedBox(height: 10),
-                  TarjetaDeMapa.rejilla(
-                    tarjeta: (mapa) => TarjetaDeMapa(
-                      mapa: mapa,
-                      seleccionada: mapa.nivel == _mapa.nivel,
-                      alElegir: () => setState(() => _mapa = mapa),
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                child: Center(
+                  child: Bandeja(
+                    anchoMaximo: 480,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text('Mapa', style: textos.titleMedium),
+                        const SizedBox(height: 8),
+                        TarjetaDeMapa.fila(
+                          tarjeta: (mapa) => TarjetaDeMapa(
+                            mapa: mapa,
+                            compacta: true,
+                            seleccionada: mapa.nivel == _mapa.nivel,
+                            alElegir: () => setState(() => _mapa = mapa),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Text('Bots', style: textos.titleMedium),
+                        const SizedBox(height: 8),
+                        SegmentedButton<int>(
+                          key: const ValueKey('cuantos-bots'),
+                          showSelectedIcon: false,
+                          segments: [
+                            for (var n = 1; n <= 5; n++)
+                              ButtonSegment(value: n, label: Text('$n'), tooltip: _cuantosBots(n)),
+                          ],
+                          selected: {_bots},
+                          onSelectionChanged: (elegidos) => setState(() => _bots = elegidos.single),
+                        ),
+                        const SizedBox(height: 16),
+                        Text('Dificultad', style: textos.titleMedium),
+                        const SizedBox(height: 8),
+                        SegmentedButton<Dificultad>(
+                          key: const ValueKey('dificultad'),
+                          showSelectedIcon: false,
+                          segments: [
+                            for (final dificultad in Dificultad.values)
+                              ButtonSegment(value: dificultad, label: Text(dificultad.nombre)),
+                          ],
+                          selected: {_dificultad},
+                          onSelectionChanged: (elegidas) =>
+                              setState(() => _dificultad = elegidas.single),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 20),
-                  Text('Bots', style: textos.titleMedium),
-                  const SizedBox(height: 10),
-                  SegmentedButton<int>(
-                    key: const ValueKey('cuantos-bots'),
-                    showSelectedIcon: false,
-                    segments: [
-                      for (var n = 1; n <= 5; n++)
-                        ButtonSegment(value: n, label: Text('$n'), tooltip: _cuantosBots(n)),
-                    ],
-                    selected: {_bots},
-                    onSelectionChanged: (elegidos) => setState(() => _bots = elegidos.single),
-                  ),
-                  const SizedBox(height: 20),
-                  Text('Dificultad', style: textos.titleMedium),
-                  const SizedBox(height: 10),
-                  SegmentedButton<Dificultad>(
-                    key: const ValueKey('dificultad'),
-                    showSelectedIcon: false,
-                    segments: [
-                      for (final dificultad in Dificultad.values)
-                        ButtonSegment(value: dificultad, label: Text(dificultad.nombre)),
-                    ],
-                    selected: {_dificultad},
-                    onSelectionChanged: (elegidas) =>
-                        setState(() => _dificultad = elegidas.single),
-                  ),
-                  const SizedBox(height: 28),
-                  PiezaPresionable(
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: PiezaPresionable(
                     child: FilledButton(
                       key: const ValueKey('boton-empezar-contra-bots'),
                       onPressed: _empezar,
                       child: const Text('Empezar'),
                     ),
                   ),
-                ],
+                ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );

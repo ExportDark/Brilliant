@@ -100,6 +100,8 @@ Ver también: [[Cómo trabajar en el proyecto]] · [[Arquitectura general]] · [
       tablero de otro. Jugable, sin diseño. Ver [[Multijugador]]
 - [x] **Puntos del multijugador** (2026-11-10) — la tabla por mapa y color, por puesto en
       que se llena cada zona. Ver [[Puntuación]]
+- [x] **"Contra bots" en una sola pantalla** (2026-11-21) — los mapas en una fila y
+      "Empezar" fijo abajo. Ver [[Contra bots]]
 - [x] **La partida se entiende mejor** (2026-11-21) — tableros chicos con un punto en las
       ocupadas y ordenados por puntos; el aviso de zona, un popup sobre la indicación; el
       nombre del mapa en la barra

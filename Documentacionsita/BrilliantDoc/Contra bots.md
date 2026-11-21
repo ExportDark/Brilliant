@@ -11,8 +11,11 @@ Ver también: [[Modos de juego]] · [[Multijugador]] · [[Pruebas]]
 1. El inicio sin conexión tiene dos opciones: **"Contra bots"** y "En esta WiFi"
    ([[Multijugador en LAN]]), y la línea "Las partidas sin conexión no se guardan.". Para
    practicar solo, un bot.
-2. **"Contra bots"**: el mapa (las mismas tarjetas de siempre), cuántos bots (de 1 a 5) y la
-   dificultad. "Empezar" lleva directo al reparto, con el nombre del mapa arriba
+2. **"Contra bots"**, en una sola pantalla (desde el 2026-11-21): el mapa (los 4 en una
+   fila de tarjetas compactas), cuántos bots (de 1 a 5) y la dificultad, y **"Empezar" fijo
+   abajo**, siempre a la vista: no hay que bajar para empezar (lo de arriba solo se
+   desplaza si la pantalla es muy baja). Sin el subtítulo "Sin reloj…", que ocupaba lugar.
+   "Empezar" lleva directo al reparto, con el nombre del mapa arriba
    ("Reparte tus números" no cabía en un celular de 360, se vio en el emulador).
 3. La partida es la del multijugador, con sus pantallas: el reparto, la partida, el
    marcador, las zonas y el resultado. **Sin cuenta regresiva**: los bots juegan tras una
@@ -86,5 +89,6 @@ están en `bot.dart`, con la nota de cómo se eligieron.
   sin servidor, elegir, repartir y **jugar hasta el resultado**, sin reloj y con los
   robots, y "Jugar otra vez"; rendirse vuelve al inicio; en línea no hay bots. Desde que
   se quitó la partida sola (2026-11-21), es también el camino feliz por la pantalla.
-- `test/ui/pantallas/tamanos/contra_bots_sin_desbordes_test.dart`: las dos pantallas en los 5
-  tamaños.
+- `test/ui/pantallas/tamanos/contra_bots_sin_desbordes_test.dart`: en los 5 tamaños, sin
+  desbordes y, sin bajar, "Empezar" se ve entero; desde 360×640, también los mapas, los
+  bots y la dificultad.

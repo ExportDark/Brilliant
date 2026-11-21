@@ -65,8 +65,9 @@ el que más contraste tenga con el fondo. Sobre todos los colores de zona gana l
 
 ## La elección de mapa
 
-El mapa se elige en "Contra bots" y en el lobby, con las 4 tarjetas siempre en dos
-columnas (`TarjetaDeMapa`). Hasta el 2026-11-21 era también el inicio sin conexión ("Elige
+El mapa se elige en el lobby, con las 4 tarjetas en dos columnas (`TarjetaDeMapa`), y en
+"Contra bots", en una sola fila de tarjetas compactas (`TarjetaDeMapa.fila`, con
+`compacta`: la miniatura y "Nivel N"), para que todo quepa sin bajar. Hasta el 2026-11-21 era también el inicio sin conexión ("Elige
 un mapa", para jugar solo). Cada tarjeta es una pieza de cartón claro con borde de tinta y
 sombra dura (la elegida es amarilla), y lleva:
 

@@ -17,12 +17,33 @@ class TarjetaDeMapa extends StatelessWidget {
   final VoidCallback? alElegir;
   final bool seleccionada;
 
+  /// Más chica, para que las 4 quepan en una fila: la miniatura y "Nivel N", sin cuántas
+  /// zonas tiene ("Contra bots").
+  final bool compacta;
+
   const TarjetaDeMapa({
     super.key,
     required this.mapa,
     this.alElegir,
     this.seleccionada = false,
+    this.compacta = false,
   });
+
+  /// Las 4 tarjetas en una sola fila, compactas: así, en "Contra bots", todo cabe sin bajar.
+  static Widget fila({
+    required Widget Function(Mapa mapa) tarjeta,
+    double separacion = 8,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (i, mapa) in mapas.indexed) ...[
+          if (i > 0) SizedBox(width: separacion),
+          Expanded(child: tarjeta(mapa)),
+        ],
+      ],
+    );
+  }
 
   /// La rejilla de dos columnas con que se muestran los mapas: en un celular angosto las
   /// miniaturas se achican, igual que el tablero de la partida.
@@ -48,16 +69,17 @@ class TarjetaDeMapa extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
+    final radio = compacta ? 14.0 : 20.0;
     final forma = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(radio),
       side: const BorderSide(color: Paleta.tinta, width: grosorDeTinta),
     );
 
     return Container(
       margin: const EdgeInsets.only(bottom: 4),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: sombraDura(4),
+        borderRadius: BorderRadius.circular(radio),
+        boxShadow: sombraDura(compacta ? 3 : 4),
       ),
       child: Material(
         color: seleccionada ? Paleta.ficha : Paleta.cartonClaro,
@@ -67,24 +89,32 @@ class TarjetaDeMapa extends StatelessWidget {
           customBorder: forma,
           onTap: alElegir,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
+            padding: compacta
+                ? const EdgeInsets.fromLTRB(6, 6, 6, 7)
+                : const EdgeInsets.fromLTRB(10, 10, 10, 12),
             child: Column(
               children: [
                 MiniaturaDeMapa(mapa: mapa),
-                const SizedBox(height: 10),
-                Text(
-                  mapa.nombre,
-                  style: textos.titleMedium?.copyWith(
-                    color: Paleta.tinta,
-                    fontWeight: FontWeight.w700,
+                SizedBox(height: compacta ? 5 : 10),
+                // En una fila de 4 a 320 px, "Nivel N" se achica antes que cortarse.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    mapa.nombre,
+                    maxLines: 1,
+                    style: (compacta ? textos.titleSmall : textos.titleMedium)?.copyWith(
+                      color: Paleta.tinta,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
-                Text(
-                  '${mapa.zonas.length} zonas',
-                  style: textos.bodySmall?.copyWith(
-                    color: seleccionada ? Paleta.tinta : Paleta.tintaSuave,
+                if (!compacta)
+                  Text(
+                    '${mapa.zonas.length} zonas',
+                    style: textos.bodySmall?.copyWith(
+                      color: seleccionada ? Paleta.tinta : Paleta.tintaSuave,
+                    ),
                   ),
-                ),
               ],
             ),
           ),

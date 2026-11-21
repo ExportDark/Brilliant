@@ -7,6 +7,12 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
 
 ---
 
+## 2026-11-21 — "Contra bots" en una sola pantalla
+
+- **Todo a la vista, sin bajar para empezar** (app): los 4 mapas en una fila de tarjetas
+  compactas, los bots y la dificultad arriba, y "Empezar" fijo abajo. Sin el subtítulo "Sin
+  reloj: los bots esperan a que juegues.". Ver [[Contra bots]].
+
 ## 2026-11-21 — La partida se entiende mejor
 
 - **Los tableros chicos marcan con un punto las casillas ocupadas** (app), sobre el color
@@ -19,7 +25,7 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
 - El tablero de otro, con un servidor que no manda los números, se ve igual (su tablero
   chico en grande, y lo dice); el detalle y "Cómo va" se cierran solos si lo que mostraban
   ya no está. La hoja de reglas ya no dice "arriba" en el reparto, donde no está "Cómo va".
-  Ver [[Multijugador#La partida, de arriba abajo (2026-11-21)]].
+  Ver [[Multijugador#La partida, de arriba abajo (2026-11-21)]] (`6b905fe`).
 
 ## 2026-11-21 — Fluidez: los bots piensan aparte y la pantalla no se redibuja de más
 
