@@ -165,6 +165,12 @@ jugar (`ConductorDeBots`), y `PantallaMultijugador` ofrece "Jugar otra vez" en e
 resultado (`alJugarOtraVez`). El robot de cada bot sale de `"bot": true` en la vista
 (`JugadorEnSala.esBot`).
 
+Y sobre esto mismo se juega [[Multijugador en LAN]] ("En esta WiFi"): el celular anfitrión
+atiende su `MotorDeSalas` por HTTP (`SalaLan`, `lib/multijugador/lan/`), con las mismas
+rutas y el mismo JSON que el servidor de la PC, y los invitados juegan con el
+`ClienteSalasHttp` de siempre. `PantallaMultijugador` con `enLaWifi: true` solo cambia el
+lobby: el nombre de la sala en lugar del código.
+
 **La paridad.** `casos_de_salas.json` son partidas guionadas que juega el motor de la app
 (una entera por mapa, rendirse, el anfitrión que se va, una desconexión, el reparto y la
 ronda vencidos, y el lobby con 30 pedidos que se rechazan): cada paso con quién hizo qué, a

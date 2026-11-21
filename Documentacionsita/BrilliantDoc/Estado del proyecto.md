@@ -100,6 +100,9 @@ Ver también: [[Cómo trabajar en el proyecto]] · [[Arquitectura general]] · [
       tablero de otro. Jugable, sin diseño. Ver [[Multijugador]]
 - [x] **Puntos del multijugador** (2026-11-10) — la tabla por mapa y color, por puesto en
       que se llena cada zona. Ver [[Puntuación]]
+- [x] **En esta WiFi** (2026-11-20) — sin conexión, un celular crea la sala y los demás de
+      la misma WiFi la ven en una lista y se unen con su nombre; sin PC, sin servidor y
+      sin cuentas. Ver [[Multijugador en LAN]]
 - [x] **Contra bots** (2026-11-20) — sin conexión, de 1 a 5 bots en fácil, normal o
       difícil, sin reloj, con las pantallas del multijugador. Ver [[Contra bots]]
 - [x] **Las salas dentro del celular** (2026-11-20) — `MotorDeSalas`, un port del motor
@@ -156,17 +159,19 @@ Ver también: [[Cómo trabajar en el proyecto]] · [[Arquitectura general]] · [
       zonas, sobre el fieltro, en Android y en la web; la app arranca en la mesa. Ver
       [[Versión Android#El ícono y el arranque]]
 
-**Ya se puede jugar solo y en línea**, en la PC (web) y en un teléfono Android: solo, de
-la preparación hasta que ninguna tirada tiene jugada; en línea, de 2 a 6 jugadores con
-puntos por zona. 938 tests de la app y 1104 del servidor, todos pasando, más 18 que
-juegan contra el servidor de verdad.
+**Ya se puede jugar sin conexión y en línea**, en la PC (web) y en un teléfono Android.
+Sin conexión: solo, de la preparación hasta que ninguna tirada tiene jugada, contra bots y
+(en Android) en esta WiFi. En línea, de 2 a 6 jugadores con puntos por zona. 1063 tests
+de la app y 1113 del servidor, todos pasando, más 18 que juegan contra el servidor de
+verdad.
 
 ## Qué falta
 
 - [ ] **Probar en un celular de verdad que encuentra el servidor solo.** En el emulador
       la búsqueda corre, pero no puede encontrar el de la PC: su red (NAT) no deja pasar
       el multicast
-- [ ] **Probar el multijugador con varios celulares** de verdad en la misma WiFi
+- [ ] **Probar el multijugador con varios celulares** de verdad en la misma WiFi: el del
+      servidor y "En esta WiFi" (con un celular de anfitrión, y en el hotspot de uno)
 - [ ] **Decidir cómo se puntúa jugando solo.** Con las reglas actuales el tablero
       **siempre** termina lleno, así que contar casillas no distingue a nadie
       ([[Puntuación]]). En línea ya hay puntos

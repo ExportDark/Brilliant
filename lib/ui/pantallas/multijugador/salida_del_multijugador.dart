@@ -12,10 +12,15 @@ class SalidaDelMultijugador extends InheritedWidget {
   /// Contra bots: otra partida igual (mismo mapa, mismos bots), desde el resultado.
   final VoidCallback? jugarOtraVez;
 
+  /// Si es una sala de la WiFi (un celular de anfitrión): el lobby dice el nombre de la
+  /// sala y cómo la encuentran los demás, en lugar del código para dictar.
+  final bool enLaWifi;
+
   const SalidaDelMultijugador({
     super.key,
     this.volverAlInicio,
     this.jugarOtraVez,
+    this.enLaWifi = false,
     required super.child,
   });
 
@@ -27,7 +32,9 @@ class SalidaDelMultijugador extends InheritedWidget {
 
   @override
   bool updateShouldNotify(SalidaDelMultijugador oldWidget) =>
-      oldWidget.volverAlInicio != volverAlInicio || oldWidget.jugarOtraVez != jugarOtraVez;
+      oldWidget.volverAlInicio != volverAlInicio ||
+      oldWidget.jugarOtraVez != jugarOtraVez ||
+      oldWidget.enLaWifi != enLaWifi;
 }
 
 /// Se va de la sala: cierra lo que haya encima (un diálogo, la hoja de reglas) y vuelve a

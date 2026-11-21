@@ -15,12 +15,25 @@ BuscadorDeServidores crearBuscador() =>
 /// `NsdManager`), a través del paquete nsd.
 class BuscadorNsd implements BuscadorDeServidores {
   /// El tipo de servicio que anuncia `Brilliant-servidor/servir.py`.
-  static const tipo = '_brilliant._tcp';
+  static const tipoDelServidor = '_brilliant._tcp';
 
   /// Cuánto se escucha la red antes de contestar.
   final Duration espera;
 
-  const BuscadorNsd({this.espera = const Duration(seconds: 3)});
+  /// El tipo de servicio que se busca: el del servidor, o el de las salas de la WiFi.
+  final String tipo;
+
+  /// Cómo se le habla a lo que se encuentra (`https` al servidor, `http` a una sala de la
+  /// WiFi) y en qué puerto, si el anuncio no lo dice.
+  final String esquema;
+  final int puerto;
+
+  const BuscadorNsd({
+    this.espera = const Duration(seconds: 3),
+    this.tipo = tipoDelServidor,
+    this.esquema = 'https',
+    this.puerto = puertoDelServidor,
+  });
 
   @override
   bool get puedeBuscar => true;
@@ -48,15 +61,15 @@ class BuscadorNsd implements BuscadorDeServidores {
   }
 
   /// Un servicio puede anunciarse con varias IPs: una dirección por cada una.
-  static List<ServidorEncontrado> _servidoresDe(nsd.Service servicio) => [
+  List<ServidorEncontrado> _servidoresDe(nsd.Service servicio) => [
         for (final ip in servicio.addresses ?? const <InternetAddress>[])
           if (ip.type == InternetAddressType.IPv4)
             ServidorEncontrado(
               nombre: servicio.name ?? 'Brilliant',
               direccion: Uri(
-                scheme: 'https',
+                scheme: esquema,
                 host: ip.address,
-                port: servicio.port ?? puertoDelServidor,
+                port: servicio.port ?? puerto,
                 path: '/',
               ),
             ),
@@ -83,11 +96,18 @@ class BuscadorPorBarrido implements BuscadorDeServidores {
   /// Si en [ip] hay algo escuchando en el puerto del servidor. Los tests lo cambian.
   final Future<bool> Function(String ip) puertoAbierto;
 
+  /// El puerto que se prueba (el del servidor, o el de las salas de la WiFi) y cómo se le
+  /// habla a lo que contesta.
+  final int puerto;
+  final String esquema;
+
   BuscadorPorBarrido({
     Future<List<String>> Function()? misIps,
     Future<bool> Function(String ip)? puertoAbierto,
+    this.puerto = puertoDelServidor,
+    this.esquema = 'https',
   })  : misIps = misIps ?? ipsDeEsteAparato,
-        puertoAbierto = puertoAbierto ?? abierto;
+        puertoAbierto = puertoAbierto ?? ((ip) => abierto(ip, puerto));
 
   @override
   bool get puedeBuscar => true;
@@ -115,7 +135,7 @@ class BuscadorPorBarrido implements BuscadorDeServidores {
       for (final ip in abiertas)
         ServidorEncontrado(
           nombre: '',
-          direccion: Uri(scheme: 'https', host: ip, port: puertoDelServidor, path: '/'),
+          direccion: Uri(scheme: esquema, host: ip, port: puerto, path: '/'),
         ),
     ];
   }
@@ -149,10 +169,10 @@ class BuscadorPorBarrido implements BuscadorDeServidores {
     return [for (var n = 1; n <= 254; n++) '$prefijo.$n'];
   }
 
-  /// Si algo escucha en el puerto del servidor en [ip].
-  static Future<bool> abierto(String ip) async {
+  /// Si algo escucha en [puerto] (por defecto, el del servidor) en [ip].
+  static Future<bool> abierto(String ip, [int puerto = puertoDelServidor]) async {
     try {
-      final conexion = await Socket.connect(ip, puertoDelServidor, timeout: espera);
+      final conexion = await Socket.connect(ip, puerto, timeout: espera);
       conexion.destroy();
       return true;
     } on Exception {

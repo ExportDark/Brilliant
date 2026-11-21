@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../multijugador/lan/anfitrion_lan.dart';
 import '../tema.dart';
 import '../widgets/piezas.dart';
 import 'pantalla_contra_bots.dart';
+import 'pantalla_en_esta_wifi.dart';
 
-/// "Jugar con otros" sin conexión: contra bots (y, cuando esté, con otros celulares de la
-/// misma WiFi). Se abre desde el ícono de personas de "Elige un mapa".
+/// "Jugar con otros" sin conexión: contra bots, o con otros celulares de la misma WiFi (en
+/// la web no: el navegador no deja). Se abre desde el ícono de personas de "Elige un mapa".
 class PantallaJugarConOtros extends StatelessWidget {
   const PantallaJugarConOtros({super.key});
 
@@ -33,6 +35,18 @@ class PantallaJugarConOtros extends StatelessWidget {
                       MaterialPageRoute(builder: (_) => const PantallaContraBots()),
                     ),
                   ),
+                  if (sePuedeSerAnfitrion) ...[
+                    const SizedBox(height: 12),
+                    OpcionDeJuego(
+                      key: const ValueKey('opcion-en-esta-wifi'),
+                      icono: Icons.wifi_rounded,
+                      titulo: 'En esta WiFi',
+                      detalle: 'Un celular crea la sala; los demás se unen.',
+                      alTocar: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const PantallaEnEstaWifi()),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 16),
                   Text(
                     'Las partidas sin conexión no se guardan.',

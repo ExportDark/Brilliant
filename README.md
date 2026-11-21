@@ -37,6 +37,11 @@ Construcción incremental, módulo por módulo:
       varios, se elige de la lista en "Iniciar sesión"
 - [x] Multijugador: salas con código de 2 a 6 jugadores, con puntos por zona; gana el primero
       que llega a la meta (26 puntos con 2 jugadores, 24 con 3, 22 con 4, 20 con 5 o 6)
+- [x] Dos modos: **sin conexión** (solo un nombre; Jugar solo, contra bots y en esta WiFi;
+      nada queda registrado) y **en línea** (con la cuenta; las salas del servidor)
+- [x] Contra bots, sin conexión: de 1 a 5 bots, en fácil, normal o difícil, sin reloj
+- [x] En esta WiFi, sin conexión: un celular crea la sala y los demás se unen, sin PC ni
+      servidor
 - [ ] Puntuación jugando solo
 
 ## Estructura
@@ -48,7 +53,8 @@ lib/
   juego/    estado de la partida con BLoC (preparación y turnos) y validación de jugadas
   cuenta/   la sesión del jugador: el cliente del servidor de cuentas, el almacén
             cifrado, el buscador de servidores en la red y el SesionBloc
-  multijugador/ la sala como la manda el servidor, ClienteSalas y SalaBloc
+  multijugador/ la sala como la manda el servidor, ClienteSalas y SalaBloc; motor/ (las
+            salas dentro del celular), bots/ y lan/ (la sala de la WiFi)
   ui/
     widgets/    CeldaWidget, TableroWidget, DadoWidget, TarjetaDeMapa, ListaDeServidores,
                 ServidorParaEntrar, IndicadorDelServidor, HojaDeReglas, y las piezas
@@ -62,6 +68,8 @@ assets/fuentes/ Archivo y Archivo Black (licencia OFL)
 tool/       probar_todo.sh: todas las pruebas, del servidor, de la app y contra el servidor
             de verdad (bash tool/probar_todo.sh);
             exportar_para_el_servidor.dart: los mapas y las jugadas en JSON, para el servidor;
+            anfitrion_lan.dart: una sala de la WiFi en la PC, jugada por un bot, para probar
+            la app de invitado (dart run tool/anfitrion_lan.dart [nombre]);
             generar_icono.py: el ícono de Android y de la web (python tool/generar_icono.py)
 test/       tests, misma estructura que lib/
 (el servidor vive en otro repositorio: https://github.com/ExportDark/Brilliant-Servidor,
@@ -384,7 +392,9 @@ La app tiene **dos modos** (`ModoDeJuego`):
 - **Sin conexión** (casual): se entra solo con un nombre, sin contraseña ni servidor, y
   **nada queda registrado**. El inicio es "Elige un mapa" (Jugar solo); el ícono de
   personas abre "Jugar con otros", con **contra bots** (de 1 a 5, en fácil, normal o
-  difícil, sin reloj: `lib/multijugador/bots/`), y el de persona abre **"Tu nombre"**
+  difícil, sin reloj: `lib/multijugador/bots/`) y **"En esta WiFi"** (un celular crea la
+  sala y los demás de la misma red se unen: `lib/multijugador/lan/`; en la web no), y el
+  de persona abre **"Tu nombre"**
   (cambiarlo, o "Iniciar sesión").
 - **En línea** (competitivo): se entra con la cuenta. El inicio es **el multijugador**
   del servidor, sin Jugar solo: solo lo que valida el servidor podrá contar a futuro para
@@ -461,6 +471,14 @@ motor de salas del servidor que arma la misma vista (con límites de tiempo opci
 `ClienteSalasLocal`, que lo juega con las pantallas de siempre. La herramienta de exportar
 genera partidas guionadas (`casos_de_salas.json`) que el servidor repite paso a paso: los
 dos motores tienen que ver lo mismo.
+
+En **"En esta WiFi"**, el celular anfitrión atiende ese motor por HTTP (`SalaLan`, con
+`shelf`, en el puerto 8444), con las mismas rutas y el mismo JSON que el servidor más
+`GET /lan/` (qué sala es) y `POST /lan/unirse/` (entrar con un nombre; devuelve el token de
+la sala). Se anuncia por mDNS (`_brilliant-sala._tcp`) y los invitados la buscan por ahí y
+probando el puerto en la red; después juegan con el `ClienteSalasHttp` de siempre. Por la
+WiFi solo viajan nombres, jugadas y ese token. Al irse el anfitrión, la sala sigue 15 s
+para que los demás vean el final. Ver la nota "Multijugador en LAN" del vault.
 
 ## Tests del camino feliz
 

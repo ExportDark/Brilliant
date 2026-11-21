@@ -8,8 +8,9 @@ Ver también: [[Modos de juego]] · [[Multijugador]] · [[Pruebas]]
 
 ## Cómo se juega
 
-1. En "Elige un mapa", el ícono de personas abre **"Jugar con otros"**, con la opción
-   **"Contra bots"** y la línea "Las partidas sin conexión no se guardan.".
+1. En "Elige un mapa", el ícono de personas abre **"Jugar con otros"**, con las opciones
+   **"Contra bots"** y "En esta WiFi" ([[Multijugador en LAN]]), y la línea "Las partidas
+   sin conexión no se guardan.".
 2. **"Contra bots"**: el mapa (las mismas tarjetas de siempre), cuántos bots (de 1 a 5) y la
    dificultad. "Empezar" lleva directo al reparto, con el nombre del mapa arriba (como
    jugando solo: "Reparte tus números" no cabía en un celular de 360, se vio en el

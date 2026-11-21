@@ -13,6 +13,7 @@ import '../../tema.dart';
 import '../../widgets/tarjeta_de_mapa.dart';
 import 'confirmar_salida.dart';
 import 'lista_de_jugadores.dart';
+import 'salida_del_multijugador.dart';
 import 'textos_multijugador.dart';
 import '../../widgets/piezas.dart';
 
@@ -44,9 +45,30 @@ class VistaLobby extends StatelessWidget {
       builder: (context, state) {
         final libre = !state.ocupado;
 
+        final enLaWifi = SalidaDelMultijugador.de(context)?.enLaWifi ?? false;
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // En la WiFi no se dicta un código: los demás ven la sala en su lista.
+            if (enLaWifi) ...[
+              Text(
+                'Sala de ${sala.anfitrion}',
+                key: const ValueKey('nombre-de-la-sala'),
+                textAlign: TextAlign.center,
+                style: textos.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                sala.soyElAnfitrion
+                    ? 'Los demás la encuentran en "En esta WiFi". Deja la app abierta '
+                          'mientras juegan.'
+                    : 'Pueden entrar hasta 6.',
+                key: const ValueKey('como-se-encuentra'),
+                textAlign: TextAlign.center,
+                style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
+              ),
+            ] else ...[
             Text(
               'Código de la sala',
               textAlign: TextAlign.center,
@@ -86,6 +108,7 @@ class VistaLobby extends StatelessWidget {
               textAlign: TextAlign.center,
               style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
             ),
+            ],
             const SizedBox(height: 24),
             Text(
               'Jugadores (${sala.jugadores.where((j) => j.activo).length}/6)',

@@ -52,6 +52,9 @@ class PantallaMultijugador extends StatelessWidget {
   /// Contra bots: el resultado ofrece otra partida igual con esto.
   final VoidCallback? alJugarOtraVez;
 
+  /// Si es una sala de la WiFi (ver [SalidaDelMultijugador.enLaWifi]).
+  final bool enLaWifi;
+
   const PantallaMultijugador({
     super.key,
     this.intervalo = const Duration(seconds: 1),
@@ -60,6 +63,7 @@ class PantallaMultijugador extends StatelessWidget {
     this.salas,
     this.codigoInicial,
     this.alJugarOtraVez,
+    this.enLaWifi = false,
   });
 
   @override
@@ -68,6 +72,7 @@ class PantallaMultijugador extends StatelessWidget {
     return SalidaDelMultijugador(
       volverAlInicio: alVolverAlInicio,
       jugarOtraVez: alJugarOtraVez,
+      enLaWifi: enLaWifi,
       child: BlocProvider(
         create: (_) {
           final bloc = SalaBloc(

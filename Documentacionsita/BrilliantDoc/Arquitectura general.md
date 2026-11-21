@@ -84,6 +84,8 @@ lib/
     motor/    MotorDeSalas (las salas dentro del celular, sin conexión), la
               puntuación y ClienteSalasLocal
     bots/     Bot (fácil, normal, difícil), TableroDelBot y ConductorDeBots
+    lan/      SalaLan (la sala del celular anfitrión, por HTTP), abrir y anunciar
+              la sala, y ClienteLan (buscar salas en la WiFi y unirse)
   ui/
     widgets/    CeldaWidget, TableroWidget, DadoWidget, TarjetaDeMapa,
                 ListaDeServidores, IndicadorDelServidor…
@@ -104,7 +106,9 @@ El multijugador también tiene su capa, `lib/multijugador/`: no valida jugadas n
 puntos, solo habla con el servidor (que manda) y guarda la sala como se la devuelve. Ver
 [[Multijugador]]. Sin conexión no hay servidor: `lib/multijugador/motor/` tiene un port del
 motor de salas del servidor, que da la misma vista, y las pantallas no saben dónde está la
-sala. Ver [[Multijugador#Las salas en el celular (2026-11-20)]].
+sala. Ver [[Multijugador#Las salas en el celular (2026-11-20)]]. En la WiFi, un celular
+atiende ese motor por HTTP con las mismas rutas que el servidor (`lib/multijugador/lan/`,
+ver [[Multijugador en LAN]]).
 
 El servidor no comparte código con la app: se hablan por HTTPS, con una API JSON. Las
 reglas del juego están en los dos (Dart y Python), y una prueba de cada lado exige que den

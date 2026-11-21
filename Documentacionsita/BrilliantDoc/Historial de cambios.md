@@ -7,14 +7,29 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
 
 ---
 
+## 2026-11-20 — En esta WiFi, sin conexión
+
+- **En esta WiFi** (app): un celular crea la sala y los demás de la misma WiFi (o del
+  hotspot de uno) la ven en una lista y se unen con su nombre de sin conexión. Sin PC, sin
+  servidor y sin cuentas; nada queda registrado. En la web no está.
+- **El anfitrión atiende su sala por HTTP** con las mismas rutas y el mismo JSON que el
+  servidor de la PC, así los invitados juegan con el cliente de siempre. Un token propio
+  de la sala, nombres que no se repiten, cuerpos de hasta 4 KB; se anuncia por mDNS y
+  también se encuentra probando direcciones. Al irse el anfitrión, la sala sigue 15 s para
+  que los demás vean el final. Ver [[Multijugador en LAN]].
+- `tool/anfitrion_lan.dart`: una sala de la WiFi en la PC, jugada por un bot, para probar
+  la app de invitado en el emulador.
+
 ## 2026-11-20 — Contra bots, sin conexión
 
 - **Contra bots** (app): desde "Jugar con otros" sin conexión, de 1 a 5 bots en fácil,
   normal o difícil, en el mapa que se elija, sin reloj; las pantallas del multijugador, con
-  un robot para cada bot, y "Jugar otra vez" en el resultado.
+  un robot para cada bot, y "Jugar otra vez" en el resultado (`156d8fd`).
 - **Los bots deciden con la vista de un jugador**: nunca ven los números de otro. El
   difícil mira la carrera por los tableros chicos y la tirada siguiente; le gana al normal
   entre el 61 % y el 64 % de las veces. Ver [[Contra bots]].
+- Sin reloj, el reparto muestra arriba el nombre del mapa: "Reparte tus números" no cabía
+  en un celular de 360 (`fc57a87`).
 
 ## 2026-11-20 — Las salas, también dentro del celular
 

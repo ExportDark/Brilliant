@@ -4,7 +4,7 @@ La app tiene dos modos: **Sin conexión** (casual) y **En línea** (competitivo)
 porque a futuro el servidor dará ELO, puntos de clasificación e historial, y eso solo puede
 salir de partidas que el servidor vio y validó. Construido el 2026-11-20.
 
-Ver también: [[Cuentas en la app]] · [[Multijugador]] · [[Arquitectura general]]
+Ver también: [[Cuentas en la app]] · [[Multijugador]] · [[Contra bots]] · [[Multijugador en LAN]] · [[Arquitectura general]]
 
 ## La tabla
 
@@ -12,7 +12,7 @@ Ver también: [[Cuentas en la app]] · [[Multijugador]] · [[Arquitectura genera
 |---|---|---|
 | Quién eres | un nombre, sin contraseña | tu cuenta |
 | Cómo se entra | sin servidor, o con "Jugar sin conexión" | con un servidor disponible, iniciando sesión |
-| Qué se juega | Jugar solo, contra bots (y, cuando esté, en la WiFi) | las salas del servidor |
+| Qué se juega | Jugar solo, contra bots y en esta WiFi | las salas del servidor |
 | Dónde corren las reglas | en el celular | en el servidor |
 | Qué queda registrado | nada, nunca | hoy nada; a futuro, ELO, historial y clasificación |
 
@@ -25,8 +25,8 @@ En el código, `ModoDeJuego` (`lib/cuenta/modo_de_juego.dart`) y las etapas `con
 
 **El código de sin conexión nunca le habla al servidor.** Solo lo que valida el servidor
 puede contar: Jugar solo corre en el celular, y el servidor no puede comprobar nada de lo
-que pasó ahí. Por eso Jugar solo no está en línea, y los bots y la WiFi (cuando estén)
-tampoco. En sin conexión, ni siquiera se busca el servidor solo cada tanto: solo en
+que pasó ahí. Por eso Jugar solo no está en línea, y los bots y la WiFi tampoco (en la
+WiFi, la sala la atiende el celular de uno de los jugadores). En sin conexión, ni siquiera se busca el servidor solo cada tanto: solo en
 "Entrar" y en "Tu nombre".
 
 ## Cómo se entra, sin saltos
@@ -56,7 +56,8 @@ no pasa por "Buscando…"** si ya estaba "Sin servidor" (se vio en el emulador e
 ## Después de entrar
 
 - **Sin conexión**: "Elige un mapa", para Jugar solo. El ícono de personas abre **"Jugar
-  con otros"**, con [[Contra bots]]. El ícono de persona abre **"Tu
+  con otros"**, con [[Contra bots]] y "En esta WiFi" ([[Multijugador en LAN]]; en la web
+  no). El ícono de persona abre **"Tu
   nombre"**: cambiar el nombre, el indicador del servidor y "Iniciar sesión", que vuelve a
   "Entrar" en la cara de la cuenta. Ahí se dice una vez: "Juegas sin conexión. Tus
   partidas no se guardan."
