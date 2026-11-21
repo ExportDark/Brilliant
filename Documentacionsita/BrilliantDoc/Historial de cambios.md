@@ -7,6 +7,15 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
 
 ---
 
+## 2026-11-20 — Contra bots, sin conexión
+
+- **Contra bots** (app): desde "Jugar con otros" sin conexión, de 1 a 5 bots en fácil,
+  normal o difícil, en el mapa que se elija, sin reloj; las pantallas del multijugador, con
+  un robot para cada bot, y "Jugar otra vez" en el resultado.
+- **Los bots deciden con la vista de un jugador**: nunca ven los números de otro. El
+  difícil mira la carrera por los tableros chicos y la tirada siguiente; le gana al normal
+  entre el 61 % y el 64 % de las veces. Ver [[Contra bots]].
+
 ## 2026-11-20 — Las salas, también dentro del celular
 
 - **El motor de salas en Dart** (app): `MotorDeSalas`, un port fiel de `salas/dominio.py`
@@ -15,7 +24,8 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
   siempre. Es la base de contra bots y de la WiFi.
 - **La paridad** (app y servidor): la app exporta la tabla de puntos y partidas guionadas
   de su motor; el servidor las repite paso a paso y exige ver lo mismo. Ver
-  [[Multijugador#Las salas en el celular (2026-11-20)]].
+  [[Multijugador#Las salas en el celular (2026-11-20)]] (app `2d7512b`, servidor
+  `da91991`).
 
 ## 2026-11-20 — Dos modos: "Sin conexión" y "En línea"
 

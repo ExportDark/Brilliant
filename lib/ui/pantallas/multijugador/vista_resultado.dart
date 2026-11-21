@@ -95,6 +95,7 @@ class VistaResultado extends StatelessWidget {
                   puntos: fila.puntos,
                   meta: sala.meta,
                   tablero: tableroChicoDe(mapa, jugadores[fila.usuario]),
+                  bot: jugadores[fila.usuario]?.esBot ?? false,
                   lider: resultado.ganadores.contains(fila.usuario),
                   mia: fila.usuario == sala.yo.usuario,
                   fuera: fila.estado != 'activo',

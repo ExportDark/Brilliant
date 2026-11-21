@@ -83,6 +83,7 @@ lib/
   multijugador/ modelos de la sala, ClienteSalas y SalaBloc
     motor/    MotorDeSalas (las salas dentro del celular, sin conexión), la
               puntuación y ClienteSalasLocal
+    bots/     Bot (fácil, normal, difícil), TableroDelBot y ConductorDeBots
   ui/
     widgets/    CeldaWidget, TableroWidget, DadoWidget, TarjetaDeMapa,
                 ListaDeServidores, IndicadorDelServidor…

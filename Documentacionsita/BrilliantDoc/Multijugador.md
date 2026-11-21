@@ -160,6 +160,11 @@ de `salas/dominio.py`:
 - `lib/juego/validacion_jugada.dart` suma `jugadasLegales` y `hayJugadaPosible`, que solo
   existían en Python.
 
+Sobre esto se juega [[Contra bots]]: los bots son jugadores de la sala que la app hace
+jugar (`ConductorDeBots`), y `PantallaMultijugador` ofrece "Jugar otra vez" en el
+resultado (`alJugarOtraVez`). El robot de cada bot sale de `"bot": true` en la vista
+(`JugadorEnSala.esBot`).
+
 **La paridad.** `casos_de_salas.json` son partidas guionadas que juega el motor de la app
 (una entera por mapa, rendirse, el anfitrión que se va, una desconexión, el reparto y la
 ronda vencidos, y el lobby con 30 pedidos que se rechazan): cada paso con quién hizo qué, a

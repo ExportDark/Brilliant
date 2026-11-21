@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../bots/conductor_de_bots.dart';
 import '../cliente_salas.dart';
 import '../modelos.dart';
 import 'motor_de_salas.dart';
@@ -14,7 +15,11 @@ class ClienteSalasLocal implements ClienteSalas {
   final MotorDeSalas motor;
   final String usuario;
 
-  ClienteSalasLocal(this.motor, this.usuario);
+  /// Los bots de la sala, si hay (contra bots): después de cada pedido se les avisa, por
+  /// si les toca jugar.
+  final ConductorDeBots? bots;
+
+  ClienteSalasLocal(this.motor, this.usuario, {this.bots});
 
   @override
   Future<VistaDeSala> crear() async => _vista(motor.crear(usuario));
@@ -68,11 +73,15 @@ class ClienteSalasLocal implements ClienteSalas {
 
   @override
   Future<VistaDeSala?> estado(String codigo, {int? version}) async {
+    bots?.revisar();
     final datos = motor.estado(codigo, usuario, version: version);
     return datos == null ? null : _leer(datos);
   }
 
-  VistaDeSala _vista(String codigo) => _leer(motor.estado(codigo, usuario)!);
+  VistaDeSala _vista(String codigo) {
+    bots?.revisar();
+    return _leer(motor.estado(codigo, usuario)!);
+  }
 
   /// Pasa por JSON, como por HTTP: la vista llega con los mismos tipos.
   static VistaDeSala _leer(Map<String, Object?> datos) =>

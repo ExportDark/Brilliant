@@ -1,7 +1,7 @@
 # Pruebas
 
 Cómo está probado el proyecto: qué cubre cada carpeta de `test/`, cómo están organizadas
-las pruebas y qué se aprendió de ellas. 1027 tests, todos pasando, más 18 que hablan con el
+las pruebas y qué se aprendió de ellas. 1042 tests, todos pasando, más 18 que hablan con el
 servidor de verdad y solo corren si se piden (2026-11-20). El servidor tiene los suyos
 (1104, ver abajo).
 
@@ -27,7 +27,7 @@ Si `flutter test` vuelve a fallar por el Application Control de Windows,
 | `test/reglas/` | 46 | Las funciones puras de cada restricción, las clases de cada color (con el gris y el naranja) y su `descripcion`. Algunos casos usan datos reales de la Partida 1 del manual |
 | `test/juego/` | 130 | `PreparacionBloc`, `PartidaBloc`, `PartidaState`, `evaluarJugada` / `hayJugada`, las casillas exactas que se iluminan, y las partidas completas simuladas y el camino feliz en los 4 mapas |
 | `test/cuenta/` | 155 (+4) | Las reglas del usuario y la contraseña, `ClienteCuentas` (cada pedido y cada error), `ServidorCubit` (revisar, buscar en la red, elegir, volver a revisar solo), `SesionBloc` (abrir, entrar, crear, salir, borrar, cuando el servidor se mudó, el latido y la sesión en otro aparato), leer la dirección que escribe el jugador y, si se pide, las pruebas contra el servidor de verdad |
-| `test/multijugador/` | 147 (+14) | Los modelos que manda el servidor, `ClienteSalas` (cada ruta y cada error, con `MockClient`), `SalaBloc` (preguntar cada segundo, reconectando, conexión perdida, sala que desapareció o que cerró el anfitrión, doble toque…) y el reloj que no depende de la hora del teléfono; y, si se pide, partidas contra el servidor de verdad |
+| `test/multijugador/` | 154 (+14) | Los modelos que manda el servidor, `ClienteSalas` (cada ruta y cada error, con `MockClient`), `SalaBloc` (preguntar cada segundo, reconectando, conexión perdida, sala que desapareció o que cerró el anfitrión, doble toque…) y el reloj que no depende de la hora del teléfono; y, si se pide, partidas contra el servidor de verdad |
 | `test/ui/` | 356 | `CeldaWidget`, `TableroWidget`, `DadoWidget`, el tema, la elección de mapa, la pantalla de preparación y la de partida, las de cuenta (con la lista de servidores, el usuario recordado y los mensajes), el indicador y el diálogo del servidor, las del multijugador, las pantallas en 5 tamaños, del celular chico al escritorio, y los caminos felices por la pantalla: la partida en los 4 mapas y las cuentas |
 | `test/herramientas/` | 6 | Que los JSON que se copian al servidor (`tool/exportado/`) coincidan con lo que generaría el código de hoy, y que los casos de salas cubran los 4 mapas, cómo termina una partida y cada rechazo |
 | `test/main/` | 3 | Que la app arranque en elegir el mapa sin conexión, en el inicio en línea con la sesión de la cuenta, y en "Entrar" sin ninguna |
@@ -443,6 +443,10 @@ Se comprobó que detectan errores:
 Ver [[Cuentas en la app]].
 
 ## El multijugador
+
+Contra bots tiene sus pruebas en `test/multijugador/bots/` y `test/ui/pantallas/contra_bots/`:
+las dificultades con partidas simuladas entre bots, el conductor con un reloj falso
+(`fake_async`) y una partida entera jugada por la pantalla. Ver [[Contra bots#Pruebas]].
 
 Los tests de la app no hablan con el servidor de verdad: usan `SalasFalsas`
 (`test/multijugador/ayudantes_salas.dart`), que contesta la sala que el test le pone, cuenta

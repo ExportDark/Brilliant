@@ -49,6 +49,9 @@ class PantallaMultijugador extends StatelessWidget {
   /// de anfitrión). Sin él, se empieza sin sala.
   final String? codigoInicial;
 
+  /// Contra bots: el resultado ofrece otra partida igual con esto.
+  final VoidCallback? alJugarOtraVez;
+
   const PantallaMultijugador({
     super.key,
     this.intervalo = const Duration(seconds: 1),
@@ -56,6 +59,7 @@ class PantallaMultijugador extends StatelessWidget {
     this.alVolverAlInicio,
     this.salas,
     this.codigoInicial,
+    this.alJugarOtraVez,
   });
 
   @override
@@ -63,6 +67,7 @@ class PantallaMultijugador extends StatelessWidget {
     final codigo = codigoInicial;
     return SalidaDelMultijugador(
       volverAlInicio: alVolverAlInicio,
+      jugarOtraVez: alJugarOtraVez,
       child: BlocProvider(
         create: (_) {
           final bloc = SalaBloc(
@@ -335,6 +340,16 @@ class _Cuerpo extends StatelessWidget {
                 children: [
                   VistaResultado(sala: sala),
                   const SizedBox(height: 16),
+                  if (SalidaDelMultijugador.de(context)?.jugarOtraVez case final otraVez?) ...[
+                    PiezaPresionable(
+                      child: FilledButton(
+                        key: const ValueKey('boton-jugar-otra-vez'),
+                        onPressed: otraVez,
+                        child: const Text('Jugar otra vez'),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
                   PiezaPresionable(
                     child: FilledButton(
                       key: const ValueKey('boton-volver'),

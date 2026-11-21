@@ -103,6 +103,9 @@ class FilaDePuntos extends StatelessWidget {
   /// ancho, con lo demás a su lado, para no quitarle ancho al nombre.
   final Widget? tablero;
 
+  /// Si es un bot (contra bots): lleva un robot antes del nombre.
+  final bool bot;
+
   const FilaDePuntos({
     super.key,
     required this.puesto,
@@ -117,6 +120,7 @@ class FilaDePuntos extends StatelessWidget {
     this.clavePuntos,
     this.meta,
     this.tablero,
+    this.bot = false,
   });
 
   @override
@@ -146,17 +150,33 @@ class FilaDePuntos extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      nombre,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textos.bodyLarge?.copyWith(
-                        color: tinta,
-                        fontWeight: mia || lider
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                        decoration: fuera ? TextDecoration.lineThrough : null,
-                      ),
+                    Row(
+                      children: [
+                        if (bot) ...[
+                          Icon(
+                            Icons.smart_toy_outlined,
+                            key: ValueKey('bot-$nombre'),
+                            size: 16,
+                            color: tinta,
+                            semanticLabel: 'Bot',
+                          ),
+                          const SizedBox(width: 4),
+                        ],
+                        Flexible(
+                          child: Text(
+                            nombre,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: textos.bodyLarge?.copyWith(
+                              color: tinta,
+                              fontWeight: mia || lider
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              decoration: fuera ? TextDecoration.lineThrough : null,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     if (tablero == null) ..._detalles(textos, detalle, meta),
                   ],
@@ -405,6 +425,7 @@ class Marcador extends StatelessWidget {
               puntos: jugador.puntos,
               meta: meta,
               tablero: tableroChicoDe(mapa, jugador),
+              bot: jugador.esBot,
               lider: hayPuntos && puestos[i] == 1 && jugador.activo,
               mia: jugador.usuario == yo,
               fuera: !jugador.activo,

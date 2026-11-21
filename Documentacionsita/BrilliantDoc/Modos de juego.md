@@ -12,7 +12,7 @@ Ver también: [[Cuentas en la app]] · [[Multijugador]] · [[Arquitectura genera
 |---|---|---|
 | Quién eres | un nombre, sin contraseña | tu cuenta |
 | Cómo se entra | sin servidor, o con "Jugar sin conexión" | con un servidor disponible, iniciando sesión |
-| Qué se juega | Jugar solo (y, cuando estén, contra bots y en la WiFi) | las salas del servidor |
+| Qué se juega | Jugar solo, contra bots (y, cuando esté, en la WiFi) | las salas del servidor |
 | Dónde corren las reglas | en el celular | en el servidor |
 | Qué queda registrado | nada, nunca | hoy nada; a futuro, ELO, historial y clasificación |
 
@@ -55,7 +55,8 @@ no pasa por "Buscando…"** si ya estaba "Sin servidor" (se vio en el emulador e
 
 ## Después de entrar
 
-- **Sin conexión**: "Elige un mapa", para Jugar solo. El ícono de persona abre **"Tu
+- **Sin conexión**: "Elige un mapa", para Jugar solo. El ícono de personas abre **"Jugar
+  con otros"**, con [[Contra bots]]. El ícono de persona abre **"Tu
   nombre"**: cambiar el nombre, el indicador del servidor y "Iniciar sesión", que vuelve a
   "Entrar" en la cara de la cuenta. Ahí se dice una vez: "Juegas sin conexión. Tus
   partidas no se guardan."

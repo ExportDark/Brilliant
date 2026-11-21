@@ -40,7 +40,11 @@ class ListaDeJugadores extends StatelessWidget {
                 Icon(
                   jugador.anfitrion
                       ? Icons.star_rounded
+                      : jugador.esBot
+                      ? Icons.smart_toy_outlined
                       : Icons.person_outline_rounded,
+                  key: jugador.esBot ? ValueKey('bot-${jugador.usuario}') : null,
+                  semanticLabel: jugador.esBot ? 'Bot' : null,
                   size: 20,
                   color: jugador.activo ? Paleta.acento : Paleta.tintaSuave,
                 ),

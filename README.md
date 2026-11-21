@@ -382,8 +382,10 @@ dados fijos.
 La app tiene **dos modos** (`ModoDeJuego`):
 
 - **Sin conexión** (casual): se entra solo con un nombre, sin contraseña ni servidor, y
-  **nada queda registrado**. El inicio es "Elige un mapa" (Jugar solo), y el ícono de
-  persona abre **"Tu nombre"** (cambiarlo, o "Iniciar sesión").
+  **nada queda registrado**. El inicio es "Elige un mapa" (Jugar solo); el ícono de
+  personas abre "Jugar con otros", con **contra bots** (de 1 a 5, en fácil, normal o
+  difícil, sin reloj: `lib/multijugador/bots/`), y el de persona abre **"Tu nombre"**
+  (cambiarlo, o "Iniciar sesión").
 - **En línea** (competitivo): se entra con la cuenta. El inicio es **el multijugador**
   del servidor, sin Jugar solo: solo lo que valida el servidor podrá contar a futuro para
   el ELO y el historial. El ícono de persona abre **"Mi cuenta"**: cerrar sesión, **"Jugar

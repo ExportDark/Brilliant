@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../modelo/mapa.dart';
 import '../tema.dart';
 import '../widgets/tarjeta_de_mapa.dart';
+import 'pantalla_jugar_con_otros.dart';
 import 'pantalla_preparacion.dart';
 import 'pantalla_tu_nombre.dart';
 import '../widgets/piezas.dart';
@@ -32,6 +33,14 @@ class PantallaEleccionDeMapa extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Brilliant'),
         actions: [
+          IconButton(
+            key: const ValueKey('boton-multijugador'),
+            tooltip: 'Jugar con otros',
+            icon: const Icon(Icons.groups_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const PantallaJugarConOtros()),
+            ),
+          ),
           IconButton(
             key: const ValueKey('boton-mi-cuenta'),
             tooltip: 'Tu nombre',

@@ -100,6 +100,8 @@ Ver también: [[Cómo trabajar en el proyecto]] · [[Arquitectura general]] · [
       tablero de otro. Jugable, sin diseño. Ver [[Multijugador]]
 - [x] **Puntos del multijugador** (2026-11-10) — la tabla por mapa y color, por puesto en
       que se llena cada zona. Ver [[Puntuación]]
+- [x] **Contra bots** (2026-11-20) — sin conexión, de 1 a 5 bots en fácil, normal o
+      difícil, sin reloj, con las pantallas del multijugador. Ver [[Contra bots]]
 - [x] **Las salas dentro del celular** (2026-11-20) — `MotorDeSalas`, un port del motor
       de salas del servidor que da lo mismo (una prueba de paridad lo exige paso a paso),
       para jugar sin conexión con las pantallas de siempre. Ver

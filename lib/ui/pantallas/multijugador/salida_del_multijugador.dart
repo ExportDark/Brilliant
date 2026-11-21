@@ -9,7 +9,15 @@ import 'package:flutter/widgets.dart';
 class SalidaDelMultijugador extends InheritedWidget {
   final VoidCallback? volverAlInicio;
 
-  const SalidaDelMultijugador({super.key, this.volverAlInicio, required super.child});
+  /// Contra bots: otra partida igual (mismo mapa, mismos bots), desde el resultado.
+  final VoidCallback? jugarOtraVez;
+
+  const SalidaDelMultijugador({
+    super.key,
+    this.volverAlInicio,
+    this.jugarOtraVez,
+    required super.child,
+  });
 
   /// Si el multijugador es el inicio en línea.
   bool get esInicio => volverAlInicio != null;
@@ -19,7 +27,7 @@ class SalidaDelMultijugador extends InheritedWidget {
 
   @override
   bool updateShouldNotify(SalidaDelMultijugador oldWidget) =>
-      oldWidget.volverAlInicio != volverAlInicio;
+      oldWidget.volverAlInicio != volverAlInicio || oldWidget.jugarOtraVez != jugarOtraVez;
 }
 
 /// Se va de la sala: cierra lo que haya encima (un diálogo, la hoja de reglas) y vuelve a
