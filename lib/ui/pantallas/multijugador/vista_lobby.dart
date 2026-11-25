@@ -15,6 +15,7 @@ import 'confirmar_salida.dart';
 import 'lista_de_jugadores.dart';
 import 'salida_del_multijugador.dart';
 import 'textos_multijugador.dart';
+import '../../widgets/ficha_de_letra.dart';
 import '../../widgets/piezas.dart';
 
 /// El lobby: el código para invitar, quiénes ya entraron, el mapa y "Empezar" (solo el
@@ -92,7 +93,7 @@ class VistaLobby extends StatelessWidget {
                           spacing: 6,
                           children: [
                             for (final letra in sala.codigo.split(''))
-                              _FichaDeLetra(letra),
+                              FichaDeLetra(letra),
                           ],
                         ),
                       ),
@@ -192,32 +193,6 @@ class VistaLobby extends StatelessWidget {
           ],
         );
       },
-    );
-  }
-}
-
-/// Una letra del código de la sala en su ficha de cartón.
-class _FichaDeLetra extends StatelessWidget {
-  final String letra;
-
-  const _FichaDeLetra(this.letra);
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 40,
-      height: 50,
-      alignment: Alignment.center,
-      margin: const EdgeInsets.only(bottom: 3),
-      decoration: decoracionDePieza(color: Paleta.cartonClaro, radio: 8, alto: 3),
-      child: Text(
-        letra,
-        style: const TextStyle(
-          fontFamily: familiaDeTitulos,
-          fontSize: 26,
-          color: Paleta.tinta,
-        ),
-      ),
     );
   }
 }

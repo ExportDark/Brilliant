@@ -18,6 +18,9 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
   haber jugado en los últimos 14 días.
 - **Partidas anuladas** (servidor `98e9cd5`): si termina por abandono antes de la ronda 3, quien
   se fue pierde LP y los demás no cambian. La tarjeta del resultado lo dice.
+- **El inicio en línea, con vida** (app): tu rango arriba (tocarlo abre tu perfil), "Buscar partida",
+  "Con amigos" con el código en seis casillas, tu última partida y la racha, y el podio. Ver
+  [[Buscar partida#El inicio en línea]].
 - `tool/probar_todo.sh` aplica las migraciones al levantar su servidor y limpia las cuentas
   `prueba_*` (`manage.py limpiar_pruebas`) antes y después de las pruebas contra el servidor.
 

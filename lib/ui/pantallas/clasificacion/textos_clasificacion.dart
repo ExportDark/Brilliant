@@ -32,3 +32,24 @@ String cambioDeLp(PartidaDeJugador partida) {
   if (cambio == 0) return 'Sin cambio';
   return cambio > 0 ? '+$cambio LP' : '−${-cambio} LP';
 }
+
+/// "hace un momento", "hace 5 min", "hace 2 h", "hace 3 días": cuánto pasó desde [fecha].
+String haceCuanto(DateTime fecha, DateTime ahora) {
+  final pasado = ahora.difference(fecha);
+  if (pasado.inMinutes < 1) return 'hace un momento';
+  if (pasado.inMinutes < 60) return 'hace ${pasado.inMinutes} min';
+  if (pasado.inHours < 24) return 'hace ${pasado.inHours} h';
+  return pasado.inDays == 1 ? 'hace 1 día' : 'hace ${pasado.inDays} días';
+}
+
+/// Cuántas victorias seguidas lleva, contando desde la partida más nueva. Las anuladas no
+/// cuentan ni cortan la racha: no son de nadie.
+int victoriasSeguidas(List<PartidaDeJugador> recientes) {
+  var racha = 0;
+  for (final partida in recientes) {
+    if (partida.anulada) continue;
+    if (partida.puesto != 1) break;
+    racha++;
+  }
+  return racha;
+}

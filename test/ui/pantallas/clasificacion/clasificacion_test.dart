@@ -168,7 +168,8 @@ void main() {
 
     await tocar(tester, find.byKey(const ValueKey('boton-actualizar-clasificacion')));
 
-    expect(falsa.llamadas.where((l) => l == 'tabla'), hasLength(2));
+    // Una al abrir el inicio (el podio), otra al abrir la tabla y otra al actualizar.
+    expect(falsa.llamadas.where((l) => l == 'tabla'), hasLength(3));
     expect(find.byKey(const ValueKey('jugador-dani')), findsOneWidget);
   });
 

@@ -58,8 +58,35 @@ cuando alguien pregunta, sin hilos) y la API `/cola/`:
 - **La tarjeta "Clasificatoria"** del resultado sale solo en las partidas de la cola; en una
   sala con código sale "Partida amistosa" ([[Clasificación y ELO#Partidas anuladas]]).
 
+## El inicio en línea
+
+El inicio en línea (`vista_inicio_en_linea.dart`) pasó de ser "Crear sala, el código, Unirme y
+Clasificación" a esto, de arriba abajo:
+
+1. **Tu rango**: el emblema, la liga ("Oro II"), la barra de LP ("45 / 100 LP"; en Maestro y
+   Retador solo los LP; en clasificación, cinco marcas y "2 de 5 partidas") y la **temporada**.
+   Recién empezada una temporada dice dónde quedaste en la anterior ("Temporada 2: juega tus 5 de
+   clasificación. En la 1 quedaste Oro II."). Al tocarlo, tu perfil.
+2. **Buscar partida** (amarillo de ficha, grande), con "Clasificatoria · hasta 4 jugadores" o,
+   buscando, cuánto lleva y "Cancelar".
+3. **Con amigos**: "Crear sala" y **el código en seis casillas** como fichas (las mismas del
+   lobby, `FichaDeLetra`; la siguiente por escribir va resaltada) con "Unirme". Por debajo hay un
+   campo de texto de verdad, transparente (`CampoDeCodigo`, clave `campo-codigo`), que recibe el
+   teclado y el pegado; solo letras y números, en mayúsculas. Mientras se busca, todo esto se apaga.
+4. **Tu última partida**: "1.º de 4 · Nivel 2", "+18 LP · hace 2 h" y, con dos o más
+   victorias seguidas, "Llevas 3 victorias seguidas" (las anuladas ni suman ni cortan la racha).
+5. **El podio**: "Los mejores del servidor", los tres primeros con su emblema; al tocar uno, su
+   perfil.
+6. **"Clasificación"**: la tabla de todos.
+
+Lo de la clasificación se pide **al entrar al inicio** (y al volver de una sala, que lo arma de
+nuevo); cada tarjeta carga y falla por su cuenta, con "Intentar de nuevo", y el resto sigue
+funcionando. Los indicadores de espera están **quietos** a propósito (un reloj de arena).
+
 ## Pruebas
 
+El inicio nuevo: `test/ui/pantallas/multijugador/inicio/inicio_en_linea_test.dart` (tu rango en cada caso, la
+temporada, la última partida y la racha, el podio, los fallos, el código en casillas y los 5 tamaños).
 Servidor: `test_cola.py` (el tamaño según la espera, la ventana de MMR, aceptar, rechazar o no
 contestar, volver con su espera, no estar en cola y en sala a la vez) y `test_api_cola.py`. App:
 el cliente (`test/multijugador/cliente_cola_test.dart`), el cubit (`cola_cubit_test.dart`) y las

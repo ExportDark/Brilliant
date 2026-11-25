@@ -48,10 +48,33 @@ Map<String, dynamic> filaJson(
   'porcentaje_de_victorias': partidas == 0 ? 0 : (100 * victorias / partidas).round(),
 };
 
-Map<String, dynamic> tablaJson(List<Map<String, dynamic>> filas, {int enClasificacion = 0}) => {
+/// La `temporada` que manda el servidor.
+Map<String, dynamic> temporadaJson(int numero) => {'numero': numero, 'empezo': '2026-11-01T00:00:00Z'};
+
+/// Una temporada que ya terminó, en el perfil.
+Map<String, dynamic> pasadaJson(int temporada, Map<String, dynamic> rango, {String? mejorLiga}) => {
+  'temporada': temporada,
+  'rango': rango,
+  'mejor_liga': mejorLiga,
+  'partidas': 20,
+  'victorias': 9,
+};
+
+Map<String, dynamic> tablaJson(
+  List<Map<String, dynamic>> filas, {
+  int enClasificacion = 0,
+  int? temporada,
+  List<Map<String, dynamic>> clasificandose = const [],
+}) => {
+  if (temporada != null) 'temporada': temporadaJson(temporada),
   'jugadores': filas,
   'en_clasificacion': enClasificacion,
+  'clasificandose': clasificandose,
 };
+
+/// Alguien que sigue en sus partidas de clasificación, en la tabla.
+Map<String, dynamic> clasificandoseJson(String usuario, int jugadas) =>
+    {'usuario': usuario, 'jugadas_de_clasificacion': jugadas};
 
 Map<String, dynamic> partidaJson({
   String codigo = 'K7M4QX',
@@ -64,6 +87,7 @@ Map<String, dynamic> partidaJson({
   Map<String, dynamic>? antes,
   Map<String, dynamic>? despues,
   String terminada = '2026-11-21T15:30:00Z',
+  bool anulada = false,
 }) => {
   'codigo': codigo,
   'terminada': terminada,
@@ -76,6 +100,7 @@ Map<String, dynamic> partidaJson({
   'cambio': cambio,
   'rango_antes': antes,
   'rango_despues': despues,
+  'anulada': anulada,
 };
 
 Map<String, dynamic> perfilJson(
@@ -85,9 +110,13 @@ Map<String, dynamic> perfilJson(
   int partidas = 10,
   int victorias = 5,
   List<Map<String, dynamic>> recientes = const [],
+  int? temporada,
+  List<Map<String, dynamic>> pasadas = const [],
 }) => {
   'usuario': usuario,
   'rango': rango,
+  if (temporada != null) 'temporada': temporadaJson(temporada),
+  'temporadas_pasadas': pasadas,
   'mejor_liga': mejorLiga,
   'partidas': partidas,
   'victorias': victorias,

@@ -27,6 +27,7 @@ import 'vista_lobby.dart';
 import 'vista_partida_en_linea.dart';
 import 'vista_preparacion_en_linea.dart';
 import 'vista_resultado.dart';
+import 'vista_inicio_en_linea.dart';
 import 'vista_sin_sala.dart';
 import '../../widgets/piezas.dart';
 
@@ -413,7 +414,7 @@ class _Cuerpo extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const VistaSinSala(conCola: true),
+          const VistaInicioEnLinea(),
           _EnlaceSinConexion(sinRespuesta: state.error == SalaBloc.errorSinConexion),
         ],
       );

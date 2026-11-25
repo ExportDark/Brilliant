@@ -175,7 +175,7 @@ void main() {
     await abrirApp(tester, salas: salas, clasificacion: falsa);
     await crearSala(tester, salas, _terminada);
 
-    expect(falsa.llamadas, isEmpty, reason: 'no se le pregunta nada a la clasificación');
+    expect(falsa.llamadas, isNot(contains('partida $_codigo')), reason: 'no se pide cómo le fue');
     expect(tarjeta, findsNothing);
     expect(find.byKey(const ValueKey('tarjeta-amistosa')), findsOneWidget);
     expect(find.text('Partida amistosa'), findsOneWidget);

@@ -130,7 +130,8 @@ ver las cuentas de otros (ver [[Servidor de cuentas]]). Pide sesión, como todo.
 
 ## En la app (solo en línea)
 
-- **El inicio en línea** suma la opción **"Clasificación"** (`vista_sin_sala.dart`).
+- **El inicio en línea** (`vista_inicio_en_linea.dart`) muestra tu rango, tu última partida y
+  el podio, y tiene la opción **"Clasificación"**. Ver [[Buscar partida#El inicio en línea]].
 - **`PantallaClasificacion`:** "Tu rango" arriba (o qué falta para entrar), y una fila por
   jugador: el puesto, su **emblema**, su nombre, "Oro II · 45 LP", su % de victorias y sus
   partidas. Mi fila va resaltada. Al tocar a uno se abre su perfil. El botón de actualizar

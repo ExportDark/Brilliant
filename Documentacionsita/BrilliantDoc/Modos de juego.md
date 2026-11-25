@@ -62,11 +62,12 @@ no pasa por "Buscando…"** si ya estaba "Sin servidor" (se vio en el emulador e
   sesión", que vuelve a "Entrar" en la cara de la cuenta.
 - **Jugar solo se quitó el 2026-11-21**: no es una forma de jugar. Para practicar está
   "Contra bots" con un bot.
-- **En línea**: el inicio es **el multijugador** ("Jugar con otros": crear una sala o
-  unirse), sin flecha atrás y con "Mi cuenta" arriba. Dentro de una sala, la flecha sale
-  de ella (preguntando si hace falta) y vuelve a "sin sala". Aquí está **"Clasificación"**
-  (desde el 2026-11-24, ver [[Clasificación y ELO]]); el historial de cada jugador está en su
-  perfil.
+- **En línea**: el inicio es **el multijugador**, sin flecha atrás y con "Mi cuenta" arriba.
+  Desde el 2026-11-25 es una pantalla con vida ([[Buscar partida#El inicio en línea]]): **tu
+  rango** arriba (tocarlo abre tu perfil), **"Buscar partida"**, "Con amigos" (crear una sala
+  o entrar con el código en casillas), **tu última partida** y la racha, **el podio** y
+  "Clasificación". Dentro de una sala, la flecha sale de ella (preguntando si hace falta) y
+  vuelve al inicio. El historial de cada jugador está en su perfil ([[Clasificación y ELO]]).
 
 ## Cambiar de modo lo decide el jugador
 
