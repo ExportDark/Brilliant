@@ -7,6 +7,18 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
 
 ---
 
+## 2026-11-24 — La clasificación y el ELO
+
+- **El servidor guarda cada partida en línea** (servidor): el puesto de cada uno (los que se
+  rindieron o desconectaron, al final) y, por cuenta, un rating de **OpenSkill**. Ver
+  [[Clasificación y ELO]] (servidor `4f9069f`, `53a3834`).
+- **Rangos al estilo del LoL antiguo**: Bronce a Diamante con divisiones de la V a la I,
+  Maestro y Retador; LP de 0 a 100, 5 partidas de clasificación, un MMR oculto que ajusta
+  cuánto se gana o se pierde, y un colchón después de subir. Sin series de ascenso.
+- **La app** (solo en línea): "Clasificación" en el inicio, con la tabla de todos y su
+  emblema, y el **perfil de cada jugador** con sus últimas partidas y sus LP; "Ver mi perfil"
+  en "Mi cuenta".
+
 ## 2026-11-21 — "Contra bots" en una sola pantalla
 
 - **Todo a la vista, sin bajar para empezar** (app): los 4 mapas en una fila de tarjetas

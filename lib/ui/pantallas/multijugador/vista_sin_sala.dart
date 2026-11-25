@@ -7,6 +7,8 @@ import '../../../multijugador/sala_event.dart';
 import '../../../multijugador/sala_state.dart';
 import '../../tema.dart';
 import '../../widgets/piezas.dart';
+import '../clasificacion/pantalla_clasificacion.dart';
+import '../pantalla_inicio_sin_conexion.dart' show OpcionDeJuego;
 
 /// Antes de estar en una sala: crear una, o unirse con el código que dictó quien la creó.
 class VistaSinSala extends StatefulWidget {
@@ -114,6 +116,16 @@ class _VistaSinSalaState extends State<VistaSinSala> {
                       child: CircularProgressIndicator(strokeWidth: 2.5),
                     )
                   : const Text('Unirme'),
+            ),
+            const SizedBox(height: 24),
+            OpcionDeJuego(
+              key: const ValueKey('opcion-clasificacion'),
+              icono: Icons.leaderboard_rounded,
+              titulo: 'Clasificación',
+              detalle: 'Los rangos de todos los jugadores del servidor.',
+              alTocar: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const PantallaClasificacion()),
+              ),
             ),
           ],
         );

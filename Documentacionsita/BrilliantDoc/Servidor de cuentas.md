@@ -52,6 +52,13 @@ README del servidor):
 Los errores vienen en español y por campo, como `{"password": [...]}`, o en
 `non_field_errors` cuando no son de un campo. La app los muestra tal cual.
 
+**Desde el 2026-11-24** también hay `/clasificacion/` (la tabla, el perfil y el rango de los
+jugadores; ver [[Clasificación y ELO]]). Es **el primer listado público de nombres de
+usuario**: hasta entonces no había forma de ver las cuentas de otros (las pruebas de
+privacidad siguen exigiendo que `/auth/users/<id>/` no exista). Y **borrar la cuenta** borra
+su rating (`Clasificacion`); sus partidas quedan en el historial de los demás con su nombre y
+sin cuenta.
+
 ## Las decisiones de seguridad
 
 - **Argon2id para las contraseñas.** Es el algoritmo que se recomienda hoy, y en la base

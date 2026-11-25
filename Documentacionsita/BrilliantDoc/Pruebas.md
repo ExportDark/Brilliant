@@ -1,9 +1,9 @@
 # Pruebas
 
 Cómo está probado el proyecto: qué cubre cada carpeta de `test/`, cómo están organizadas
-las pruebas y qué se aprendió de ellas. 989 tests, todos pasando, más 18 que hablan con el
+las pruebas y qué se aprendió de ellas. 1018 tests, todos pasando, más 18 que hablan con el
 servidor de verdad y solo corren si se piden (2026-11-21). El servidor tiene los suyos
-(1113, ver abajo).
+(1173, ver abajo).
 
 Ver también: [[Cómo trabajar en el proyecto]] · [[Estado del proyecto]] · [[Historial de cambios]]
 
@@ -26,9 +26,10 @@ Si `flutter test` vuelve a fallar por el Application Control de Windows,
 | `test/modelo/` | 80 | `Posicion` (notación, vecinas), `Celda`, `Region`, `extraerValores`, `TipoRegion`, `Tablero` (layout del manual, anotar y vaciar casillas) y los 4 mapas |
 | `test/reglas/` | 46 | Las funciones puras de cada restricción, las clases de cada color (con el gris y el naranja) y su `descripcion`. Algunos casos usan datos reales de la Partida 1 del manual |
 | `test/juego/` | 57 | `PreparacionBloc`, `evaluarJugada` / `hayJugada` y las casillas exactas donde se puede anotar |
+| `test/clasificacion/` | 10 | El cliente de la clasificación (cada ruta con `MockClient`, un rechazo con su código, el 500, el 401, una respuesta rara, sin conexión) y los modelos: el rango, las partidas que suben o bajan de división, la clasificación sin liga |
 | `test/cuenta/` | 164 (+4) | Las reglas del usuario y la contraseña, `ClienteCuentas` (cada pedido y cada error), `ServidorCubit` (revisar, buscar en la red, elegir, volver a revisar solo), `SesionBloc` (abrir, entrar, crear, salir, borrar, cuando el servidor se mudó, el latido y la sesión en otro aparato), leer la dirección que escribe el jugador y, si se pide, las pruebas contra el servidor de verdad |
 | `test/multijugador/` | 178 (+14) | El motor de salas del celular (`motor/`), los bots (`bots/`) y la sala de la WiFi por HTTP en `localhost` (`lan/`); los modelos que manda el servidor, `ClienteSalas` (cada ruta y cada error, con `MockClient`), `SalaBloc` (preguntar cada segundo, reconectando, conexión perdida, sala que desapareció o que cerró el anfitrión, doble toque…) y el reloj que no depende de la hora del teléfono; y, si se pide, partidas contra el servidor de verdad |
-| `test/ui/` | 455 | `CeldaWidget`, `TableroWidget`, `DadoWidget`, el tema, el inicio sin conexión, la pantalla de preparación, las de cuenta (con la lista de servidores, el usuario recordado, los mensajes y los dos modos), contra bots, en esta WiFi, el indicador y el diálogo del servidor, las del multijugador, las pantallas en 5 tamaños, del celular chico al escritorio, y el camino feliz de las cuentas por la pantalla |
+| `test/ui/` | 474 | `CeldaWidget`, `TableroWidget`, `DadoWidget`, el tema, el inicio sin conexión, la pantalla de preparación, las de cuenta (con la lista de servidores, el usuario recordado, los mensajes y los dos modos), contra bots, en esta WiFi, el indicador y el diálogo del servidor, las del multijugador, las pantallas en 5 tamaños, del celular chico al escritorio, y el camino feliz de las cuentas por la pantalla |
 | `test/herramientas/` | 6 | Que los JSON que se copian al servidor (`tool/exportado/`) coincidan con lo que generaría el código de hoy, y que los casos de salas cubran los 4 mapas, cómo termina una partida y cada rechazo |
 | `test/main/` | 3 | Que la app arranque en el inicio sin conexión (contra bots o en la WiFi), en el inicio en línea con la sesión de la cuenta, y en "Entrar" sin ninguna |
 
@@ -145,6 +146,8 @@ Las reglas nuevas tienen su archivo, como las demás: `reglas/regla_rango_test.d
 | `ui/animacion/explicacion_sin_movimiento_test.dart` | La explicación aparece con un fundido; con movimiento reducido aparece y se va de una vez (2 casos) |
 | `ui/widgets/tablero/casilla_tocable_es_un_solo_elemento_test.dart` | Para el lector de pantalla, una casilla tocable es un solo elemento con su número y la acción de tocar, y tocarla ahí llega a la casilla; una que no responde no se ofrece (2 casos; sin el arreglo el número no tenía la acción) |
 | `ui/widgets/celda/aro_solo_en_iniciales_test.dart` | Solo las casillas iniciales llevan el aro tenue de 2 px, y no es negro |
+| `ui/pantallas/clasificacion/clasificacion_test.dart` | La opción "Clasificación" solo en línea; la tabla en orden con mi fila resaltada, "Tu rango" y cuántos siguen en clasificación; qué me falta si no estoy; tocar a uno abre su perfil con la barra de LP, las cifras y el +18 / −12 LP de cada partida; el perfil en clasificación; sin conexión y "Intentar de nuevo"; una respuesta rara; "Ver mi perfil" en Mi cuenta; y la tabla y el perfil en los 5 tamaños |
+| `ui/widgets/emblema_de_rango_test.dart` | Cada liga con su emblema (la división, la estrella de Maestro, el trofeo de Retador), gris con "?" sin rango, y en cualquier tamaño sin desbordar |
 | `ui/widgets/celda/estrella_en_las_iniciales_test.dart` | En los 4 mapas, solo las 6 iniciales llevan estrella: en contorno vacías, llenas con su número (así siguen toda la partida); la seleccionada la enciende y las demás no (5 casos, desde el 2026-11-21) |
 | `ui/widgets/tarjeta/estrellas_de_la_tarjeta_test.dart` | Cada tarjeta de mapa lleva su miniatura (un solo pintor) con las estrellas en sus 6 iniciales, como la tarjeta de verdad: dibuja la base, las 49 casillas y 6 estrellas, sin casillas animadas |
 | `ui/pantallas/multijugador/tiempos/el_reloj_no_redibuja_la_partida_test.dart` | Con tres segundos sin cambios el reloj baja y el tablero es el mismo objeto (no se volvió a dibujar); con una sala nueva, sí. Sin el arreglo falla (desde el 2026-11-21) |

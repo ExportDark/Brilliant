@@ -64,8 +64,9 @@ no pasa por "Buscando…"** si ya estaba "Sin servidor" (se vio en el emulador e
   "Contra bots" con un bot.
 - **En línea**: el inicio es **el multijugador** ("Jugar con otros": crear una sala o
   unirse), sin flecha atrás y con "Mi cuenta" arriba. Dentro de una sala, la flecha sale
-  de ella (preguntando si hace falta) y vuelve a "sin sala". Aquí irán "Clasificación" e
-  "Historial".
+  de ella (preguntando si hace falta) y vuelve a "sin sala". Aquí está **"Clasificación"**
+  (desde el 2026-11-24, ver [[Clasificación y ELO]]); el historial de cada jugador está en su
+  perfil.
 
 ## Cambiar de modo lo decide el jugador
 
@@ -78,17 +79,20 @@ no pasa por "Buscando…"** si ya estaba "Sin servidor" (se vio en el emulador e
 - Un nombre sin conexión puede ser igual al de una cuenta: no importa, porque nada se
   registra. En línea, el nombre siempre es una cuenta.
 
-## Pensado para lo competitivo (no se construye todavía)
+## Lo competitivo (2026-11-24)
 
-- **Lo que hará falta en el servidor:** guardar cada partida terminada (jugadores, mapa,
-  puestos, puntos y motivo), un ELO multijugador por cuenta (por ejemplo, por pares según
-  el ranking), historial y clasificación.
-- **Decisiones para entonces:**
-  - si rendirse o desconectarse cuenta como último lugar;
+Ya existe: el servidor guarda cada partida terminada, le da a cada cuenta un rating
+(OpenSkill) con rangos al estilo del LoL antiguo, y la app muestra la clasificación y el
+perfil de cada jugador. Ver [[Clasificación y ELO]]. Solo cuentan las salas del servidor.
+
+- **Decidido:** rendirse o desconectarse cuenta como último lugar; toda sala del servidor
+  que pasó del lobby con 2 o más jugadores cuenta.
+- **Por decidir:**
   - qué pasa con "el anfitrión se fue";
-  - si toda sala cuenta o hay salas "amistosas" y "clasificatorias";
+  - si hay salas "amistosas" y "clasificatorias";
   - un mínimo de jugadores;
-  - cómo evitar los acuerdos entre jugadores.
+  - cómo evitar los acuerdos entre jugadores;
+  - temporadas y pérdida de LP por inactividad.
 - **Lo que ya ayuda:** una sola sesión activa por cuenta, y que el servidor tira los dados
   y valida todo.
 

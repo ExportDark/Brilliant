@@ -10,6 +10,7 @@ import '../widgets/campo_de_contrasena.dart';
 import '../widgets/recuadro_de_aviso.dart';
 import '../widgets/inicial_del_usuario.dart';
 import '../widgets/piezas.dart';
+import 'clasificacion/pantalla_perfil_de_jugador.dart';
 
 /// "Mi cuenta": el usuario de la sesión, cerrar sesión, pasar a jugar sin conexión y
 /// borrar la cuenta. Se abre desde el ícono de persona del inicio en línea.
@@ -60,7 +61,18 @@ class PantallaMiCuenta extends StatelessWidget {
                         textAlign: TextAlign.center,
                         style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
                       ),
-                      const SizedBox(height: 32),
+                      const SizedBox(height: 20),
+                      // Mi rango, mis estadísticas y mis últimas partidas.
+                      PiezaPresionable(
+                        child: FilledButton(
+                          key: const ValueKey('boton-ver-mi-perfil'),
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => PantallaPerfilDeJugador(usuario: usuario)),
+                          ),
+                          child: const TextoConIcono(Icons.military_tech_rounded, 'Ver mi perfil'),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
                       PiezaPresionable(
                         child: FilledButton.tonal(
                           onPressed: state.ocupado

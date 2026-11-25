@@ -100,6 +100,9 @@ Ver también: [[Cómo trabajar en el proyecto]] · [[Arquitectura general]] · [
       tablero de otro. Jugable, sin diseño. Ver [[Multijugador]]
 - [x] **Puntos del multijugador** (2026-11-10) — la tabla por mapa y color, por puesto en
       que se llena cada zona. Ver [[Puntuación]]
+- [x] **Clasificación y ELO** (2026-11-24) — el servidor guarda las partidas en línea y le
+      da a cada cuenta un rating (OpenSkill) con rangos de LoL antiguo; la app muestra la
+      tabla y el perfil de cada jugador. Ver [[Clasificación y ELO]]
 - [x] **"Contra bots" en una sola pantalla** (2026-11-21) — los mapas en una fila y
       "Empezar" fijo abajo. Ver [[Contra bots]]
 - [x] **La partida se entiende mejor** (2026-11-21) — tableros chicos con un punto en las
@@ -184,7 +187,7 @@ Ver también: [[Cómo trabajar en el proyecto]] · [[Arquitectura general]] · [
 
 **Ya se puede jugar sin conexión y en línea**, en la PC (web) y en un teléfono Android.
 Sin conexión: contra bots y (en Android) en esta WiFi. En línea, de 2 a 6 jugadores con
-puntos por zona. 989 tests de la app y 1113 del servidor, todos pasando, más 18 que
+puntos por zona. 1018 tests de la app y 1173 del servidor, todos pasando, más 18 que
 juegan contra el servidor de verdad.
 
 ## Qué falta

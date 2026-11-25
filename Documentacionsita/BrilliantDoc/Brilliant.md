@@ -25,6 +25,7 @@ https://github.com/ExportDark/Brilliant-Servidor (el servidor)
 - [[Turnos y jugadas]] — los dados, la regla del ancla y la validación de cada jugada
 - [[Interfaz del tablero]] — el tema suave, cómo se iluminan las casillas y los dados
 - [[Pruebas]] — qué cubren los tests, cómo están organizados y las partidas simuladas
+- [[Clasificación y ELO]] — el rating (OpenSkill), los rangos al estilo del LoL antiguo y la clasificación de los jugadores del servidor
 - [[Servidor de cuentas]] — el programa aparte (`Brilliant-servidor`) con las cuentas y las salas, y su seguridad
 - [[Cuentas en la app]] — crear la cuenta, iniciar y cerrar sesión, borrarla, encontrar el servidor en la red y elegirlo de la lista
 

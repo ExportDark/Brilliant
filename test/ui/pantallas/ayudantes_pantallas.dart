@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:brilliant/clasificacion/cliente_clasificacion.dart';
 import 'package:brilliant/cuenta/buscador_de_servidores.dart';
 import 'package:brilliant/cuenta/modo_de_juego.dart';
 import 'package:brilliant/cuenta/direccion_del_servidor.dart';
@@ -65,6 +66,7 @@ Future<void> abrirApp(
   Duration? revisarCada,
   Duration? latidoCada,
   ClienteSalas? salas,
+  ClienteClasificacion? clasificacion,
 }) async {
   _superficie(tester, tamano);
   final elServidor = servidor ?? ServidorFalso();
@@ -83,6 +85,7 @@ Future<void> abrirApp(
       revisarCada: revisarCada,
       latidoCada: latidoCada,
       salas: salas,
+      clasificacion: clasificacion,
     ),
   );
   await tester.pumpAndSettle();

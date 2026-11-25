@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'clasificacion/cliente_clasificacion.dart';
 import 'cuenta/almacen_de_sesion.dart';
 import 'cuenta/buscador_de_servidores.dart';
 import 'cuenta/cliente_cuentas.dart';
@@ -72,6 +73,10 @@ class BrilliantApp extends StatefulWidget {
   /// reloj falso, no se espera a otro isolate.
   final PensarDelBot? pensarDeLosBots;
 
+  /// Con qué se habla para la clasificación en línea. Sin él, con el servidor de cuentas; los
+  /// tests pasan una falsa.
+  final ClienteClasificacion? clasificacion;
+
   const BrilliantApp({
     super.key,
     required this.cuentas,
@@ -82,6 +87,7 @@ class BrilliantApp extends StatefulWidget {
     this.latidoCada,
     this.salas,
     this.pensarDeLosBots,
+    this.clasificacion,
   });
 
   @override
@@ -94,6 +100,7 @@ class _BrilliantAppState extends State<BrilliantApp> {
   late final ServidorCubit _servidor;
   late final SesionBloc _sesion;
   late final ClienteSalas _salas;
+  late final ClienteClasificacion _clasificacion;
   late final _pensamiento = PensamientoDeLosBots(widget.pensarDeLosBots ?? pensarAhora);
   late final AppLifecycleListener _ciclo;
   StreamSubscription<Object?>? _red;
@@ -114,6 +121,8 @@ class _BrilliantAppState extends State<BrilliantApp> {
     _sesion = SesionBloc(widget.cuentas, widget.almacen, _servidor)..add(const SesionRevisada());
     // Las salas piden el token prestado a la sesión: no sale de ahí.
     _salas = widget.salas ?? ClienteSalasHttp(widget.cuentas, _sesion.conToken);
+    _clasificacion =
+        widget.clasificacion ?? ClienteClasificacionHttp(widget.cuentas, _sesion.conToken);
 
     // Al volver a la app (por ejemplo, después de cambiar de WiFi en los
     // ajustes) y al cambiar la red, el servidor puede estar en otra parte.
@@ -162,6 +171,7 @@ class _BrilliantAppState extends State<BrilliantApp> {
     return MultiRepositoryProvider(
       providers: [
         RepositoryProvider<ClienteSalas>.value(value: _salas),
+        RepositoryProvider<ClienteClasificacion>.value(value: _clasificacion),
         RepositoryProvider<PensamientoDeLosBots>.value(value: _pensamiento),
       ],
       child: MultiBlocProvider(

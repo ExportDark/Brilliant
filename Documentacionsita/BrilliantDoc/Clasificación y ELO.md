@@ -1,0 +1,139 @@
+# Clasificación y ELO
+
+El rating de los jugadores del servidor, sus rangos (al estilo del League of Legends de
+2013 a 2018) y la clasificación de todos. Solo cuentan las partidas **en línea**: lo que
+corre en el celular (contra bots, en la WiFi) no se puede comprobar y nunca le habla al
+servidor (ver [[Modos de juego]]). Construido el 2026-11-24.
+
+Ver también: [[Modos de juego]] · [[Multijugador]] · [[Servidor de cuentas]] · [[Pruebas]]
+
+## Qué sistema de rating se eligió, y por qué
+
+Las partidas son de 2 a 6 jugadores, todos contra todos, y terminan con un orden. Se
+compararon:
+
+| Sistema | Qué tal para esto |
+|---|---|
+| **Elo** (y **Glicko-2**) | Están hechos para dos jugadores. Llevarlos a todos contra todos obliga a partir cada partida en duelos y a normalizar a mano; con 5 o 6 jugadores los cambios salen bruscos. Elo tampoco sabe cuándo un jugador es nuevo. |
+| **TrueSkill** (Microsoft) | Está hecho para varios jugadores, pero es de Microsoft y tiene patente. |
+| **OpenSkill** | La alternativa abierta a TrueSkill: el método bayesiano de Weng y Lin (2011), con precisión parecida y más rápido. Admite cualquier cantidad de jugadores, empates y **lleva la duda de cada jugador** (`mu` la habilidad, `sigma` la duda): los nuevos se acomodan rápido y los veteranos se mueven menos. |
+
+Se eligió **OpenSkill, modelo Plackett-Luce** (`openskill` 6.2.0, licencia MIT, sin
+dependencias). Se instala **en Python puro** (`--no-binary`, como `zeroconf`): la librería
+trae partes compiladas y el Control de Aplicaciones de Windows ya bloqueó DLL sin firmar en
+este proyecto.
+
+Fuentes: [OpenSkill (arXiv 2401.05451)](https://arxiv.org/abs/2401.05451), [openskill en
+PyPI](https://pypi.org/project/openskill/), [la evaluación de sistemas de rating en juegos
+todos contra todos (arXiv 2008.06787)](https://arxiv.org/abs/2008.06787), el [wiki de rangos
+del LoL](https://wiki.leagueoflegends.com/en-us/Rank_(League_of_Legends)) y las
+[notas de Riot sobre las series y los LP](https://support-leagueoflegends.riotgames.com/hc/en-us/articles/4405783687443).
+
+## Qué partida cuenta, y el puesto de cada uno
+
+- Cuenta **toda sala del servidor que pasó del lobby** (`empezar`) con 2 o más jugadores, sea
+  cual sea su motivo de fin. **No** cuenta `sala_cerrada` (el anfitrión se fue del lobby: no
+  hubo partida). **Irse durante el reparto sí cuenta.**
+- **Puesto:** primero los que siguen jugando, por puntos y después por primeros puestos (los
+  empatados comparten puesto). Detrás, **los que se rindieron o desconectaron**: el que se
+  fue antes queda más abajo. Así nadie se va para no perder LP. Antes de esto el servidor no
+  sabía en qué orden se iban (`Jugador.salio_en`).
+- Quien ya no tiene cuenta (se borró a mitad de la partida) no cuenta para el rating; los
+  demás sí. Con menos de 2 cuentas vivas no hay contra quién y no se toca ningún rating.
+
+## Las ligas y los Puntos de Liga (LP)
+
+Como el LoL de 2013 a 2018: **Bronce, Plata, Oro, Platino y Diamante**, cada una con
+divisiones de la **V a la I** (25 divisiones), y **Maestro**. **Retador** son los 3 de
+Maestro con más LP, con 100 o más (se calcula al leer, no se guarda). Hierro y Gran Maestro
+llegaron en 2019: no hay. No hay series de ascenso.
+
+- **El MMR oculto** sale de la habilidad: `1000 + 40·(mu − 25)`. Una cuenta nueva tiene 1000
+  (cerca de Plata V). Cada división tiene un MMR de referencia, de 700 (Bronce V) a 2140
+  (Diamante I), de 60 en 60; Maestro, 2200.
+- **5 partidas de clasificación** al empezar, sin rango a la vista ("3 de 5"). Con la quinta
+  se entra en la división que le toca al MMR, con 0 LP y **como mucho en Platino I**.
+- **LP por partida:** de +20 al primero a −20 al último, en línea recta. Con 2 jugadores,
+  ±20; con 6, +20, +12, +4, −4, −12, −20. Los empatados promedian su puesto.
+- **Ajuste por MMR:** si el MMR está por encima de la división, se gana más y se pierde
+  menos; por debajo, al revés (entre la mitad y una vez y media, 100 % por cada 300 puntos de
+  diferencia). Quien está por encima de la mitad gana al menos 3, y quien está por debajo
+  pierde al menos 3. Es lo que hace el MMR de LoL: quien va por debajo de su nivel sube más
+  rápido.
+- **Subir:** con 100 LP, a la división siguiente con los LP que sobran (de Diamante I, a
+  Maestro, donde los LP no tienen tope).
+- **Bajar:** con menos de 0, a la división anterior con 75 LP. **Después de subir hay 3
+  partidas de colchón** en que se queda en 0 en vez de bajar. En Bronce V no se baja más.
+- **Por ahora no hay** temporadas ni pérdida de LP por inactividad.
+
+El código está en `Brilliant-servidor/clasificacion/` (`ligas.py`, Python puro y probado
+aparte; `rating.py`; `guardado.py`; `views.py`).
+
+## Cómo llega una partida a la base
+
+El dominio de las salas (`salas/dominio.py`) sigue siendo Python puro, sin base y bajo un
+cerrojo. Al terminar una partida que cuenta, `Salas._terminar` deja un `ResumenDePartida` en
+una cola (`retirar_resumenes`). Las vistas de `/salas/` lo guardan al contestar, **ya sin el
+cerrojo** (`finalize_response`). Si guardar falla, se anota en el registro de errores y el
+pedido responde igual. Como el tiempo de una sala solo corre cuando alguien le pregunta, una
+partida abandonada se guarda recién cuando alguien pregunta o crea una sala.
+
+**La vista de la sala no cambió:** la paridad con el motor de la app (`test_paridad_con_la_app.py`)
+compara la vista entera, y la privacidad fija las claves del resultado. Por eso el rating va
+por rutas aparte.
+
+Los modelos: `PartidaClasificatoria`, `Participacion` (puesto, puntos, rango antes y después,
+cambio de LP) y `Clasificacion` (una por cuenta: `mu`, `sigma`, división, LP, partidas,
+victorias, clasificación, colchón, mejor liga). **Si se borra una cuenta**, su `Clasificacion`
+se borra y sus participaciones quedan con el nombre y sin usuario: los demás conservan su
+historial.
+
+## La API (`/clasificacion/`, todo pide sesión)
+
+| Ruta | Qué devuelve |
+|---|---|
+| `GET clasificacion/` | Los clasificados, del rango más alto al más bajo (hasta 200), y cuántos siguen en clasificación |
+| `GET clasificacion/yo/` | Mi rango y mis estadísticas |
+| `GET clasificacion/jugadores/<usuario>/` | El perfil: rango, mejor liga, estadísticas y las últimas 20 partidas |
+| `GET clasificacion/partidas/<código>/` | Cómo me fue en esa partida: puesto, cambio de LP y rango antes y después |
+
+Es **el primer listado público de nombres de usuario** del servidor: antes no había forma de
+ver las cuentas de otros (ver [[Servidor de cuentas]]). Pide sesión, como todo.
+
+## En la app (solo en línea)
+
+- **El inicio en línea** suma la opción **"Clasificación"** (`vista_sin_sala.dart`).
+- **`PantallaClasificacion`:** "Tu rango" arriba (o qué falta para entrar), y una fila por
+  jugador: el puesto, su **emblema**, su nombre, "Oro II · 45 LP", su % de victorias y sus
+  partidas. Mi fila va resaltada. Al tocar a uno se abre su perfil. El botón de actualizar
+  vuelve a pedirla; sin conexión lo dice y deja "Intentar de nuevo".
+- **`PantallaPerfilDeJugador`:** el emblema grande, el rango, la barra de LP (de 0 a 100),
+  partidas, victorias y % ganadas, la mejor liga y **"Últimas partidas"**: la fecha, el puesto
+  ("1.º de 4"), el mapa, si se rindió y **+18 LP** o **−12 LP** ("Clasificación" mientras se
+  clasifica). "Mi cuenta" suma **"Ver mi perfil"**.
+- **El emblema** (`EmblemaDeRango`) es un escudo dibujado, del color de su liga, con el número
+  de su división; una estrella en Maestro y un trofeo en Retador; gris con "?" en clasificación.
+  Está dibujado aquí: no son las imágenes de Riot. Colores: Bronce cobre, Plata gris azulado,
+  Oro amarillo de ficha, Platino verde agua, Diamante celeste, Maestro morado, Retador dorado
+  con borde azul.
+- **El cliente** (`lib/clasificacion/cliente_clasificacion.dart`) sigue el patrón de
+  `ClienteSalasHttp`: una interfaz (`ClienteClasificacion`), la HTTP sobre `ClienteCuentas` y
+  el token de la sesión, y una respuesta con otra forma es una "respuesta rara".
+
+## Lo que queda por decidir
+
+- Temporadas y pérdida de LP por inactividad.
+- Salas "amistosas" y "clasificatorias" (hoy toda sala del servidor cuenta).
+- Un mínimo de jugadores distinto de 2.
+- Cómo evitar los acuerdos entre jugadores (dos cuentas que se pasan las partidas).
+- Si "el anfitrión se fue" debe contar igual para quien se queda.
+
+## Pruebas
+
+- **Servidor** (`clasificacion/tests/`, 53): las ligas y los LP (puntos por puesto con 2 a 6
+  y con empates, el ajuste por MMR, subir, bajar, el colchón, Maestro y Retador), el rating
+  (clasificación, quien se fue cuenta como último, cuentas borradas) y **una simulación de 250
+  partidas con jugadores de habilidad fija** que deja la tabla en el orden real, y la API.
+  Y `salas/tests/test_resumenes.py`: el resumen de cada partida, una sola vez.
+- **App:** el cliente y los modelos (`test/clasificacion/`), el emblema, y las pantallas con un
+  cliente falso (`ClasificacionFalsa`), en los 5 tamaños.
