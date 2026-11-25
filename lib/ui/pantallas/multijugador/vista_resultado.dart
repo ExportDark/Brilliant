@@ -6,6 +6,7 @@ import '../../tema.dart';
 import '../../widgets/piezas.dart';
 import 'marcador.dart';
 import 'detalle_del_tablero.dart';
+import 'tarjeta_clasificatoria.dart';
 import 'textos_multijugador.dart';
 
 /// El final de la partida: quién ganó y por qué terminó, y el ranking con los puntos y el
@@ -14,7 +15,10 @@ import 'textos_multijugador.dart';
 class VistaResultado extends StatelessWidget {
   final VistaDeSala sala;
 
-  const VistaResultado({super.key, required this.sala});
+  /// Si es una partida del servidor: lleva la tarjeta de cuántos LP ganó o perdió quien mira.
+  final bool clasificatoria;
+
+  const VistaResultado({super.key, required this.sala, this.clasificatoria = false});
 
   @override
   Widget build(BuildContext context) {
@@ -83,6 +87,14 @@ class VistaResultado extends StatelessWidget {
             ],
           ),
         ),
+        if (clasificatoria) ...[
+          const SizedBox(height: 20),
+          TarjetaClasificatoria(
+            key: ValueKey('clasificatoria-${sala.codigo}'),
+            codigo: sala.codigo,
+            usuario: sala.yo.usuario,
+          ),
+        ],
         const SizedBox(height: 20),
         TarjetaDeSeccion(
           titulo: 'Puntos',

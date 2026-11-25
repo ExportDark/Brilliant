@@ -371,7 +371,12 @@ class _Cuerpo extends StatelessWidget {
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  VistaResultado(sala: sala),
+                  VistaResultado(
+                    sala: sala,
+                    // Solo el multijugador del servidor cuenta para la clasificación: es el
+                    // inicio en línea. Contra bots y en la WiFi, no.
+                    clasificatoria: SalidaDelMultijugador.de(context)?.esInicio ?? false,
+                  ),
                   const SizedBox(height: 16),
                   if (SalidaDelMultijugador.de(context)?.jugarOtraVez case final otraVez?) ...[
                     PiezaPresionable(

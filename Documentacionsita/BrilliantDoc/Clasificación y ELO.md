@@ -120,6 +120,22 @@ ver las cuentas de otros (ver [[Servidor de cuentas]]). Pide sesión, como todo.
   `ClienteSalasHttp`: una interfaz (`ClienteClasificacion`), la HTTP sobre `ClienteCuentas` y
   el token de la sesión, y una respuesta con otra forma es una "respuesta rara".
 
+## La tarjeta "Clasificatoria" del resultado (2026-11-24)
+
+Al terminar una partida **del servidor**, el resultado suma una tarjeta con lo que le pasó a
+tu rango (`tarjeta_clasificatoria.dart`):
+
+- **"+18 LP"** o **"−12 LP"** y en qué rango quedaste ("Oro II · 45 LP");
+- **"¡Subiste a Oro I!"** o **"Bajaste a Plata I"** si cambiaste de división;
+- **"Partida de clasificación 3 de 5"**, y con la quinta, la liga en que entraste.
+
+Se pide `clasificacion/partidas/<código>/`. El servidor guarda la partida al contestar el
+pedido que la termina, así que a veces todavía no está: se reintenta dos veces, con unos
+segundos entre cada una, y si nunca aparece la tarjeta se va sin estorbar y el resultado se ve
+igual. `PantallaMultijugador` recibe `clasificatoria: true` **solo desde el inicio en línea**
+(`PantallaInicioEnLinea`): contra bots y en la WiFi no hay tarjeta, porque nada de eso le
+habla al servidor.
+
 ## Lo que queda por decidir
 
 - Temporadas y pérdida de LP por inactividad.
@@ -136,4 +152,8 @@ ver las cuentas de otros (ver [[Servidor de cuentas]]). Pide sesión, como todo.
   partidas con jugadores de habilidad fija** que deja la tabla en el orden real, y la API.
   Y `salas/tests/test_resumenes.py`: el resumen de cada partida, una sola vez.
 - **App:** el cliente y los modelos (`test/clasificacion/`), el emblema, y las pantallas con un
-  cliente falso (`ClasificacionFalsa`), en los 5 tamaños.
+  cliente falso (`ClasificacionFalsa`), en los 5 tamaños. La tarjeta del resultado: sube,
+  baja, clasificación, el reintento y que fuera del inicio en línea no aparece
+  (`resultado/clasificatoria_test.dart`).
+- **Contra el servidor de verdad** (`multijugador/contra_el_servidor_test.dart`): dos cuentas
+  juegan una partida entera y después piden la partida, su perfil y la tabla.

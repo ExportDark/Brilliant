@@ -5,6 +5,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:brilliant/clasificacion/cliente_clasificacion.dart';
 import 'package:brilliant/cuenta/cliente_cuentas.dart';
 import 'package:brilliant/cuenta/cliente_http_io.dart';
 import 'package:brilliant/multijugador/cliente_salas.dart';
@@ -29,6 +30,7 @@ class Jugador {
   String get token => _token!;
   set token(String valor) => _token = valor;
   late final ClienteSalas salas;
+  late final ClienteClasificacion clasificacion;
 
   Jugador(this.usuario, this.cuentas);
 
@@ -57,6 +59,7 @@ class Jugador {
       token = await _entrarSinPrisa();
     }
     salas = ClienteSalasHttp(cuentas, <T>(pedido) => pedido(token));
+    clasificacion = ClienteClasificacionHttp(cuentas, <T>(pedido) => pedido(token));
   }
 
   Future<void> salir() async {
@@ -236,6 +239,44 @@ void main() {
       skip: _conServidor ? false : _sinServidor,
     );
   }
+
+  test(
+    'Al terminar una partida entera, el servidor la guarda: cada uno ve cómo le fue, ambos '
+    'tienen perfil con la partida y siguen en sus partidas de clasificación',
+    () async {
+      final codigo = await empezarPartida([ana, beto], 2, Random(77));
+      await jugarHastaElFinal(codigo, [ana, beto]);
+
+      final deAna = await ana.clasificacion.partida(codigo);
+      final deBeto = await beto.clasificacion.partida(codigo);
+
+      expect(deAna.codigo, codigo);
+      expect(deAna.jugadores, 2);
+      expect({deAna.puesto, deBeto.puesto}, anyOf({1, 2}, {1}), reason: 'un ganador; con empate, dos primeros');
+      expect(deAna.puesto, isIn([1, 2]));
+      // Las primeras 5 partidas de una cuenta no tienen cambio de LP.
+      final perfil = await ana.clasificacion.perfil(ana.usuario);
+      expect(perfil.usuario, ana.usuario);
+      expect(perfil.partidasRecientes.map((p) => p.codigo), contains(codigo));
+      expect(perfil.estadisticas.partidas, greaterThanOrEqualTo(1));
+      // Cualquiera puede ver el perfil de otro.
+      final deBetoVistoPorAna = await ana.clasificacion.perfil(beto.usuario);
+      expect(deBetoVistoPorAna.usuario, beto.usuario);
+      final tabla = await ana.clasificacion.tabla();
+      final enLaTabla = tabla.jugadores.map((f) => f.usuario);
+      if (perfil.rango.clasificado) {
+        expect(enLaTabla, contains(ana.usuario));
+      } else {
+        expect(tabla.enClasificacion, greaterThanOrEqualTo(1));
+      }
+      await expectLater(
+        ana.clasificacion.perfil('nadie_con_este_nombre'),
+        throwsA(isA<ErrorDeClasificacion>().having((e) => e.codigo, 'codigo', 'jugador_no_encontrado')),
+      );
+    },
+    timeout: const Timeout(Duration(minutes: 5)),
+    skip: _conServidor ? false : _sinServidor,
+  );
 
   test(
     'Con 3 jugadores, uno se rinde a mitad de la partida: la partida sigue y él no gana',

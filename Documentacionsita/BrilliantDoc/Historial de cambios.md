@@ -17,7 +17,10 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
   cuánto se gana o se pierde, y un colchón después de subir. Sin series de ascenso.
 - **La app** (solo en línea): "Clasificación" en el inicio, con la tabla de todos y su
   emblema, y el **perfil de cada jugador** con sus últimas partidas y sus LP; "Ver mi perfil"
-  en "Mi cuenta".
+  en "Mi cuenta" (app `7ad4d86`).
+- **El resultado en línea** suma la tarjeta "Clasificatoria": los LP ganados o perdidos, si
+  subiste o bajaste de división y "clasificación 3 de 5". Ver [[Clasificación y ELO]].
+- **Antes, el mismo día:** "Contra bots" en una sola pantalla (`a69717b`).
 
 ## 2026-11-21 — "Contra bots" en una sola pantalla
 
