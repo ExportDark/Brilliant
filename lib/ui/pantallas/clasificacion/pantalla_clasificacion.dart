@@ -137,6 +137,9 @@ class _PantallaClasificacionState extends State<PantallaClasificacion> {
   }
 }
 
+/// El amarillo de ficha suave, pero opaco: la sombra de la pieza no debe verse a través.
+final Color _fichaClara = Color.alphaBlend(Paleta.ficha.withValues(alpha: 0.35), Paleta.cartonClaro);
+
 /// Mi lugar: mi fila si ya estoy en la tabla, o qué me falta para entrar.
 class _TuRango extends StatelessWidget {
   final TablaDeClasificacion tabla;
@@ -152,7 +155,7 @@ class _TuRango extends StatelessWidget {
     return Container(
       key: const ValueKey('tu-rango'),
       padding: const EdgeInsets.all(14),
-      decoration: decoracionDePieza(color: Paleta.ficha.withValues(alpha: 0.35), radio: 16),
+      decoration: decoracionDePieza(color: _fichaClara, radio: 16),
       child: mia == null
           ? Text(
               'Todavía no tienes rango. Juega 5 partidas en línea para clasificarte.',
@@ -198,7 +201,7 @@ class _Fila extends StatelessWidget {
     final estadisticas = fila.estadisticas;
 
     return Material(
-      color: esMia ? Paleta.ficha.withValues(alpha: 0.3) : Paleta.cartonClaro,
+      color: esMia ? _fichaClara : Paleta.cartonClaro,
       shape: forma,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
