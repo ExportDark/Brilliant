@@ -103,12 +103,48 @@ class FilaDeClasificacion {
   );
 }
 
-/// La tabla: los clasificados en orden, y cuántos siguen en sus partidas de clasificación.
+/// La temporada en curso: un periodo de la clasificación que cierra a mano quien administra el
+/// servidor. Un servidor de antes de las temporadas no la manda: queda en `null`.
+class TemporadaActual {
+  final int numero;
+  final DateTime empezo;
+
+  const TemporadaActual({required this.numero, required this.empezo});
+
+  static TemporadaActual? desdeJson(Object? json) => json is Map<String, dynamic>
+      ? TemporadaActual(numero: json['numero'] as int, empezo: DateTime.parse(json['empezo'] as String))
+      : null;
+}
+
+/// Alguien que sigue en sus partidas de clasificación, y cuántas de 5 lleva.
+class JugadorEnClasificacion {
+  final String usuario;
+  final int jugadas;
+
+  const JugadorEnClasificacion({required this.usuario, required this.jugadas});
+
+  factory JugadorEnClasificacion.desdeJson(Map<String, dynamic> json) => JugadorEnClasificacion(
+    usuario: json['usuario'] as String,
+    jugadas: json['jugadas_de_clasificacion'] as int,
+  );
+}
+
+/// La tabla: los clasificados en orden, y quiénes siguen en sus partidas de clasificación.
 class TablaDeClasificacion {
   final List<FilaDeClasificacion> jugadores;
   final int enClasificacion;
 
-  const TablaDeClasificacion({required this.jugadores, required this.enClasificacion});
+  /// Quiénes son los que siguen en clasificación (con cuántas llevan). Vacía si el servidor
+  /// no la manda.
+  final List<JugadorEnClasificacion> clasificandose;
+  final TemporadaActual? temporada;
+
+  const TablaDeClasificacion({
+    required this.jugadores,
+    required this.enClasificacion,
+    this.clasificandose = const [],
+    this.temporada,
+  });
 
   factory TablaDeClasificacion.desdeJson(Map<String, dynamic> json) => TablaDeClasificacion(
     jugadores: [
@@ -116,6 +152,11 @@ class TablaDeClasificacion {
         FilaDeClasificacion.desdeJson(fila as Map<String, dynamic>),
     ],
     enClasificacion: json['en_clasificacion'] as int,
+    clasificandose: [
+      for (final c in (json['clasificandose'] as List<dynamic>?) ?? const [])
+        JugadorEnClasificacion.desdeJson(c as Map<String, dynamic>),
+    ],
+    temporada: TemporadaActual.desdeJson(json['temporada']),
   );
 }
 
@@ -134,6 +175,10 @@ class PartidaDeJugador {
   final RangoDeJugador? rangoAntes;
   final RangoDeJugador? rangoDespues;
 
+  /// Terminó por abandono antes de la ronda 3: a quien se quedó no se le toca nada; quien se
+  /// fue pierde LP igual.
+  final bool anulada;
+
   const PartidaDeJugador({
     required this.codigo,
     required this.terminada,
@@ -146,6 +191,7 @@ class PartidaDeJugador {
     this.cambio,
     this.rangoAntes,
     this.rangoDespues,
+    this.anulada = false,
   });
 
   /// Si subió de división o de liga con esta partida.
@@ -179,8 +225,34 @@ class PartidaDeJugador {
       cambio: json['cambio'] as int?,
       rangoAntes: rango(json['rango_antes']),
       rangoDespues: rango(json['rango_despues']),
+      anulada: json['anulada'] as bool? ?? false,
     );
   }
+}
+
+/// Cómo quedó un jugador en una temporada que ya terminó.
+class TemporadaPasada {
+  final int temporada;
+  final RangoDeJugador rango;
+  final String? mejorLiga;
+  final int partidas;
+  final int victorias;
+
+  const TemporadaPasada({
+    required this.temporada,
+    required this.rango,
+    required this.mejorLiga,
+    required this.partidas,
+    required this.victorias,
+  });
+
+  factory TemporadaPasada.desdeJson(Map<String, dynamic> json) => TemporadaPasada(
+    temporada: json['temporada'] as int,
+    rango: RangoDeJugador.desdeJson(json['rango'] as Map<String, dynamic>),
+    mejorLiga: json['mejor_liga'] as String?,
+    partidas: json['partidas'] as int,
+    victorias: json['victorias'] as int,
+  );
 }
 
 /// El perfil de un jugador: su rango, su mejor liga, sus estadísticas y sus últimas partidas.
@@ -190,6 +262,10 @@ class PerfilDeJugador {
   final String? mejorLiga;
   final Estadisticas estadisticas;
   final List<PartidaDeJugador> partidasRecientes;
+  final TemporadaActual? temporada;
+
+  /// Cómo quedó en las temporadas que ya terminaron, la más nueva primero.
+  final List<TemporadaPasada> temporadasPasadas;
 
   const PerfilDeJugador({
     required this.usuario,
@@ -197,6 +273,8 @@ class PerfilDeJugador {
     required this.mejorLiga,
     required this.estadisticas,
     required this.partidasRecientes,
+    this.temporada,
+    this.temporadasPasadas = const [],
   });
 
   factory PerfilDeJugador.desdeJson(Map<String, dynamic> json) => PerfilDeJugador(
@@ -207,6 +285,11 @@ class PerfilDeJugador {
     partidasRecientes: [
       for (final p in json['partidas_recientes'] as List<dynamic>)
         PartidaDeJugador.desdeJson(p as Map<String, dynamic>),
+    ],
+    temporada: TemporadaActual.desdeJson(json['temporada']),
+    temporadasPasadas: [
+      for (final t in (json['temporadas_pasadas'] as List<dynamic>?) ?? const [])
+        TemporadaPasada.desdeJson(t as Map<String, dynamic>),
     ],
   );
 }

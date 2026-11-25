@@ -7,6 +7,20 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
 
 ---
 
+## 2026-11-25 — Buscar partida, temporadas y partidas anuladas
+
+- **"Buscar partida"** (servidor y app): una cola como la del LoL. Junta de 2 a 4 jugadores
+  de MMR parecido (busca de 4 y baja a 3 y a 2 con la espera), propone la partida con 15 s para
+  **aceptar o rechazar** y arma una sala sin anfitrión. **Solo la cola da LP**: las salas con
+  código son amistosas. Ver [[Buscar partida]] (servidor `ee99aba`).
+- **Temporadas** (servidor `3ae4051`): `manage.py nueva_temporada` guarda la foto de cada
+  cuenta y reinicia los rangos a medias; el perfil trae las temporadas pasadas. Retador pide
+  haber jugado en los últimos 14 días.
+- **Partidas anuladas** (servidor `98e9cd5`): si termina por abandono antes de la ronda 3, quien
+  se fue pierde LP y los demás no cambian. La tarjeta del resultado lo dice.
+- `tool/probar_todo.sh` aplica las migraciones al levantar su servidor y limpia las cuentas
+  `prueba_*` (`manage.py limpiar_pruebas`) antes y después de las pruebas contra el servidor.
+
 ## 2026-11-24 — La clasificación y el ELO
 
 - **El servidor guarda cada partida en línea** (servidor): el puesto de cada uno (los que se

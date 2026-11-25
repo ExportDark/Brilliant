@@ -5,7 +5,7 @@ El rating de los jugadores del servidor, sus rangos (al estilo del League of Leg
 corre en el celular (contra bots, en la WiFi) no se puede comprobar y nunca le habla al
 servidor (ver [[Modos de juego]]). Construido el 2026-11-24.
 
-Ver también: [[Modos de juego]] · [[Multijugador]] · [[Servidor de cuentas]] · [[Pruebas]]
+Ver también: [[Buscar partida]] · [[Modos de juego]] · [[Multijugador]] · [[Servidor de cuentas]] · [[Pruebas]]
 
 ## Qué sistema de rating se eligió, y por qué
 
@@ -31,9 +31,10 @@ del LoL](https://wiki.leagueoflegends.com/en-us/Rank_(League_of_Legends)) y las
 
 ## Qué partida cuenta, y el puesto de cada uno
 
-- Cuenta **toda sala del servidor que pasó del lobby** (`empezar`) con 2 o más jugadores, sea
-  cual sea su motivo de fin. **No** cuenta `sala_cerrada` (el anfitrión se fue del lobby: no
-  hubo partida). **Irse durante el reparto sí cuenta.**
+- Cuenta **solo la partida que armó [[Buscar partida|la cola]]** (desde el 2026-11-25), con 2
+  o más jugadores y sea cual sea su motivo de fin. **Las salas con código son amistosas**: se
+  juegan igual pero no tocan el rango ni se guardan. Así nadie elige contra quién sube. **Irse
+  durante el reparto sí cuenta.**
 - **Puesto:** primero los que siguen jugando, por puntos y después por primeros puestos (los
   empatados comparten puesto). Detrás, **los que se rindieron o desconectaron**: el que se
   fue antes queda más abajo. Así nadie se va para no perder LP. Antes de esto el servidor no
@@ -64,7 +65,34 @@ llegaron en 2019: no hay. No hay series de ascenso.
   Maestro, donde los LP no tienen tope).
 - **Bajar:** con menos de 0, a la división anterior con 75 LP. **Después de subir hay 3
   partidas de colchón** en que se queda en 0 en vez de bajar. En Bronce V no se baja más.
-- **Por ahora no hay** temporadas ni pérdida de LP por inactividad.
+- **No hay pérdida de LP por inactividad.** Con temporadas y pocos jugadores castiga de más;
+  en su lugar, **Retador pide haber jugado en los últimos 14 días**.
+
+## Temporadas (2026-11-25)
+
+Las cierra **a mano** quien administra el servidor: `manage.py nueva_temporada`, con el
+servidor encendido o apagado. Hace todo en una transacción:
+
+- guarda cómo quedó cada cuenta (`TemporadaJugada`: liga, LP, si era Retador, partidas,
+  victorias y mejor liga), que sale en su perfil como **"Temporadas pasadas"**;
+- **reinicio suave**, como el LoL: la habilidad `mu` se queda en la mitad del camino a 25 y la
+  duda `sigma` vuelve a ser al menos 5, así que las 5 partidas de clasificación ubican a cada
+  uno cerca de donde estaba (y un poco más abajo si estaba muy arriba);
+- cada cuenta vuelve a jugar sus **5 de clasificación** (0 LP, sin colchón; las partidas y las
+  victorias de la temporada, en 0);
+- abre la temporada siguiente. Cada partida guarda en qué temporada se jugó; la **Temporada 1** es
+  todo lo anterior.
+
+La tabla, "mi rango" y el perfil dicen en qué temporada estamos.
+
+## Partidas anuladas
+
+Como el *remake* del LoL: si la partida termina **por abandono antes de la ronda 3**
+(`ultimo_jugador` o `todos_se_fueron`), **quien se fue pierde LP igual** (como último) y **a los
+que se quedaron no se les toca nada** (queda su participación con cambio 0). Así nadie le regala
+LP a otro rindiéndose apenas empieza. En la tarjeta del resultado: "Partida anulada: alguien se
+fue al empezar" para quien se quedó, y "Te fuiste al empezar la partida" con su −LP para quien
+se fue. El historial del perfil las marca.
 
 El código está en `Brilliant-servidor/clasificacion/` (`ligas.py`, Python puro y probado
 aparte; `rating.py`; `guardado.py`; `views.py`).
@@ -92,9 +120,9 @@ historial.
 
 | Ruta | Qué devuelve |
 |---|---|
-| `GET clasificacion/` | Los clasificados, del rango más alto al más bajo (hasta 200), y cuántos siguen en clasificación |
-| `GET clasificacion/yo/` | Mi rango y mis estadísticas |
-| `GET clasificacion/jugadores/<usuario>/` | El perfil: rango, mejor liga, estadísticas y las últimas 20 partidas |
+| `GET clasificacion/` | La temporada, los clasificados, del rango más alto al más bajo (hasta 200), y quiénes siguen en clasificación (con cuántas llevan) |
+| `GET clasificacion/yo/` | La temporada, mi rango y mis estadísticas |
+| `GET clasificacion/jugadores/<usuario>/` | El perfil: rango, mejor liga, estadísticas, las últimas 20 partidas y las temporadas pasadas |
 | `GET clasificacion/partidas/<código>/` | Cómo me fue en esa partida: puesto, cambio de LP y rango antes y después |
 
 Es **el primer listado público de nombres de usuario** del servidor: antes no había forma de
@@ -122,7 +150,7 @@ ver las cuentas de otros (ver [[Servidor de cuentas]]). Pide sesión, como todo.
 
 ## La tarjeta "Clasificatoria" del resultado (2026-11-24)
 
-Al terminar una partida **del servidor**, el resultado suma una tarjeta con lo que le pasó a
+Al terminar una partida **de la cola**, el resultado suma una tarjeta con lo que le pasó a
 tu rango (`tarjeta_clasificatoria.dart`):
 
 - **"+18 LP"** o **"−12 LP"** y en qué rango quedaste ("Oro II · 45 LP");
@@ -132,21 +160,32 @@ tu rango (`tarjeta_clasificatoria.dart`):
 Se pide `clasificacion/partidas/<código>/`. El servidor guarda la partida al contestar el
 pedido que la termina, así que a veces todavía no está: se reintenta dos veces, con unos
 segundos entre cada una, y si nunca aparece la tarjeta se va sin estorbar y el resultado se ve
-igual. `PantallaMultijugador` recibe `clasificatoria: true` **solo desde el inicio en línea**
-(`PantallaInicioEnLinea`): contra bots y en la WiFi no hay tarjeta, porque nada de eso le
-habla al servidor.
+igual. `PantallaInicioEnLinea` recuerda el código de la sala que armó la cola
+(`SalidaDelMultijugador.codigoDeCola`): **solo esa partida** lleva la tarjeta. En una sala con
+código sale "Partida amistosa: las salas con código no cuentan para tu rango"; contra bots y en
+la WiFi, nada, porque no le hablan al servidor.
+
+## La revisión del 2026-11-25
+
+Con el diseño en la mano: se **mantienen** OpenSkill, la escalera de 25 divisiones más Maestro y
+Retador, las 5 de clasificación con tope en Platino I, los LP por puesto con el ajuste por MMR,
+el colchón y que quien se va cuente como último. Lo que **cambió**: las temporadas (antes no
+había), la pérdida por inactividad **se descartó** (Retador pide actividad), la cola reemplaza a
+"toda sala cuenta" (y con eso quedaron resueltos "salas amistosas o clasificatorias", "el
+anfitrión se fue" y "un mínimo de jugadores"), y las partidas anuladas cierran el hueco de
+regalar LP rindiéndose al empezar.
 
 ## Lo que queda por decidir
 
-- Temporadas y pérdida de LP por inactividad.
-- Salas "amistosas" y "clasificatorias" (hoy toda sala del servidor cuenta).
-- Un mínimo de jugadores distinto de 2.
-- Cómo evitar los acuerdos entre jugadores (dos cuentas que se pasan las partidas).
-- Si "el anfitrión se fue" debe contar igual para quien se queda.
+- Cómo evitar los acuerdos entre jugadores: la cola ya no deja elegir rival, pero dos amigos
+  que buscan a la vez pueden caer juntos.
+- Elegir entre duelo y todos contra todos (hoy la cola decide el tamaño).
+- Una temporada que se cierre sola por fecha (hoy es a mano).
 
 ## Pruebas
 
-- **Servidor** (`clasificacion/tests/`, 53): las ligas y los LP (puntos por puesto con 2 a 6
+- **Servidor** (`clasificacion/tests/`, 78; las temporadas, las anuladas y el comando
+  `limpiar_pruebas` suman 25): las ligas y los LP (puntos por puesto con 2 a 6
   y con empates, el ajuste por MMR, subir, bajar, el colchón, Maestro y Retador), el rating
   (clasificación, quien se fue cuenta como último, cuentas borradas) y **una simulación de 250
   partidas con jugadores de habilidad fija** que deja la tabla en el orden real, y la API.
@@ -155,5 +194,7 @@ habla al servidor.
   cliente falso (`ClasificacionFalsa`), en los 5 tamaños. La tarjeta del resultado: sube,
   baja, clasificación, el reintento y que fuera del inicio en línea no aparece
   (`resultado/clasificatoria_test.dart`).
-- **Contra el servidor de verdad** (`multijugador/contra_el_servidor_test.dart`): dos cuentas
-  juegan una partida entera y después piden la partida, su perfil y la tabla.
+- **Contra el servidor de verdad** (`multijugador/contra_el_servidor_test.dart`): cuatro cuentas
+  buscan partida, aceptan, juegan una entera y después piden la partida, su perfil y la tabla; y
+  una sala con código no deja nada. Las cuentas `prueba_*` se limpian con `manage.py
+  limpiar_pruebas` (lo corre `tool/probar_todo.sh` antes y después).

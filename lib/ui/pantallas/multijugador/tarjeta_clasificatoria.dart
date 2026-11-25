@@ -62,7 +62,7 @@ class _TarjetaClasificatoriaState extends State<TarjetaClasificatoria> {
     try {
       final partida = await cliente.partida(widget.codigo);
       int? jugadas;
-      if (partida.cambio == null && partida.rangoDespues == null) {
+      if (partida.cambio == null && partida.rangoDespues == null && !partida.anulada) {
         // Una de las 5 de clasificación: el perfil dice cuántas lleva (esta fue la última).
         final perfil = await cliente.perfil(widget.usuario);
         jugadas = perfil.rango.jugadasDeClasificacion;
@@ -124,7 +124,17 @@ class _Contenido extends StatelessWidget {
     final String titular;
     final String detalle;
     final Color color;
-    if (cambio != null && despues != null) {
+    if (partida.anulada) {
+      // Terminó por abandono antes de la ronda 3: a quien se quedó no se le toca nada.
+      final meFui = partida.estado != 'activo';
+      titular = meFui && cambio != null && cambio != 0 ? cambioDeLp(partida) : meFui ? 'Clasificación' : 'Partida anulada';
+      detalle = meFui
+          ? 'Te fuiste al empezar la partida.'
+          : cambio == null
+          ? 'Alguien se fue al empezar: esta partida no cuenta para tu clasificación.'
+          : 'Alguien se fue al empezar: no ganas ni pierdes LP.';
+      color = meFui ? Paleta.peligro : Paleta.tintaSuave;
+    } else if (cambio != null && despues != null) {
       titular = cambioDeLp(partida);
       detalle = partida.subio
           ? '¡Subiste a ${despues.nombre}!'
@@ -173,6 +183,24 @@ class _Contenido extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Una sala con código del servidor: se juega igual, pero no toca el rango.
+class TarjetaAmistosa extends StatelessWidget {
+  const TarjetaAmistosa({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = Theme.of(context).textTheme;
+    return TarjetaDeSeccion(
+      key: const ValueKey('tarjeta-amistosa'),
+      titulo: 'Partida amistosa',
+      child: Text(
+        'Las salas con código no cuentan para tu rango. Para subir de liga, usa "Buscar partida".',
+        style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
       ),
     );
   }

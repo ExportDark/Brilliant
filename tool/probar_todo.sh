@@ -6,7 +6,8 @@
 # 1. Las del servidor (pytest), en la carpeta hermana ../Brilliant-servidor.
 # 2. Levanta el servidor (si ya hay uno en el puerto 8443, usa ese y no lo apaga).
 # 3. Las de la app (flutter test).
-# 4. Las que juegan contra el servidor de verdad (CON_SERVIDOR): cuentas y multijugador.
+# 4. Las que juegan contra el servidor de verdad (CON_SERVIDOR): cuentas y multijugador (con
+#    `manage.py limpiar_pruebas` antes y después, para no dejar rangos de prueba en la tabla).
 # 5. Apaga el servidor que levantó y dice qué pasó con cada paso.
 #
 # Termina con 0 si todo pasó. Las del paso 4 son las que nadie corría: una quedó vieja
@@ -71,13 +72,22 @@ apagar() {
 }
 trap apagar EXIT
 
+# Las pruebas contra el servidor de verdad usan cuentas prueba_*: se borra su clasificación
+# antes (para que el MMR viejo no impida que la cola las junte) y después (para que no
+# ensucien la tabla del servidor de uso diario).
+limpiar_pruebas() {
+  (cd "$SERVIDOR" && SKIP_CYTHON=1 "$PYTHON" manage.py limpiar_pruebas) || true
+}
+
 cd "$APP" || exit 1
 paso "App: flutter test" "$FLUTTER" test
 paso "App contra el servidor: cuentas" "$FLUTTER" test --dart-define=CON_SERVIDOR=true \
   test/cuenta/contra_el_servidor_test.dart
+limpiar_pruebas
 paso "App contra el servidor: multijugador" "$FLUTTER" test --dart-define=CON_SERVIDOR=true \
   test/multijugador/contra_el_servidor_test.dart
 
+limpiar_pruebas
 apagar
 echo
 echo "=== Resumen"

@@ -52,6 +52,8 @@ README del servidor):
 Los errores vienen en español y por campo, como `{"password": [...]}`, o en
 `non_field_errors` cuando no son de un campo. La app los muestra tal cual.
 
+**Desde el 2026-11-25** también hay `/cola/` (buscar partida; ver [[Buscar partida]]).
+
 **Desde el 2026-11-24** también hay `/clasificacion/` (la tabla, el perfil y el rango de los
 jugadores; ver [[Clasificación y ELO]]). Es **el primer listado público de nombres de
 usuario**: hasta entonces no había forma de ver las cuentas de otros (las pruebas de

@@ -16,6 +16,7 @@ import 'cuenta/sesion_bloc.dart';
 import 'cuenta/sesion_event.dart';
 import 'cuenta/sesion_state.dart';
 import 'multijugador/bots/conductor_de_bots.dart';
+import 'multijugador/cliente_cola.dart';
 import 'multijugador/cliente_salas.dart';
 import 'ui/pantallas/puerta_de_sesion.dart';
 import 'ui/tema.dart';
@@ -77,6 +78,10 @@ class BrilliantApp extends StatefulWidget {
   /// tests pasan una falsa.
   final ClienteClasificacion? clasificacion;
 
+  /// Con qué se habla para buscar partida (la cola). Sin él, con el servidor de cuentas; los
+  /// tests pasan una falsa.
+  final ClienteCola? cola;
+
   const BrilliantApp({
     super.key,
     required this.cuentas,
@@ -88,6 +93,7 @@ class BrilliantApp extends StatefulWidget {
     this.salas,
     this.pensarDeLosBots,
     this.clasificacion,
+    this.cola,
   });
 
   @override
@@ -101,6 +107,7 @@ class _BrilliantAppState extends State<BrilliantApp> {
   late final SesionBloc _sesion;
   late final ClienteSalas _salas;
   late final ClienteClasificacion _clasificacion;
+  late final ClienteCola _cola;
   late final _pensamiento = PensamientoDeLosBots(widget.pensarDeLosBots ?? pensarAhora);
   late final AppLifecycleListener _ciclo;
   StreamSubscription<Object?>? _red;
@@ -123,6 +130,7 @@ class _BrilliantAppState extends State<BrilliantApp> {
     _salas = widget.salas ?? ClienteSalasHttp(widget.cuentas, _sesion.conToken);
     _clasificacion =
         widget.clasificacion ?? ClienteClasificacionHttp(widget.cuentas, _sesion.conToken);
+    _cola = widget.cola ?? ClienteColaHttp(widget.cuentas, _sesion.conToken);
 
     // Al volver a la app (por ejemplo, después de cambiar de WiFi en los
     // ajustes) y al cambiar la red, el servidor puede estar en otra parte.
@@ -172,6 +180,7 @@ class _BrilliantAppState extends State<BrilliantApp> {
       providers: [
         RepositoryProvider<ClienteSalas>.value(value: _salas),
         RepositoryProvider<ClienteClasificacion>.value(value: _clasificacion),
+        RepositoryProvider<ClienteCola>.value(value: _cola),
         RepositoryProvider<PensamientoDeLosBots>.value(value: _pensamiento),
       ],
       child: MultiBlocProvider(

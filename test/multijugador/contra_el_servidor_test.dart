@@ -8,7 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:brilliant/clasificacion/cliente_clasificacion.dart';
 import 'package:brilliant/cuenta/cliente_cuentas.dart';
 import 'package:brilliant/cuenta/cliente_http_io.dart';
+import 'package:brilliant/multijugador/cliente_cola.dart';
 import 'package:brilliant/multijugador/cliente_salas.dart';
+import 'package:brilliant/multijugador/cola.dart';
 import 'package:brilliant/multijugador/modelos.dart';
 
 import '../cuenta/ayudantes_cuenta.dart';
@@ -31,6 +33,7 @@ class Jugador {
   set token(String valor) => _token = valor;
   late final ClienteSalas salas;
   late final ClienteClasificacion clasificacion;
+  late final ClienteCola cola;
 
   Jugador(this.usuario, this.cuentas);
 
@@ -60,6 +63,7 @@ class Jugador {
     }
     salas = ClienteSalasHttp(cuentas, <T>(pedido) => pedido(token));
     clasificacion = ClienteClasificacionHttp(cuentas, <T>(pedido) => pedido(token));
+    cola = ClienteColaHttp(cuentas, <T>(pedido) => pedido(token));
   }
 
   Future<void> salir() async {
@@ -164,6 +168,35 @@ Future<String> empezarPartida(List<Jugador> jugadores, int nivel, Random azar) a
   return codigo;
 }
 
+/// Una partida que arma la cola con [jugadores] (4: la cola los junta de una vez si su MMR
+/// es parecido; si no, espera a que la ventana crezca), todos repartidos y en juego.
+Future<String> partidaDeLaCola(List<Jugador> jugadores, Random azar) async {
+  for (final jugador in jugadores) {
+    await jugador.cola.buscar();
+  }
+  final limite = DateTime.now().add(const Duration(minutes: 3));
+  while (true) {
+    final estados = [for (final j in jugadores) await j.cola.estado()];
+    if (estados.every((e) => e is ColaPropuesta)) break;
+    if (DateTime.now().isAfter(limite)) fail('La cola no armó la partida: $estados');
+    await Future<void>.delayed(const Duration(seconds: 1));
+  }
+  for (final jugador in jugadores) {
+    await jugador.cola.aceptar();
+  }
+  final lista = await jugadores.first.cola.estado();
+  expect(lista, isA<ColaLista>(), reason: 'todos aceptaron: la sala está lista');
+  final codigo = (lista as ColaLista).codigo;
+  for (final jugador in jugadores) {
+    expect((await jugador.cola.estado()), isA<ColaLista>());
+    final sala = (await jugador.salas.estado(codigo))!;
+    expect(sala.estado, EstadoDeSala.preparando, reason: 'la sala de la cola ya está en el reparto');
+    await jugador.repartir(sala, azar);
+  }
+  expect((await jugadores.first.salas.estado(codigo))!.estado, EstadoDeSala.jugando);
+  return codigo;
+}
+
 Future<ErrorDeSala> errorDe(Future<Object?> pedido) async {
   try {
     await pedido;
@@ -241,40 +274,68 @@ void main() {
   }
 
   test(
-    'Al terminar una partida entera, el servidor la guarda: cada uno ve cómo le fue, ambos '
-    'tienen perfil con la partida y siguen en sus partidas de clasificación',
+    'Una partida que arma la cola se guarda: cada uno ve cómo le fue, los perfiles tienen la '
+    'partida y siguen en sus partidas de clasificación',
     () async {
-      final codigo = await empezarPartida([ana, beto], 2, Random(77));
-      await jugarHastaElFinal(codigo, [ana, beto]);
+      final cuatro = [ana, beto, carla, dario];
+      final codigo = await partidaDeLaCola(cuatro, Random(77));
+      final final_ = await jugarHastaElFinal(codigo, cuatro);
+      expect(final_.estado, EstadoDeSala.terminada);
 
       final deAna = await ana.clasificacion.partida(codigo);
       final deBeto = await beto.clasificacion.partida(codigo);
-
       expect(deAna.codigo, codigo);
-      expect(deAna.jugadores, 2);
-      expect({deAna.puesto, deBeto.puesto}, anyOf({1, 2}, {1}), reason: 'un ganador; con empate, dos primeros');
-      expect(deAna.puesto, isIn([1, 2]));
-      // Las primeras 5 partidas de una cuenta no tienen cambio de LP.
+      expect(deAna.jugadores, 4);
+      expect(deAna.anulada, isFalse);
+      expect([deAna.puesto, deBeto.puesto], everyElement(inInclusiveRange(1, 4)));
+      // Las primeras 5 partidas de una cuenta no tienen cambio de LP (y si ya estaba clasificada, sí).
       final perfil = await ana.clasificacion.perfil(ana.usuario);
       expect(perfil.usuario, ana.usuario);
       expect(perfil.partidasRecientes.map((p) => p.codigo), contains(codigo));
       expect(perfil.estadisticas.partidas, greaterThanOrEqualTo(1));
+      expect(perfil.temporada, isNotNull, reason: 'el servidor tiene temporadas');
       // Cualquiera puede ver el perfil de otro.
       final deBetoVistoPorAna = await ana.clasificacion.perfil(beto.usuario);
       expect(deBetoVistoPorAna.usuario, beto.usuario);
       final tabla = await ana.clasificacion.tabla();
-      final enLaTabla = tabla.jugadores.map((f) => f.usuario);
-      if (perfil.rango.clasificado) {
-        expect(enLaTabla, contains(ana.usuario));
-      } else {
-        expect(tabla.enClasificacion, greaterThanOrEqualTo(1));
-      }
+      expect(tabla.enClasificacion + tabla.jugadores.length, greaterThanOrEqualTo(4));
+      expect(tabla.clasificandose.map((c) => c.usuario).followedBy(tabla.jugadores.map((f) => f.usuario)), contains(ana.usuario));
       await expectLater(
         ana.clasificacion.perfil('nadie_con_este_nombre'),
         throwsA(isA<ErrorDeClasificacion>().having((e) => e.codigo, 'codigo', 'jugador_no_encontrado')),
       );
     },
+    timeout: const Timeout(Duration(minutes: 8)),
+    skip: _conServidor ? false : _sinServidor,
+  );
+
+  test(
+    'Una sala con código es amistosa: se juega igual, pero no queda registrada para el rango',
+    () async {
+      final codigo = await empezarPartida([ana, beto], 2, Random(5));
+      await jugarHastaElFinal(codigo, [ana, beto]);
+
+      await expectLater(
+        ana.clasificacion.partida(codigo),
+        throwsA(isA<ErrorDeClasificacion>().having((e) => e.codigo, 'codigo', 'partida_no_encontrada')),
+      );
+    },
     timeout: const Timeout(Duration(minutes: 5)),
+    skip: _conServidor ? false : _sinServidor,
+  );
+
+  test(
+    'Buscar partida y cancelar: se entra a la cola y se sale, y no se puede crear una sala buscando',
+    () async {
+      expect(await ana.cola.buscar(), isA<ColaBuscando>());
+      expect(await ana.cola.estado(), isA<ColaBuscando>());
+      final error = await errorDe(ana.salas.crear());
+      expect(error.codigo, 'ya_estas_en_la_cola');
+
+      expect(await ana.cola.salir(), isA<ColaFuera>());
+      final sala = await ana.salas.crear();
+      await ana.salas.rendirse(sala.codigo);
+    },
     skip: _conServidor ? false : _sinServidor,
   );
 

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../clasificacion/ayudantes_clasificacion.dart';
+import '../../../../multijugador/ayudantes_cola.dart';
 import '../../../../multijugador/ayudantes_salas.dart';
 import '../../ayudantes_pantallas.dart';
 
@@ -28,8 +29,9 @@ PartidaDeJugador _partida({int? cambio, Map<String, dynamic>? antes, Map<String,
 /// Termina una partida en línea y deja que el resultado pida cómo le fue a "ana".
 Future<ClasificacionFalsa> _terminar(WidgetTester tester, ClasificacionFalsa falsa) async {
   final salas = SalasFalsas();
-  await abrirApp(tester, salas: salas, clasificacion: falsa);
-  await crearSala(tester, salas, _terminada);
+  final cola = ColaFalsa();
+  await abrirApp(tester, salas: salas, clasificacion: falsa, cola: cola);
+  await jugarUnaPartidaDeLaCola(tester, cola: cola, salas: salas, vista: _terminada);
   return falsa;
 }
 
@@ -142,8 +144,9 @@ void main() {
             despues: rangoJson('maestro', null, 15),
           );
         final salas = SalasFalsas();
-        await abrirApp(tester, salas: salas, clasificacion: falsa, tamano: tamano);
-        await crearSala(tester, salas, _terminada);
+        final cola = ColaFalsa();
+        await abrirApp(tester, salas: salas, clasificacion: falsa, tamano: tamano, cola: cola);
+        await jugarUnaPartidaDeLaCola(tester, cola: cola, salas: salas, vista: _terminada);
         expect(tester.takeException(), isNull, reason: 'cargando');
 
         await pasarSegundos(tester, 2);
@@ -164,5 +167,60 @@ void main() {
     expect(tarjeta, findsNothing);
     expect(find.text('Calculando tu rango…'), findsNothing);
     expect(find.text('¡Ganaste!'), findsOneWidget);
+  });
+
+  testWidgets('Una sala con código del servidor es amistosa: no cuenta, no pide nada y lo dice', (tester) async {
+    final falsa = ClasificacionFalsa();
+    final salas = SalasFalsas();
+    await abrirApp(tester, salas: salas, clasificacion: falsa);
+    await crearSala(tester, salas, _terminada);
+
+    expect(falsa.llamadas, isEmpty, reason: 'no se le pregunta nada a la clasificación');
+    expect(tarjeta, findsNothing);
+    expect(find.byKey(const ValueKey('tarjeta-amistosa')), findsOneWidget);
+    expect(find.text('Partida amistosa'), findsOneWidget);
+    expect(find.text('¡Ganaste!'), findsOneWidget);
+  });
+
+  group('Una partida anulada (alguien se fue antes de la ronda 3)', () {
+    PartidaDeJugador anulada({String estado = 'activo', int? cambio, Map<String, dynamic>? antes, Map<String, dynamic>? despues}) =>
+        PartidaDeJugador.desdeJson({
+          ...partidaJson(codigo: _codigo, estado: estado, cambio: cambio, antes: antes, despues: despues),
+          'anulada': true,
+        });
+
+    testWidgets('a quien se quedó no le cambia nada, y se lo dice', (tester) async {
+      final falsa = ClasificacionFalsa()
+        ..partidas[_codigo] = anulada(cambio: 0, antes: rangoJson('oro', 2, 40), despues: rangoJson('oro', 2, 40));
+
+      await _terminar(tester, falsa);
+
+      expect(_texto(tester, 'cambio-de-lp'), 'Partida anulada');
+      expect(_texto(tester, 'detalle-clasificatoria'), 'Alguien se fue al empezar: no ganas ni pierdes LP.');
+    });
+
+    testWidgets('en clasificación, dice que no cuenta', (tester) async {
+      final falsa = ClasificacionFalsa()..partidas[_codigo] = anulada();
+
+      await _terminar(tester, falsa);
+
+      expect(_texto(tester, 'cambio-de-lp'), 'Partida anulada');
+      expect(_texto(tester, 'detalle-clasificatoria'), contains('no cuenta para tu clasificación'));
+    });
+
+    testWidgets('a quien se fue le baja el LP igual, y se lo dice', (tester) async {
+      final falsa = ClasificacionFalsa()
+        ..partidas[_codigo] = anulada(
+          estado: 'se_rindio',
+          cambio: -20,
+          antes: rangoJson('oro', 2, 40),
+          despues: rangoJson('oro', 2, 20),
+        );
+
+      await _terminar(tester, falsa);
+
+      expect(_texto(tester, 'cambio-de-lp'), '−20 LP');
+      expect(_texto(tester, 'detalle-clasificatoria'), 'Te fuiste al empezar la partida.');
+    });
   });
 }

@@ -18,7 +18,15 @@ class VistaResultado extends StatelessWidget {
   /// Si es una partida del servidor: lleva la tarjeta de cuántos LP ganó o perdió quien mira.
   final bool clasificatoria;
 
-  const VistaResultado({super.key, required this.sala, this.clasificatoria = false});
+  /// Si es una sala con código del servidor: dice que es amistosa y no cuenta para el rango.
+  final bool amistosa;
+
+  const VistaResultado({
+    super.key,
+    required this.sala,
+    this.clasificatoria = false,
+    this.amistosa = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -94,6 +102,9 @@ class VistaResultado extends StatelessWidget {
             codigo: sala.codigo,
             usuario: sala.yo.usuario,
           ),
+        ] else if (amistosa) ...[
+          const SizedBox(height: 20),
+          const TarjetaAmistosa(),
         ],
         const SizedBox(height: 20),
         TarjetaDeSeccion(

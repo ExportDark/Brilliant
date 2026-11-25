@@ -10,6 +10,7 @@ import 'package:brilliant/cuenta/buscador_de_servidores.dart';
 import 'package:brilliant/cuenta/modo_de_juego.dart';
 import 'package:brilliant/cuenta/direccion_del_servidor.dart';
 import 'package:brilliant/cuenta/servidor_cubit.dart';
+import 'package:brilliant/multijugador/cliente_cola.dart';
 import 'package:brilliant/multijugador/cliente_salas.dart';
 import 'package:brilliant/multijugador/modelos.dart';
 import 'package:brilliant/ui/pantallas/multijugador/pantalla_multijugador.dart';
@@ -22,6 +23,7 @@ import 'package:brilliant/ui/widgets/celda_widget.dart';
 import 'package:brilliant/ui/widgets/indicador_del_servidor.dart';
 
 import '../../cuenta/ayudantes_cuenta.dart';
+import '../../multijugador/ayudantes_cola.dart';
 import '../../multijugador/ayudantes_salas.dart';
 import '../../juego/ayudantes.dart';
 
@@ -67,6 +69,7 @@ Future<void> abrirApp(
   Duration? latidoCada,
   ClienteSalas? salas,
   ClienteClasificacion? clasificacion,
+  ClienteCola? cola,
 }) async {
   _superficie(tester, tamano);
   final elServidor = servidor ?? ServidorFalso();
@@ -86,6 +89,7 @@ Future<void> abrirApp(
       latidoCada: latidoCada,
       salas: salas,
       clasificacion: clasificacion,
+      cola: cola,
     ),
   );
   await tester.pumpAndSettle();
@@ -263,6 +267,23 @@ Future<void> abrirMultijugador(
   Size tamano = const Size(1000, 1400),
 }) async {
   await abrirApp(tester, salas: salas, tamano: tamano);
+}
+
+/// Busca partida, la acepta y entra a la sala [vista] que armó la cola: la única partida del
+/// servidor que cuenta para la clasificación.
+Future<void> jugarUnaPartidaDeLaCola(
+  WidgetTester tester, {
+  required ColaFalsa cola,
+  required SalasFalsas salas,
+  required VistaDeSala vista,
+}) async {
+  salas.vista = vista;
+  cola.codigoDeLaSala = vista.codigo;
+  await tocar(tester, find.byKey(const ValueKey('boton-buscar-partida')));
+  cola.actual = propuestaDePrueba();
+  await pasarSegundos(tester, 1);
+  await tocar(tester, find.byKey(const ValueKey('boton-aceptar-partida')));
+  await pasarSegundos(tester, 1);
 }
 
 /// El inicio en línea, sin sala: "Crear sala" a la vista.

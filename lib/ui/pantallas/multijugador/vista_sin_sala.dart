@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../multijugador/cola_cubit.dart';
 import '../../../multijugador/sala_bloc.dart';
 import '../../../multijugador/sala_event.dart';
 import '../../../multijugador/sala_state.dart';
@@ -9,10 +10,14 @@ import '../../tema.dart';
 import '../../widgets/piezas.dart';
 import '../clasificacion/pantalla_clasificacion.dart';
 import '../pantalla_inicio_sin_conexion.dart' show OpcionDeJuego;
+import 'buscador_de_partida.dart';
 
 /// Antes de estar en una sala: crear una, o unirse con el código que dictó quien la creó.
 class VistaSinSala extends StatefulWidget {
-  const VistaSinSala({super.key});
+  /// Si lleva "Buscar partida" (solo el inicio en línea: pide un `ColaCubit` más arriba).
+  final bool conCola;
+
+  const VistaSinSala({super.key, this.conCola = false});
 
   @override
   State<VistaSinSala> createState() => _VistaSinSalaState();
@@ -54,7 +59,9 @@ class _VistaSinSalaState extends State<VistaSinSala> {
 
     return BlocBuilder<SalaBloc, SalaState>(
       builder: (context, state) {
-        final libre = !state.ocupado;
+        // Buscando partida no se crea ni se entra a una sala: el servidor tampoco lo deja.
+        final buscando = widget.conCola && context.watch<ColaCubit>().state.enLaCola;
+        final libre = !state.ocupado && !buscando;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -74,6 +81,21 @@ class _VistaSinSalaState extends State<VistaSinSala> {
               style: textos.bodyLarge?.copyWith(color: Paleta.tintaSuave),
             ),
             const SizedBox(height: 24),
+            if (widget.conCola) ...[
+              BuscadorDePartida(libre: !state.ocupado),
+              const SizedBox(height: 28),
+              Text(
+                'Con amigos',
+                textAlign: TextAlign.center,
+                style: textos.titleMedium,
+              ),
+              Text(
+                'Las salas con código no cuentan para tu rango.',
+                textAlign: TextAlign.center,
+                style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
+              ),
+              const SizedBox(height: 12),
+            ],
             PiezaPresionable(child: FilledButton(
               key: const ValueKey('boton-crear-sala'),
               onPressed: libre ? _crear : null,

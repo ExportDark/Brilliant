@@ -16,11 +16,16 @@ class SalidaDelMultijugador extends InheritedWidget {
   /// sala y cómo la encuentran los demás, en lugar del código para dictar.
   final bool enLaWifi;
 
+  /// El código de la sala que armó la cola de "Buscar partida", si es esa: es la única que
+  /// cuenta para la clasificación. Las demás salas del servidor son amistosas.
+  final String? codigoDeCola;
+
   const SalidaDelMultijugador({
     super.key,
     this.volverAlInicio,
     this.jugarOtraVez,
     this.enLaWifi = false,
+    this.codigoDeCola,
     required super.child,
   });
 
@@ -34,7 +39,8 @@ class SalidaDelMultijugador extends InheritedWidget {
   bool updateShouldNotify(SalidaDelMultijugador oldWidget) =>
       oldWidget.volverAlInicio != volverAlInicio ||
       oldWidget.jugarOtraVez != jugarOtraVez ||
-      oldWidget.enLaWifi != enLaWifi;
+      oldWidget.enLaWifi != enLaWifi ||
+      oldWidget.codigoDeCola != codigoDeCola;
 }
 
 /// Se va de la sala: cierra lo que haya encima (un diálogo, la hoja de reglas) y vuelve a

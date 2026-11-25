@@ -6,7 +6,10 @@ import '../../../cuenta/servidor_cubit.dart';
 import '../../../cuenta/servidor_state.dart';
 import '../../../cuenta/sesion_bloc.dart';
 import '../../../cuenta/sesion_event.dart';
+import '../../../multijugador/cliente_cola.dart';
 import '../../../multijugador/cliente_salas.dart';
+import '../../../multijugador/cola.dart';
+import '../../../multijugador/cola_cubit.dart';
 import '../../../multijugador/modelos.dart';
 import '../../../multijugador/sala_bloc.dart';
 import '../../../multijugador/sala_event.dart';
@@ -19,6 +22,7 @@ import 'salida_del_multijugador.dart';
 import '../pantalla_mi_cuenta.dart';
 import '../../widgets/hoja_de_reglas.dart';
 import '../../widgets/recuadro_de_aviso.dart';
+import 'dialogo_partida_encontrada.dart';
 import 'vista_lobby.dart';
 import 'vista_partida_en_linea.dart';
 import 'vista_preparacion_en_linea.dart';
@@ -57,6 +61,10 @@ class PantallaMultijugador extends StatelessWidget {
   /// Si es una sala de la WiFi (ver [SalidaDelMultijugador.enLaWifi]).
   final bool enLaWifi;
 
+  /// El código de la sala que armó la cola de "Buscar partida" (ver
+  /// [SalidaDelMultijugador.codigoDeCola]).
+  final String? codigoDeCola;
+
   const PantallaMultijugador({
     super.key,
     this.intervalo = const Duration(seconds: 1),
@@ -66,6 +74,7 @@ class PantallaMultijugador extends StatelessWidget {
     this.codigoInicial,
     this.alJugarOtraVez,
     this.enLaWifi = false,
+    this.codigoDeCola,
   });
 
   @override
@@ -75,6 +84,7 @@ class PantallaMultijugador extends StatelessWidget {
       volverAlInicio: alVolverAlInicio,
       jugarOtraVez: alJugarOtraVez,
       enLaWifi: enLaWifi,
+      codigoDeCola: codigoDeCola,
       child: BlocProvider(
         create: (_) {
           final bloc = SalaBloc(
@@ -104,13 +114,56 @@ class _PantallaInicioEnLineaState extends State<PantallaInicioEnLinea> {
   /// Cuántas veces se volvió al inicio: con otra clave, la sala empieza de cero.
   var _vueltas = 0;
 
+  /// La sala que armó la cola, mientras se juega: se entra a ella al empezar, y es la única
+  /// partida del servidor que cuenta para la clasificación.
+  String? _codigoDeCola;
+
+  late final ColaCubit _cola = ColaCubit(context.read<ClienteCola>());
+
+  @override
+  void dispose() {
+    _cola.close();
+    super.dispose();
+  }
+
+  /// Aparece la partida encontrada: se pide aceptarla, encima de lo que se esté viendo. Si
+  /// todos aceptan, se cierra todo lo de encima y se entra a la sala.
+  void _alCambiarLaCola(BuildContext context, ColaState estado) {
+    final actual = estado.estado;
+    if (actual is ColaPropuesta) {
+      mostrarPartidaEncontrada(context, _cola);
+    } else if (actual is ColaLista) {
+      Navigator.of(context).popUntil((ruta) => ruta.isFirst);
+      setState(() {
+        _vueltas++;
+        _codigoDeCola = actual.codigo;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return PantallaMultijugador(
-      key: ValueKey(_vueltas),
-      alVolverAlInicio: () {
-        if (mounted) setState(() => _vueltas++);
-      },
+    return BlocProvider.value(
+      value: _cola,
+      child: BlocListener<ColaCubit, ColaState>(
+        listenWhen: (antes, ahora) =>
+            (ahora.estado is ColaPropuesta && antes.estado is! ColaPropuesta) ||
+            (ahora.estado is ColaLista && antes.estado is! ColaLista),
+        listener: _alCambiarLaCola,
+        child: PantallaMultijugador(
+          key: ValueKey(_vueltas),
+          codigoInicial: _codigoDeCola,
+          codigoDeCola: _codigoDeCola,
+          alVolverAlInicio: () {
+            if (mounted) {
+              setState(() {
+                _vueltas++;
+                _codigoDeCola = null;
+              });
+            }
+          },
+        ),
+      ),
     );
   }
 }
@@ -347,6 +400,11 @@ class _Cuerpo extends StatelessWidget {
         !sala.yo.preparado;
   }
 
+  static bool _deLaCola(BuildContext context, VistaDeSala sala) {
+    final salida = SalidaDelMultijugador.de(context);
+    return (salida?.esInicio ?? false) && salida?.codigoDeCola == sala.codigo;
+  }
+
   Widget _contenido(BuildContext context, SalaState state) {
     if (state.fin != FinDeSala.ninguno) return _FinDeSala(fin: state.fin);
     final sala = state.vista;
@@ -355,7 +413,7 @@ class _Cuerpo extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const VistaSinSala(),
+          const VistaSinSala(conCola: true),
           _EnlaceSinConexion(sinRespuesta: state.error == SalaBloc.errorSinConexion),
         ],
       );
@@ -373,9 +431,11 @@ class _Cuerpo extends StatelessWidget {
                 children: [
                   VistaResultado(
                     sala: sala,
-                    // Solo el multijugador del servidor cuenta para la clasificación: es el
-                    // inicio en línea. Contra bots y en la WiFi, no.
-                    clasificatoria: SalidaDelMultijugador.de(context)?.esInicio ?? false,
+                    // Solo la partida que armó la cola cuenta para la clasificación. Las salas
+                    // con código del servidor son amistosas; contra bots y en la WiFi, nada.
+                    clasificatoria: _deLaCola(context, sala),
+                    amistosa: (SalidaDelMultijugador.de(context)?.esInicio ?? false) &&
+                        !_deLaCola(context, sala),
                   ),
                   const SizedBox(height: 16),
                   if (SalidaDelMultijugador.de(context)?.jugarOtraVez case final otraVez?) ...[

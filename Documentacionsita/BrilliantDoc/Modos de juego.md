@@ -83,16 +83,15 @@ no pasa por "Buscando…"** si ya estaba "Sin servidor" (se vio en el emulador e
 
 Ya existe: el servidor guarda cada partida terminada, le da a cada cuenta un rating
 (OpenSkill) con rangos al estilo del LoL antiguo, y la app muestra la clasificación y el
-perfil de cada jugador. Ver [[Clasificación y ELO]]. Solo cuentan las salas del servidor.
+perfil de cada jugador. Ver [[Clasificación y ELO]]. Solo cuentan las partidas que arma la cola del servidor.
 
-- **Decidido:** rendirse o desconectarse cuenta como último lugar; toda sala del servidor
-  que pasó del lobby con 2 o más jugadores cuenta.
+- **Decidido:** rendirse o desconectarse cuenta como último lugar; **solo cuenta la partida
+  que arma "Buscar partida"** (las salas con código son amistosas); las partidas que terminan
+  por abandono antes de la ronda 3 se anulan; hay temporadas, que se cierran a mano. Ver
+  [[Buscar partida]].
 - **Por decidir:**
-  - qué pasa con "el anfitrión se fue";
-  - si hay salas "amistosas" y "clasificatorias";
-  - un mínimo de jugadores;
   - cómo evitar los acuerdos entre jugadores;
-  - temporadas y pérdida de LP por inactividad.
+  - elegir entre duelo y todos contra todos.
 - **Lo que ya ayuda:** una sola sesión activa por cuenta, y que el servidor tira los dados
   y valida todo.
 

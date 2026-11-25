@@ -272,6 +272,12 @@ En la app, un archivo por situación en `test/multijugador/` y
 resultado), más los 5 tamaños de pantalla. Contra el servidor real, 14 partidas con
 varios clientes. En el servidor, 239 tests de salas. El detalle, en [[Pruebas]].
 
+## Buscar partida (2026-11-25)
+
+Además de las salas con código (que ahora son **amistosas**: no cuentan para el rango), el
+inicio en línea tiene "Buscar partida": una cola que junta de 2 a 4 jugadores de MMR parecido y
+arma una sala sin anfitrión. Ver [[Buscar partida]] y [[Clasificación y ELO]].
+
 ## Pendiente
 
 - El diseño de las pantallas (por ahora son funcionales).
