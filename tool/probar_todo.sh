@@ -47,6 +47,8 @@ if (echo > /dev/tcp/127.0.0.1/8443) 2>/dev/null; then
   echo
   echo "=== Ya hay un servidor en el puerto 8443: se usa ese."
 else
+  # Como iniciar.bat: las tablas nuevas (por ejemplo las de la clasificación) antes de levantar.
+  (cd "$SERVIDOR" && SKIP_CYTHON=1 "$PYTHON" manage.py migrate --noinput > /dev/null)
   (cd "$SERVIDOR" && "$PYTHON" manage.py cerrar_sesiones > /dev/null)
   (cd "$SERVIDOR" && SKIP_CYTHON=1 exec "$PYTHON" servir.py > "$REGISTRO" 2>&1) &
   levantado=$!
