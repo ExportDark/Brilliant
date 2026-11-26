@@ -48,6 +48,10 @@ class ColaCubit extends Cubit<ColaState> {
   Timer? _reloj;
   var _preguntando = false;
 
+  /// Cambia al cancelar: una respuesta que salió antes ya no cuenta (si no, "Buscando" volvería
+  /// a aparecer un segundo después de cancelar).
+  var _generacion = 0;
+
   ColaCubit(this._cliente, {this.intervalo = const Duration(seconds: 1)}) : super(const ColaState());
 
   /// Se pone a buscar partida.
@@ -60,6 +64,7 @@ class ColaCubit extends Cubit<ColaState> {
   /// Deja de buscar. Aunque el servidor no conteste, la app deja de preguntar: sin preguntas,
   /// el servidor la saca de la cola solo.
   Future<void> cancelar() async {
+    _generacion++;
     _reloj?.cancel();
     _reloj = null;
     emit(const ColaState());
@@ -76,21 +81,24 @@ class ColaCubit extends Cubit<ColaState> {
   Future<void> _pedir(Future<EstadoDeCola> Function() pedido) async {
     if (state.ocupado) return;
     emit(state.copiar(ocupado: true, sinError: true));
+    final generacion = _generacion;
     try {
-      _aplicar(await pedido());
+      final estado = await pedido();
+      if (generacion == _generacion && !isClosed) _aplicar(estado);
     } on Object catch (error) {
-      await _alFallar(error);
+      if (generacion == _generacion && !isClosed) await _alFallar(error);
     }
   }
 
   Future<void> _preguntar() async {
     if (_preguntando || isClosed) return;
     _preguntando = true;
+    final generacion = _generacion;
     try {
       final estado = await _cliente.estado();
-      if (!isClosed) _aplicar(estado);
+      if (!isClosed && generacion == _generacion) _aplicar(estado);
     } on Object catch (error) {
-      if (!isClosed) await _alFallar(error);
+      if (!isClosed && generacion == _generacion) await _alFallar(error);
     } finally {
       _preguntando = false;
     }

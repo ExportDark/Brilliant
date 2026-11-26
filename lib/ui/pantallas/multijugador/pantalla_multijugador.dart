@@ -193,7 +193,9 @@ class _Cuerpo extends StatelessWidget {
       bloc.add(const Rendirse(desde: EstadoDeSala.esperando));
       return;
     }
-    if (await confirmarRendirse(context)) bloc.add(Rendirse(desde: sala.estado));
+    if (await confirmarRendirse(context, clasificatoria: SalidaDelMultijugador.deLaCola(context, sala.codigo))) {
+      bloc.add(Rendirse(desde: sala.estado));
+    }
   }
 
   @override
@@ -401,11 +403,6 @@ class _Cuerpo extends StatelessWidget {
         !sala.yo.preparado;
   }
 
-  static bool _deLaCola(BuildContext context, VistaDeSala sala) {
-    final salida = SalidaDelMultijugador.de(context);
-    return (salida?.esInicio ?? false) && salida?.codigoDeCola == sala.codigo;
-  }
-
   Widget _contenido(BuildContext context, SalaState state) {
     if (state.fin != FinDeSala.ninguno) return _FinDeSala(fin: state.fin);
     final sala = state.vista;
@@ -434,9 +431,9 @@ class _Cuerpo extends StatelessWidget {
                     sala: sala,
                     // Solo la partida que armó la cola cuenta para la clasificación. Las salas
                     // con código del servidor son amistosas; contra bots y en la WiFi, nada.
-                    clasificatoria: _deLaCola(context, sala),
+                    clasificatoria: SalidaDelMultijugador.deLaCola(context, sala.codigo),
                     amistosa: (SalidaDelMultijugador.de(context)?.esInicio ?? false) &&
-                        !_deLaCola(context, sala),
+                        !SalidaDelMultijugador.deLaCola(context, sala.codigo),
                   ),
                   const SizedBox(height: 16),
                   if (SalidaDelMultijugador.de(context)?.jugarOtraVez case final otraVez?) ...[

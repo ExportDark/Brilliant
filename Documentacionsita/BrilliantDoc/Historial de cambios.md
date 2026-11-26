@@ -7,6 +7,17 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
 
 ---
 
+## 2026-11-26 — Revisión de lo anterior
+
+- **Quien se va nunca gana LP ni victorias** (servidor `553c12f`): los LP de quien se iba tarde se
+  calculaban con su orden de salida y podían ser positivos; ahora pierde como último. Con una
+  cuenta borrada, los puestos se vuelven a numerar. La foto de una temporada solo se guarda de
+  quien jugó en ella.
+- **La cola avisa por qué te sacó** y no pierde a nadie si la sala falla (servidor `bb80eab`).
+- **App:** sin "anfitrión" en las salas de la cola, rendirse avisa los LP, la racha no cuenta
+  partidas de las que te fuiste, y cancelar con una pregunta en camino no vuelve a buscar. Ver
+  [[Buscar partida#Detalles que se cuidaron (revisión del 2026-11-26)]].
+
 ## 2026-11-25 — Buscar partida, temporadas y partidas anuladas
 
 - **"Buscar partida"** (servidor y app): una cola como la del LoL. Junta de 2 a 4 jugadores

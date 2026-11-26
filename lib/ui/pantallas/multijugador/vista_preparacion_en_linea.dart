@@ -74,6 +74,7 @@ class VistaPreparacionEnLinea extends StatelessWidget {
           jugadores: sala.jugadores,
           yo: sala.yo.usuario,
           conListo: true,
+          conAnfitrion: !SalidaDelMultijugador.deLaCola(context, sala.codigo),
         ),
         // Quien quedó fuera sale sin más (la flecha también).
         if (!sala.yo.activo) ...[

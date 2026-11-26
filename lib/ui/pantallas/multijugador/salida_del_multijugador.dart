@@ -35,6 +35,13 @@ class SalidaDelMultijugador extends InheritedWidget {
   static SalidaDelMultijugador? de(BuildContext context) =>
       context.getInheritedWidgetOfExactType<SalidaDelMultijugador>();
 
+  /// Si la sala [codigo] es la que armó la cola de "Buscar partida": la única que cuenta para la
+  /// clasificación, y donde nadie es el anfitrión.
+  static bool deLaCola(BuildContext context, String codigo) {
+    final salida = de(context);
+    return (salida?.esInicio ?? false) && salida?.codigoDeCola == codigo;
+  }
+
   @override
   bool updateShouldNotify(SalidaDelMultijugador oldWidget) =>
       oldWidget.volverAlInicio != volverAlInicio ||

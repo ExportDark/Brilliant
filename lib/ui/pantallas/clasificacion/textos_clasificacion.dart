@@ -43,12 +43,13 @@ String haceCuanto(DateTime fecha, DateTime ahora) {
 }
 
 /// Cuántas victorias seguidas lleva, contando desde la partida más nueva. Las anuladas no
-/// cuentan ni cortan la racha: no son de nadie.
+/// cuentan ni cortan la racha: no son de nadie. Irse de una partida corta la racha.
 int victoriasSeguidas(List<PartidaDeJugador> recientes) {
   var racha = 0;
   for (final partida in recientes) {
     if (partida.anulada) continue;
-    if (partida.puesto != 1) break;
+    // Quien se fue de la partida no la ganó, aunque su puesto haya sido el primero.
+    if (partida.puesto != 1 || partida.estado != 'activo') break;
     racha++;
   }
   return racha;

@@ -39,8 +39,13 @@ del LoL](https://wiki.leagueoflegends.com/en-us/Rank_(League_of_Legends)) y las
   empatados comparten puesto). Detrás, **los que se rindieron o desconectaron**: el que se
   fue antes queda más abajo. Así nadie se va para no perder LP. Antes de esto el servidor no
   sabía en qué orden se iban (`Jugador.salio_en`).
+- **Quien se fue pierde LP como último, siempre** (revisión del 2026-11-26): aunque su salida haya
+  sido tarde y el orden de salida lo deje a media tabla, los LP se calculan con el último puesto, y
+  nunca suma una victoria. El orden de salida solo cuenta para el rating oculto (es información
+  real de habilidad). Antes, quien se iba tarde podía **ganar** LP.
 - Quien ya no tiene cuenta (se borró a mitad de la partida) no cuenta para el rating; los
-  demás sí. Con menos de 2 cuentas vivas no hay contra quién y no se toca ningún rating.
+  demás sí, y **los puestos se vuelven a numerar** entre las cuentas que quedan (si no, los LP
+  salían de escala). Con menos de 2 cuentas vivas no hay contra quién y no se toca ningún rating.
 
 ## Las ligas y los Puntos de Liga (LP)
 
@@ -82,6 +87,9 @@ servidor encendido o apagado. Hace todo en una transacción:
   victorias de la temporada, en 0);
 - abre la temporada siguiente. Cada partida guarda en qué temporada se jugó; la **Temporada 1** es
   todo lo anterior.
+
+La foto se guarda **solo de quien jugó en esa temporada** (el reinicio sí es para todos): así el
+perfil no se llena de "Sin clasificar" de temporadas en las que ni estuvo.
 
 La tabla, "mi rango" y el perfil dicen en qué temporada estamos.
 

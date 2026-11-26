@@ -97,7 +97,9 @@ class _VistaPartidaEnLineaState extends State<VistaPartidaEnLinea>
     // El estado que se veía al tocar: si la partida termina con el diálogo abierto, el
     // "sí" ya no rinde a nadie.
     final desde = _sala.estado;
-    if (await confirmarRendirse(context)) bloc.add(Rendirse(desde: desde));
+    if (await confirmarRendirse(context, clasificatoria: SalidaDelMultijugador.deLaCola(context, _sala.codigo))) {
+      bloc.add(Rendirse(desde: desde));
+    }
   }
 
   @override

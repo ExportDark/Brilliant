@@ -16,12 +16,16 @@ class ListaDeJugadores extends StatelessWidget {
   /// Si se muestra quién ya jugó o ya repartió.
   final bool conListo;
 
+  /// Si se marca al anfitrión. En una partida que armó la cola nadie lo es.
+  final bool conAnfitrion;
+
   const ListaDeJugadores({
     super.key,
     required this.jugadores,
     required this.yo,
     this.conPuntos = false,
     this.conListo = false,
+    this.conAnfitrion = true,
   });
 
   @override
@@ -38,7 +42,7 @@ class ListaDeJugadores extends StatelessWidget {
             child: Row(
               children: [
                 Icon(
-                  jugador.anfitrion
+                  jugador.anfitrion && conAnfitrion
                       ? Icons.star_rounded
                       : jugador.esBot
                       ? Icons.smart_toy_outlined
@@ -91,7 +95,7 @@ class ListaDeJugadores extends StatelessWidget {
   String _nombre(JugadorEnSala jugador) {
     final etiquetas = [
       if (jugador.usuario == yo) 'tú',
-      if (jugador.anfitrion) 'anfitrión',
+      if (jugador.anfitrion && conAnfitrion) 'anfitrión',
       if (!jugador.activo) estadoDeSalida(jugador.estado),
     ];
     return etiquetas.isEmpty

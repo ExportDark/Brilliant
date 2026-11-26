@@ -1,9 +1,9 @@
 # Pruebas
 
 Cómo está probado el proyecto: qué cubre cada carpeta de `test/`, cómo están organizadas
-las pruebas y qué se aprendió de ellas. 1118 tests, todos pasando, más 21 que hablan con el
+las pruebas y qué se aprendió de ellas. 1126 tests, todos pasando, más 21 que hablan con el
 servidor de verdad y solo corren si se piden (2026-11-21). El servidor tiene los suyos
-(1229, ver abajo).
+(1238, ver abajo).
 
 Ver también: [[Cómo trabajar en el proyecto]] · [[Estado del proyecto]] · [[Historial de cambios]]
 
@@ -187,8 +187,9 @@ Las reglas nuevas tienen su archivo, como las demás: `reglas/regla_rango_test.d
 | `ui/pantallas/mensajes/un_mensaje_por_situacion_test.dart` | Sin servidor lo dice solo el indicador (y en la web, qué hacer); con varios, "Elige un servidor:"; el código vacío bajo el campo; "Se perdió la conexión."; "La sala ya no existe."; un motivo de fin desconocido no se muestra como código (7 casos) |
 | `ui/pantallas/clasificacion/ligas_test.dart` | Las ligas: la opción en el inicio (y que sin conexión no exista), el orden de Retador a Bronce con cuántos hay en cada una, que se abra mi liga (o la más alta), abrir y cerrar, tocar a un jugador, los que siguen en clasificación, si no carga, la hoja "¿Cómo funcionan los rangos?" (desde el botón y desde el ícono), llegar desde la clasificación, los 5 tamaños; y el perfil con la temporada, las temporadas pasadas y las partidas anuladas (22 casos) |
 | `ui/pantallas/multijugador/inicio/inicio_en_linea_test.dart` | El inicio en línea: tu rango (con barra, en clasificación, en Retador, recién empezada la temporada, al tocarlo, si no carga, mientras carga), tu última partida y la racha (también una anulada y sin partidas), el podio (tres, al tocar uno, vacío y si no carga), el código en casillas (lo escrito se ve, "Escribe el código", unirse, no más de 6), los 5 tamaños, y `haceCuanto` y `victoriasSeguidas` (24 casos) |
+| `ui/pantallas/multijugador/cola/sala_de_la_cola_test.dart` | En la sala que armó la cola no se marca a nadie como anfitrión (y en una con código sí), y rendirse avisa que se pierden LP solo en la partida de la cola (4 casos) |
 | `multijugador/cliente_cola_test.dart` | `ClienteColaHttp`: cada ruta con su token, los cuatro estados (fuera con su motivo, buscando con su aviso, propuesta, lista), un rechazo con su código, el 500, el 401, una respuesta rara y sin conexión (5 casos) |
-| `multijugador/cola_cubit_test.dart` | `ColaCubit`: buscar, seguir la espera, la partida encontrada y la sala lista, aceptar y rechazar, un pedido a la vez, cancelar aunque no conteste, sin conexión sin perder la búsqueda, aceptar tarde, salir de la pantalla saliendo de la cola, y preguntar cada segundo (11 casos) |
+| `multijugador/cola_cubit_test.dart` | `ColaCubit`: buscar, seguir la espera, la partida encontrada y la sala lista, aceptar y rechazar, un pedido a la vez, cancelar aunque no conteste, sin conexión sin perder la búsqueda, aceptar tarde, salir de la pantalla saliendo de la cola, preguntar cada segundo, y que cancelar con una pregunta en camino no lo deja buscando (13 casos) |
 | `ui/pantallas/multijugador/cola/buscar_partida_test.dart` | "Buscar partida": el botón, la cola con su tiempo, cancelar, sin conexión, el diálogo de la partida encontrada (los segundos, los que aceptaron, sin cerrarse por fuera), aceptar, rechazar, que alguien no acepte, que no se acepte a tiempo, entrar a la sala (también desde encima de la Clasificación), los 5 tamaños, y que contra bots y en la WiFi no haya cola (19 casos) |
 | `multijugador/respuesta_rara_test.dart` | Una sala con un campo de otro tipo, algo que no es JSON o un rechazo con el código de otro tipo se avisan como "respuesta rara"; y la sala no queda trabada: avisa y se puede volver a tocar (4 casos; sin el arreglo, la del bloc se quedaba esperando) |
 | `multijugador/el_tablero_chico_se_lee_test.dart` | De cada jugador llegan sus casillas ocupadas y la de la última ronda; con un servidor viejo, ninguna (2 casos) |

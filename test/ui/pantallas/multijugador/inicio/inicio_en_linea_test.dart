@@ -179,6 +179,29 @@ void main() {
       expect(find.textContaining('Anulada'), findsOneWidget);
     });
 
+    testWidgets('quien se fue de una anulada ve lo que perdió, no "Anulada"', (tester) async {
+      await _abrir(
+        tester,
+        perfil: perfilJson(
+          'ana',
+          rangoJson('oro', 2, 45),
+          recientes: [
+            partidaJson(
+              codigo: 'A',
+              puesto: 2,
+              estado: 'se_rindio',
+              cambio: -20,
+              antes: rangoJson('oro', 2, 65),
+              despues: rangoJson('oro', 2, 45),
+              anulada: true,
+            ),
+          ],
+        ),
+      );
+
+      expect(_texto(tester, 'ultima-partida-detalle'), startsWith('−20 LP'));
+    });
+
     testWidgets('sin partidas todavía no hay tarjeta', (tester) async {
       await _abrir(tester, perfil: perfilJson('ana', rangoEnClasificacionJson(0), partidas: 0));
 
@@ -308,6 +331,14 @@ void main() {
       expect(victoriasSeguidas([partida(2), partida(1)]), 0);
       expect(victoriasSeguidas([partida(1), partida(1), partida(3), partida(1)]), 2);
       expect(victoriasSeguidas([partida(1), partida(2, anulada: true), partida(1), partida(2)]), 2);
+    });
+
+    test('victoriasSeguidas: irse de la partida corta la racha, aunque el puesto sea el primero', () {
+      PartidaDeJugador partida(String estado) =>
+          PartidaDeJugador.desdeJson(partidaJson(puesto: 1, estado: estado));
+
+      expect(victoriasSeguidas([partida('activo'), partida('se_rindio'), partida('activo')]), 1);
+      expect(victoriasSeguidas([partida('desconectado'), partida('activo')]), 0);
     });
   });
 }

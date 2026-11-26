@@ -141,6 +141,39 @@ void main() {
     await cubit.close();
   });
 
+  test('Cancelar con una pregunta en camino: su respuesta vieja no vuelve a poner "Buscando"', () async {
+    final cola = ColaFalsa();
+    final cubit = ColaCubit(cola, intervalo: null);
+    await cubit.buscar();
+    final espera = Completer<void>();
+    cola.esperaAntesDeContestar = espera.future;
+    final pregunta = cubit.revisar();
+
+    final cancelada = cubit.cancelar();
+    cola.esperaAntesDeContestar = null;
+    espera.complete();
+    await Future.wait([pregunta, cancelada]);
+
+    expect(cubit.state.enLaCola, isFalse);
+    expect(cubit.state.estado, isA<ColaFuera>());
+    await cubit.close();
+  });
+
+  test('Cancelar con "Buscar" en camino tampoco lo deja buscando', () async {
+    final cola = ColaFalsa();
+    final espera = Completer<void>();
+    cola.esperaAntesDeContestar = espera.future;
+    final cubit = ColaCubit(cola, intervalo: null);
+
+    final busqueda = cubit.buscar();
+    final cancelada = cubit.cancelar();
+    espera.complete();
+    await Future.wait([busqueda, cancelada]);
+
+    expect(cubit.state.enLaCola, isFalse);
+    await cubit.close();
+  });
+
   test('Si se sale de la pantalla buscando, se sale de la cola', () async {
     final cola = ColaFalsa();
     final cubit = ColaCubit(cola, intervalo: null);

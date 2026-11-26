@@ -4,10 +4,13 @@ import '../../widgets/confirmacion.dart';
 
 /// Pregunta antes de rendirse: el mismo diálogo desde el botón "Rendirme" y desde la
 /// flecha de atrás, durante el reparto o la partida.
-Future<bool> confirmarRendirse(BuildContext context) => confirmar(
+/// En una partida que cuenta para el rango ([clasificatoria]) avisa que se pierden LP.
+Future<bool> confirmarRendirse(BuildContext context, {bool clasificatoria = false}) => confirmar(
   context,
   titulo: '¿Rendirte?',
-  texto: 'Quedarás fuera de la partida.',
+  texto: clasificatoria
+      ? 'Quedarás fuera de la partida y perderás LP como último.'
+      : 'Quedarás fuera de la partida.',
   si: 'Rendirme',
   claveSi: const ValueKey('confirmar-rendirse'),
 );

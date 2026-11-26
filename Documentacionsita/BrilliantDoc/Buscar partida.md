@@ -26,6 +26,19 @@ Ver también: [[Clasificación y ELO]] · [[Multijugador]] · [[Modos de juego]]
 - **Preguntar cuenta como estar conectado**: la app pregunta cada segundo; quien deja de
   preguntar 10 s sale de la cola. Al salir de la pantalla buscando, la app sale de la cola.
 
+## Detalles que se cuidaron (revisión del 2026-11-26)
+
+- **Si la cola te saca por dejar de preguntar** (sin red, app en segundo plano), al volver la app
+  dice "Se perdió la conexión: saliste de la cola." en vez de mostrar "Buscar partida" como si nada.
+- **Cancelar mientras una pregunta va en camino** no vuelve a poner "Buscando": la respuesta vieja
+  se ignora.
+- Si el servidor no pudiera armar la sala, nadie se pierde: todos siguen en la cola.
+- En una sala de la cola **no se marca a nadie como anfitrión** (la lista de la preparación).
+- **Rendirse** en una partida de la cola avisa: "Quedarás fuera de la partida y perderás LP como
+  último."; en una sala con código, solo que quedas fuera.
+- La racha de victorias no cuenta una partida de la que te fuiste, y en "Tu última partida" quien
+  se fue de una anulada ve lo que perdió en vez de "Anulada".
+
 ## Las salas emparejadas
 
 Una sala que armó la cola (`Sala.emparejada` en el servidor) **no tiene anfitrión que mande**:
