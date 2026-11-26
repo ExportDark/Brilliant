@@ -190,10 +190,15 @@ class _TarjetaDeRango extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          rango.nombre,
-                          key: const ValueKey('nombre-de-mi-rango'),
-                          style: textos.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                        // "En clasificación" es largo: se achica en vez de partirse a mitad de palabra.
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            rango.nombre,
+                            key: const ValueKey('nombre-de-mi-rango'),
+                            style: textos.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                          ),
                         ),
                         const SizedBox(height: 4),
                         if (rango.clasificado) _LpYBarra(rango: rango) else _MarcasDeClasificacion(rango: rango),
