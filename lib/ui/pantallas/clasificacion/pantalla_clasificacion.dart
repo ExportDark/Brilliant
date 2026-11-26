@@ -8,6 +8,7 @@ import '../../tema.dart';
 import '../../widgets/emblema_de_rango.dart';
 import '../../widgets/piezas.dart';
 import '../../widgets/recuadro_de_aviso.dart';
+import 'pantalla_ligas.dart';
 import 'pantalla_perfil_de_jugador.dart';
 import 'textos_clasificacion.dart';
 
@@ -63,6 +64,14 @@ class _PantallaClasificacionState extends State<PantallaClasificacion> {
       appBar: AppBar(
         title: const Text('Clasificación'),
         actions: [
+          IconButton(
+            key: const ValueKey('boton-ver-ligas'),
+            tooltip: 'Ver las ligas',
+            icon: const Icon(Icons.military_tech_rounded),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const PantallaLigas()),
+            ),
+          ),
           IconButton(
             key: const ValueKey('boton-actualizar-clasificacion'),
             tooltip: 'Actualizar',

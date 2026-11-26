@@ -145,6 +145,16 @@ ver las cuentas de otros (ver [[Servidor de cuentas]]). Pide sesión, como todo.
   Está dibujado aquí: no son las imágenes de Riot. Colores: Bronce cobre, Plata gris azulado,
   Oro amarillo de ficha, Platino verde agua, Diamante celeste, Maestro morado, Retador dorado
   con borde azul.
+- **`PantallaLigas`** (2026-11-25): las ligas **de Retador a Bronce**, cada una con su emblema y
+  cuántos jugadores tiene ("3 jugadores", "Nadie todavía"). Al abrir una se ven sus jugadores con
+  su división y sus LP (yo, resaltado y "(tú)"); al tocar a uno, su perfil. Se abre sola la mía, o
+  la más alta con alguien. Al final, **"En clasificación"**: quiénes son, con sus 5 marcas ("3 de
+  5"). Arriba, la temporada. **"¿Cómo funcionan los rangos?"** (botón y ícono) abre una hoja con las
+  divisiones, los LP, la clasificación, las temporadas y qué partidas cuentan. Se llega desde el
+  inicio ("Ligas") y desde la barra de "Clasificación".
+- **El perfil** suma la temporada, **"Temporadas pasadas"** (T1, T2…: el rango en que terminó, sus
+  partidas y victorias y su mejor liga; "Sin clasificar" si no terminó sus 5) y marca las partidas
+  anuladas en el historial.
 - **El cliente** (`lib/clasificacion/cliente_clasificacion.dart`) sigue el patrón de
   `ClienteSalasHttp`: una interfaz (`ClienteClasificacion`), la HTTP sobre `ClienteCuentas` y
   el token de la sesión, y una respuesta con otra forma es una "respuesta rara".
@@ -192,7 +202,8 @@ regalar LP rindiéndose al empezar.
   partidas con jugadores de habilidad fija** que deja la tabla en el orden real, y la API.
   Y `salas/tests/test_resumenes.py`: el resumen de cada partida, una sola vez.
 - **App:** el cliente y los modelos (`test/clasificacion/`), el emblema, y las pantallas con un
-  cliente falso (`ClasificacionFalsa`), en los 5 tamaños. La tarjeta del resultado: sube,
+  cliente falso (`ClasificacionFalsa`), en los 5 tamaños, incluidas las ligas
+  (`ligas_test.dart`) y el perfil con temporadas. La tarjeta del resultado: sube,
   baja, clasificación, el reintento y que fuera del inicio en línea no aparece
   (`resultado/clasificatoria_test.dart`).
 - **Contra el servidor de verdad** (`multijugador/contra_el_servidor_test.dart`): cuatro cuentas

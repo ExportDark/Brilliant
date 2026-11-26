@@ -135,6 +135,15 @@ class _Contenido extends StatelessWidget {
             _Cifra(valor: '${estadisticas.porcentajeDeVictorias} %', nombre: 'Ganadas'),
           ],
         ),
+        if (perfil.temporada != null) ...[
+          const SizedBox(height: 6),
+          Text(
+            'Temporada ${perfil.temporada!.numero}',
+            key: const ValueKey('temporada-del-perfil'),
+            textAlign: TextAlign.center,
+            style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
+          ),
+        ],
         if (perfil.mejorLiga != null) ...[
           const SizedBox(height: 10),
           Text(
@@ -159,6 +168,18 @@ class _Contenido extends StatelessWidget {
                   ],
                 ),
         ),
+        if (perfil.temporadasPasadas.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          TarjetaDeSeccion(
+            key: const ValueKey('temporadas-pasadas'),
+            titulo: 'Temporadas pasadas',
+            child: Column(
+              children: [
+                for (final pasada in perfil.temporadasPasadas) _FilaDeTemporada(pasada: pasada),
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -254,6 +275,7 @@ class _FilaDePartida extends StatelessWidget {
                 Text(
                   [
                     mapa?.nombre ?? 'Nivel ${partida.nivel}',
+                    if (partida.anulada) 'Anulada',
                     if (partida.estado != 'activo') estadoDeSalida(partida.estado),
                   ].join(' · '),
                   style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
@@ -265,6 +287,52 @@ class _FilaDePartida extends StatelessWidget {
             cambioDeLp(partida),
             key: ValueKey('cambio-${partida.codigo}'),
             style: textos.bodyMedium?.copyWith(color: color, fontWeight: FontWeight.w800),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Cómo quedó el jugador en una temporada que ya terminó: su rango final y sus cifras.
+class _FilaDeTemporada extends StatelessWidget {
+  final TemporadaPasada pasada;
+
+  const _FilaDeTemporada({required this.pasada});
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = Theme.of(context).textTheme;
+    final rango = pasada.rango;
+    return Padding(
+      key: ValueKey('temporada-${pasada.temporada}'),
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 34,
+            child: Text('T${pasada.temporada}', style: textos.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+          ),
+          EmblemaDeRango(rango: rango, tamano: 34),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  rango.clasificado ? rango.detalle : 'Sin clasificar',
+                  style: textos.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                Text(
+                  [
+                    pasada.partidas == 1 ? '1 partida' : '${pasada.partidas} partidas',
+                    '${pasada.victorias} ${pasada.victorias == 1 ? 'victoria' : 'victorias'}',
+                    if (pasada.mejorLiga != null) 'mejor: ${pasada.mejorLiga}',
+                  ].join(' · '),
+                  style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
+                ),
+              ],
+            ),
           ),
         ],
       ),

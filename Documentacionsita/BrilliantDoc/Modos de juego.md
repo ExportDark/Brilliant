@@ -66,7 +66,7 @@ no pasa por "Buscando…"** si ya estaba "Sin servidor" (se vio en el emulador e
   Desde el 2026-11-25 es una pantalla con vida ([[Buscar partida#El inicio en línea]]): **tu
   rango** arriba (tocarlo abre tu perfil), **"Buscar partida"**, "Con amigos" (crear una sala
   o entrar con el código en casillas), **tu última partida** y la racha, **el podio** y
-  "Clasificación". Dentro de una sala, la flecha sale de ella (preguntando si hace falta) y
+  "Clasificación" y "Ligas". Dentro de una sala, la flecha sale de ella (preguntando si hace falta) y
   vuelve al inicio. El historial de cada jugador está en su perfil ([[Clasificación y ELO]]).
 
 ## Cambiar de modo lo decide el jugador

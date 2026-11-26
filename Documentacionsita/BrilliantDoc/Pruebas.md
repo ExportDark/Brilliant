@@ -1,7 +1,7 @@
 # Pruebas
 
 Cómo está probado el proyecto: qué cubre cada carpeta de `test/`, cómo están organizadas
-las pruebas y qué se aprendió de ellas. 1096 tests, todos pasando, más 21 que hablan con el
+las pruebas y qué se aprendió de ellas. 1118 tests, todos pasando, más 21 que hablan con el
 servidor de verdad y solo corren si se piden (2026-11-21). El servidor tiene los suyos
 (1229, ver abajo).
 
@@ -185,6 +185,7 @@ Las reglas nuevas tienen su archivo, como las demás: `reglas/regla_rango_test.d
 | `cuenta/mensajes_de_cuenta_test.dart` | Cada mensaje de cuenta, corto: tiempo agotado; sin conexión (o con varios servidores) no se repite en un recuadro; la sesión cerrada siempre igual; cerrar sesión sin aviso (con o sin servidor); "Cuenta borrada."; "Cuenta creada. Ya puedes entrar."; demasiados intentos en s o min; un rechazo raro dice "El servidor tuvo un problema" (10 casos) |
 | `multijugador/mensajes_de_sala_test.dart` | Lo que la pantalla ya muestra no se dice; una jugada rechazada dice por qué, corto; "Sin conexión. Intenta de nuevo."; un rechazo sin código (el de DRF) no se muestra tal cual; "La app no es compatible con este servidor" (5 casos) |
 | `ui/pantallas/mensajes/un_mensaje_por_situacion_test.dart` | Sin servidor lo dice solo el indicador (y en la web, qué hacer); con varios, "Elige un servidor:"; el código vacío bajo el campo; "Se perdió la conexión."; "La sala ya no existe."; un motivo de fin desconocido no se muestra como código (7 casos) |
+| `ui/pantallas/clasificacion/ligas_test.dart` | Las ligas: la opción en el inicio (y que sin conexión no exista), el orden de Retador a Bronce con cuántos hay en cada una, que se abra mi liga (o la más alta), abrir y cerrar, tocar a un jugador, los que siguen en clasificación, si no carga, la hoja "¿Cómo funcionan los rangos?" (desde el botón y desde el ícono), llegar desde la clasificación, los 5 tamaños; y el perfil con la temporada, las temporadas pasadas y las partidas anuladas (22 casos) |
 | `ui/pantallas/multijugador/inicio/inicio_en_linea_test.dart` | El inicio en línea: tu rango (con barra, en clasificación, en Retador, recién empezada la temporada, al tocarlo, si no carga, mientras carga), tu última partida y la racha (también una anulada y sin partidas), el podio (tres, al tocar uno, vacío y si no carga), el código en casillas (lo escrito se ve, "Escribe el código", unirse, no más de 6), los 5 tamaños, y `haceCuanto` y `victoriasSeguidas` (24 casos) |
 | `multijugador/cliente_cola_test.dart` | `ClienteColaHttp`: cada ruta con su token, los cuatro estados (fuera con su motivo, buscando con su aviso, propuesta, lista), un rechazo con su código, el 500, el 401, una respuesta rara y sin conexión (5 casos) |
 | `multijugador/cola_cubit_test.dart` | `ColaCubit`: buscar, seguir la espera, la partida encontrada y la sala lista, aceptar y rechazar, un pedido a la vez, cancelar aunque no conteste, sin conexión sin perder la búsqueda, aceptar tarde, salir de la pantalla saliendo de la cola, y preguntar cada segundo (11 casos) |

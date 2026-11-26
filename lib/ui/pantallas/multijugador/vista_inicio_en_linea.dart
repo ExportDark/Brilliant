@@ -11,6 +11,7 @@ import '../../tema.dart';
 import '../../widgets/emblema_de_rango.dart';
 import '../../widgets/piezas.dart';
 import '../clasificacion/pantalla_clasificacion.dart';
+import '../clasificacion/pantalla_ligas.dart';
 import '../clasificacion/pantalla_perfil_de_jugador.dart';
 import '../clasificacion/textos_clasificacion.dart';
 import '../pantalla_inicio_sin_conexion.dart' show OpcionDeJuego;
@@ -96,6 +97,16 @@ class _VistaInicioEnLineaState extends State<VistaInicioEnLinea> {
             detalle: 'Los rangos de todos los jugadores del servidor.',
             alTocar: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const PantallaClasificacion()),
+            ),
+          ),
+          const SizedBox(height: 10),
+          OpcionDeJuego(
+            key: const ValueKey('opcion-ligas'),
+            icono: Icons.military_tech_rounded,
+            titulo: 'Ligas',
+            detalle: 'Cuántos hay en cada liga, de Bronce a Retador.',
+            alTocar: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const PantallaLigas()),
             ),
           ),
         ],

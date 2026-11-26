@@ -21,6 +21,10 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
 - **El inicio en línea, con vida** (app): tu rango arriba (tocarlo abre tu perfil), "Buscar partida",
   "Con amigos" con el código en seis casillas, tu última partida y la racha, y el podio. Ver
   [[Buscar partida#El inicio en línea]].
+- **Ligas** (app): la pantalla con las ligas de Retador a Bronce, cuántos jugadores hay en cada
+  una y quiénes son, los que siguen en clasificación y la hoja "¿Cómo funcionan los rangos?"; el
+  perfil suma la temporada, las temporadas pasadas y las partidas anuladas. Ver
+  [[Clasificación y ELO]].
 - `tool/probar_todo.sh` aplica las migraciones al levantar su servidor y limpia las cuentas
   `prueba_*` (`manage.py limpiar_pruebas`) antes y después de las pruebas contra el servidor.
 

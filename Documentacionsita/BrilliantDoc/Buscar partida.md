@@ -77,7 +77,8 @@ Clasificación" a esto, de arriba abajo:
    victorias seguidas, "Llevas 3 victorias seguidas" (las anuladas ni suman ni cortan la racha).
 5. **El podio**: "Los mejores del servidor", los tres primeros con su emblema; al tocar uno, su
    perfil.
-6. **"Clasificación"**: la tabla de todos.
+6. **"Clasificación"** (la tabla de todos) y **"Ligas"** (cuántos hay en cada liga, de Retador a
+   Bronce; ver [[Clasificación y ELO]]).
 
 Lo de la clasificación se pide **al entrar al inicio** (y al volver de una sala, que lo arma de
 nuevo); cada tarjeta carga y falla por su cuenta, con "Intentar de nuevo", y el resto sigue
