@@ -216,9 +216,9 @@ y el **iris solo al empezar y al terminar la partida**.
 Todo vive en `lib/ui/animacion/cartoon.dart`, con las duraciones con nombre
 (`Cartoon.toque`, `Cartoon.tirada`…). Reglas para todas:
 
-- **Solo se mueve algo cuando pasa algo** (tocar, tirar, anotar, terminar). Nada se
-  mueve en reposo: no gasta batería y las pruebas que esperan a que todo se quiete no se
-  traban. Una prueba lo exige después de abrir cada pantalla.
+- **Solo se mueve algo cuando pasa algo** (tocar, tirar, anotar, terminar, o aparecer en
+  pantalla). **En reposo, casi nada** (ver [[Animaciones del menú]]): no gasta batería y las pruebas
+  que esperan a que todo se quiete no se traban. Una prueba lo exige después de abrir cada pantalla.
 - **Con "Quitar animaciones"** del sistema (`MediaQuery.disableAnimationsOf`), todo queda
   en su estado final al instante.
 - **Solo transformaciones**, nunca cambios de tamaño: nada se desborda a mitad de camino.
@@ -267,7 +267,9 @@ solo: no queda hundido ni aplastado al volver a habilitarse.
   que ensuciaban el texto y gastaban batería), marcadas pero rápidas (ninguna jugada se
   frena más de medio segundo) y el iris solo al empezar y al terminar. Se descartaron las
   animaciones que se repiten solas (por ejemplo, casillas que laten en reposo): gastan
-  batería y traban las pruebas que esperan a que todo se quiete.
+  batería y traban las pruebas que esperan a que todo se quiete. **El 2026-11-26** se pidió algo
+  vivo en el menú; se hizo con ráfagas cortas lanzadas por un temporizador, no con animaciones sin
+  fin (ver [[Animaciones del menú]]); la partida sigue sin moverse en reposo.
 
 - **2026-11-13, lo que faltaba revisar:** se recorrieron en el emulador crear cuenta, los
   diálogos, el lobby y el resultado. Salieron: la ayuda del usuario cortada ("guio…"),

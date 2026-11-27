@@ -73,6 +73,7 @@ Future<void> abrirApp(
   ClienteClasificacion? clasificacion,
   ClienteCola? cola,
   ClienteAmigos? amigos,
+  bool ambiente = false,
 }) async {
   _superficie(tester, tamano);
   final elServidor = servidor ?? ServidorFalso();
@@ -96,6 +97,8 @@ Future<void> abrirApp(
       // Por defecto, unos amigos falsos que no tienen nada: así el sondeo de avisos no le pega al
       // servidor falso de las cuentas.
       amigos: amigos ?? AmigosFalsos(),
+      // Lo ambiental (lo que se mueve solo) apagado: en reposo no se mueve nada.
+      animacionesAmbientales: ambiente,
     ),
   );
   await tester.pumpAndSettle();

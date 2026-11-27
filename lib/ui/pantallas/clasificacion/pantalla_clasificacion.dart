@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../clasificacion/cliente_clasificacion.dart';
 import '../../../clasificacion/modelos.dart';
 import '../../../cuenta/sesion_bloc.dart';
+import '../../animacion/entradas.dart';
 import '../../tema.dart';
 import '../../widgets/emblema_de_rango.dart';
 import '../../widgets/piezas.dart';
@@ -100,7 +101,7 @@ class _ContenidoDeClasificacionState extends State<ContenidoDeClasificacion> {
             child: Center(child: CircularProgressIndicator(key: ValueKey('cargando-clasificacion'))),
           )
         else ...[
-          _TuRango(tabla: tabla, yo: yo),
+          EntradaEscalonada(child: _TuRango(tabla: tabla, yo: yo)),
           const SizedBox(height: 12),
           if (tabla.jugadores.isEmpty)
             Text(
@@ -110,8 +111,13 @@ class _ContenidoDeClasificacionState extends State<ContenidoDeClasificacion> {
               style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
             )
           else
-            for (final fila in tabla.jugadores) ...[
-              _Fila(fila: fila, esMia: fila.usuario == yo),
+            for (final (i, fila) in tabla.jugadores.indexed) ...[
+              // Las filas entran una tras otra (las de más abajo, todas juntas).
+              EntradaEscalonada(
+                key: ValueKey('entrada-${fila.usuario}'),
+                orden: i + 1,
+                child: _Fila(fila: fila, esMia: fila.usuario == yo),
+              ),
               const SizedBox(height: 8),
             ],
           if (tabla.enClasificacion > 0)

@@ -67,7 +67,11 @@ class _PestanasDelInicioState extends State<PestanasDelInicio> {
               key: ValueKey('contenido-${pestana.name}'),
               activa: pestana == actual,
               direccion: _direccion,
-              child: _Pagina(child: widget.construir(context, pestana)),
+              // Lo que no se ve no se anima: sus animaciones se pausan hasta que vuelva.
+              child: TickerMode(
+                enabled: pestana == actual,
+                child: _Pagina(child: widget.construir(context, pestana)),
+              ),
             )
           else
             const SizedBox.shrink(),

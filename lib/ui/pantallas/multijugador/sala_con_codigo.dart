@@ -6,6 +6,7 @@ import '../../../multijugador/sala_event.dart';
 import '../../../multijugador/sala_state.dart';
 import '../../tema.dart';
 import '../../widgets/piezas.dart';
+import '../../animacion/entradas.dart';
 import 'campo_de_codigo.dart';
 
 /// Crear una sala, o unirse a una con el código que dictó quien la creó. Es lo mismo en el
@@ -62,27 +63,35 @@ class _SalaConCodigoState extends State<SalaConCodigo> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            PiezaPresionable(
-              child: FilledButton(
-                key: const ValueKey('boton-crear-sala'),
-                onPressed: libre ? _crear : null,
-                child: const Text('Crear sala'),
+            EntradaEscalonada(
+              child: PiezaPresionable(
+                child: FilledButton(
+                  key: const ValueKey('boton-crear-sala'),
+                  onPressed: libre ? _crear : null,
+                  child: const Text('Crear sala'),
+                ),
               ),
             ),
             const SizedBox(height: 22),
-            Text(
-              'O entra con el código de una sala',
-              textAlign: TextAlign.center,
-              style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
+            EntradaEscalonada(
+              orden: 1,
+              child: Text(
+                'O entra con el código de una sala',
+                textAlign: TextAlign.center,
+                style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
+              ),
             ),
             const SizedBox(height: 8),
-            CampoDeCodigo(
-              controlador: _codigo,
-              habilitado: libre,
-              onEnviar: _unirse,
-              onCambio: () {
-                if (_faltaCodigo) setState(() => _faltaCodigo = false);
-              },
+            EntradaEscalonada(
+              orden: 2,
+              child: CampoDeCodigo(
+                controlador: _codigo,
+                habilitado: libre,
+                onEnviar: _unirse,
+                onCambio: () {
+                  if (_faltaCodigo) setState(() => _faltaCodigo = false);
+                },
+              ),
             ),
             if (_faltaCodigo)
               Padding(

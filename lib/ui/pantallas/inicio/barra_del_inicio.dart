@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
+import '../../animacion/ambiente.dart';
 import '../../animacion/cartoon.dart';
 import '../../tema.dart';
 import '../../widgets/piezas.dart';
@@ -202,27 +205,64 @@ class _ItemDeBarraState extends State<_ItemDeBarra> with SingleTickerProviderSta
   }
 }
 
-/// El número rojo de Amigos: cuántas cosas esperan una respuesta.
-class _GloboDeAvisos extends StatelessWidget {
+/// El número rojo de Amigos: cuántas cosas esperan una respuesta. Entra con el "¡ding!" de goma y,
+/// cada vez que el número cambia, da un saltito.
+class _GloboDeAvisos extends StatefulWidget {
   final int cuantos;
 
   const _GloboDeAvisos(this.cuantos);
 
   @override
+  State<_GloboDeAvisos> createState() => _GloboDeAvisosState();
+}
+
+class _GloboDeAvisosState extends State<_GloboDeAvisos> with SingleTickerProviderStateMixin {
+  late final _ding = AnimationController(vsync: this, duration: Cartoon.brinco, value: 1);
+  var _porEntrar = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_porEntrar) {
+      _porEntrar = false;
+      if (!Cartoon.quieto(context)) _ding.forward(from: 0);
+    }
+  }
+
+  @override
+  void didUpdateWidget(_GloboDeAvisos antes) {
+    super.didUpdateWidget(antes);
+    if (widget.cuantos != antes.cuantos && !Cartoon.quieto(context)) _ding.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _ding.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
-      key: const ValueKey('avisos-de-amigos'),
-      constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: Paleta.peligro,
-        borderRadius: BorderRadius.circular(9),
-        border: Border.all(color: Paleta.tinta, width: 1.8),
+    return AnimatedBuilder(
+      animation: _ding,
+      builder: (context, hijo) => Transform.scale(
+        scale: _ding.value >= 1 ? 1 : curvaDeGoma.transform(_ding.value),
+        child: hijo,
       ),
-      child: Text(
-        cuantos > 9 ? '9+' : '$cuantos',
-        style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800, height: 1),
+      child: Container(
+        key: const ValueKey('avisos-de-amigos'),
+        constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: Paleta.peligro,
+          borderRadius: BorderRadius.circular(9),
+          border: Border.all(color: Paleta.tinta, width: 1.8),
+        ),
+        child: Text(
+          widget.cuantos > 9 ? '9+' : '${widget.cuantos}',
+          style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800, height: 1),
+        ),
       ),
     );
   }
@@ -255,7 +295,9 @@ class _EtiquetaDeJugar extends StatelessWidget {
 }
 
 /// La ficha redonda y amarilla del centro: un dado, o un reloj de arena mientras se busca
-/// partida. Al tocarla se hunde como todas las piezas.
+/// partida. Al tocarla se hunde como todas las piezas. De vez en cuando da un brinco (cada ~10 s) y,
+/// mientras se busca, late y el reloj de arena se da vuelta (cada ~2,5 s): así se nota que busca,
+/// desde cualquier pestaña.
 class _FichaDeJugar extends StatelessWidget {
   final bool elegida;
   final bool buscando;
@@ -265,6 +307,29 @@ class _FichaDeJugar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return Ambiente(
+      cada: buscando ? const Duration(milliseconds: 2500) : const Duration(seconds: 10),
+      duracion: const Duration(milliseconds: 520),
+      desfase: const Duration(seconds: 3),
+      builder: (context, t) {
+        // El brinco: sube y baja en parábola y se aplasta al caer. Buscando, late en su lugar.
+        final salto = buscando ? 0.0 : -14 * 4 * t * (1 - t);
+        final aplastado = buscando || t < 0.8 ? 0.0 : 0.14 * math.sin(math.pi * (t - 0.8) / 0.2);
+        final latido = buscando ? 1 + 0.06 * math.sin(math.pi * t) : 1.0;
+        // El reloj de arena se da vuelta "en dos".
+        final giro = buscando ? math.pi * EnDos(Curves.easeInOut, const Duration(milliseconds: 520)).transform(t) : 0.0;
+        return Transform.translate(
+          offset: Offset(0, salto),
+          child: Transform.scale(
+            scale: latido,
+            child: AplastarYEstirar(aplastado: aplastado, child: _ficha(giro)),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _ficha(double giro) {
     const d = BarraDelInicio.diametroDeJugar;
     return Semantics(
       button: true,
@@ -283,10 +348,13 @@ class _FichaDeJugar extends StatelessWidget {
             onTap: alTocar,
             child: SizedBox.square(
               dimension: d,
-              child: Icon(
-                buscando ? Icons.hourglass_top_rounded : PestanaDelInicio.jugar.icono,
-                size: 34,
-                color: Paleta.tinta,
+              child: Transform.rotate(
+                angle: giro,
+                child: Icon(
+                  buscando ? Icons.hourglass_top_rounded : PestanaDelInicio.jugar.icono,
+                  size: 34,
+                  color: Paleta.tinta,
+                ),
               ),
             ),
           ),

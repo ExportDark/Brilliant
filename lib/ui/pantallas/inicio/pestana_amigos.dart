@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -6,6 +7,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../amigos/avisos_cubit.dart';
 import '../../../amigos/cliente_amigos.dart';
 import '../../../amigos/modelos.dart';
+import '../../animacion/ambiente.dart';
+import '../../animacion/entradas.dart';
 import '../../tema.dart';
 import '../../widgets/confirmacion.dart';
 import '../../widgets/emblema_de_rango.dart';
@@ -243,14 +246,17 @@ class _PestanaAmigosState extends State<PestanaAmigos> {
               child: Column(
                 children: [
                   for (final usuario in lista.recibidas)
-                    _FilaDeSolicitud(
-                      usuario: usuario,
-                      ocupado: _ocupado,
-                      alAceptar: () => _hacer(
-                        (c) => c.aceptar(usuario),
-                        exito: (_) => 'Ahora son amigos.',
+                    EntradaEscalonada(
+                      key: ValueKey('entrada-solicitud-$usuario'),
+                      child: _FilaDeSolicitud(
+                        usuario: usuario,
+                        ocupado: _ocupado,
+                        alAceptar: () => _hacer(
+                          (c) => c.aceptar(usuario),
+                          exito: (_) => 'Ahora son amigos.',
+                        ),
+                        alRechazar: () => _hacer((c) => c.rechazar(usuario)),
                       ),
-                      alRechazar: () => _hacer((c) => c.rechazar(usuario)),
                     ),
                 ],
               ),
@@ -270,10 +276,15 @@ class _PestanaAmigosState extends State<PestanaAmigos> {
                   )
                 : Column(
                     children: [
-                      for (final amigo in lista.amigos)
-                        _FilaDeAmigo(
-                          amigo: amigo,
-                          alQuitar: () => _quitar(amigo),
+                      for (final (i, amigo) in lista.amigos.indexed)
+                        EntradaEscalonada(
+                          key: ValueKey('entrada-${amigo.usuario}'),
+                          orden: i,
+                          child: _FilaDeAmigo(
+                            amigo: amigo,
+                            indice: i,
+                            alQuitar: () => _quitar(amigo),
+                          ),
                         ),
                     ],
                   ),
@@ -397,9 +408,16 @@ class _FilaDeEnviada extends StatelessWidget {
 
 class _FilaDeAmigo extends StatelessWidget {
   final AmigoEnLista amigo;
+
+  /// Su lugar en la lista: el punto de "en línea" late un poco después que el de arriba.
+  final int indice;
   final VoidCallback alQuitar;
 
-  const _FilaDeAmigo({required this.amigo, required this.alQuitar});
+  const _FilaDeAmigo({
+    required this.amigo,
+    required this.indice,
+    required this.alQuitar,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -433,14 +451,27 @@ class _FilaDeAmigo extends StatelessWidget {
                   ),
                   Row(
                     children: [
-                      Container(
-                        key: ValueKey('estado-${amigo.usuario}'),
-                        width: 9,
-                        height: 9,
-                        decoration: BoxDecoration(
-                          color: color,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Paleta.tinta, width: 1.5),
+                      // El punto de "en línea" late de vez en cuando (cada ~4 s).
+                      Ambiente(
+                        cada: const Duration(seconds: 4),
+                        duracion: const Duration(milliseconds: 500),
+                        desfase: Duration(milliseconds: 600 * indice),
+                        activa: amigo.estado == EstadoDeAmigo.enLinea,
+                        builder: (context, t) => Transform.scale(
+                          scale: 1 + 0.5 * math.sin(math.pi * t),
+                          child: Container(
+                            key: ValueKey('estado-${amigo.usuario}'),
+                            width: 9,
+                            height: 9,
+                            decoration: BoxDecoration(
+                              color: color,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: Paleta.tinta,
+                                width: 1.5,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 6),

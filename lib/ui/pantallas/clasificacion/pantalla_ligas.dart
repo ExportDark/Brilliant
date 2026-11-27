@@ -5,6 +5,8 @@ import '../../../clasificacion/cliente_clasificacion.dart';
 import '../../../clasificacion/ligas.dart';
 import '../../../clasificacion/modelos.dart';
 import '../../../cuenta/sesion_bloc.dart';
+import '../../animacion/cartoon.dart';
+import '../../animacion/entradas.dart';
 import '../../tema.dart';
 import '../../widgets/emblema_de_rango.dart';
 import '../../widgets/piezas.dart';
@@ -97,15 +99,19 @@ class _ContenidoDeLigasState extends State<ContenidoDeLigas> {
             child: const Text('¿Cómo funcionan los rangos?'),
           ),
           const SizedBox(height: 4),
-          for (final liga in Liga.values.reversed) ...[
-            _SeccionDeLiga(
-              liga: liga,
-              filas: [for (final f in tabla.jugadores) if (f.rango.liga == liga) f],
-              yo: yo,
-              abierta: _abiertas.contains(liga),
-              alTocar: () => setState(() {
-                if (!_abiertas.remove(liga)) _abiertas.add(liga);
-              }),
+          for (final (i, liga) in Liga.values.reversed.indexed) ...[
+            EntradaEscalonada(
+              key: ValueKey('entrada-${liga.codigo}'),
+              orden: i,
+              child: _SeccionDeLiga(
+                liga: liga,
+                filas: [for (final f in tabla.jugadores) if (f.rango.liga == liga) f],
+                yo: yo,
+                abierta: _abiertas.contains(liga),
+                alTocar: () => setState(() {
+                  if (!_abiertas.remove(liga)) _abiertas.add(liga);
+                }),
+              ),
             ),
             const SizedBox(height: 8),
           ],
@@ -184,12 +190,26 @@ class _SeccionDeLiga extends StatelessWidget {
                       ],
                     ),
                   ),
+                  // La flecha se da vuelta al abrir.
                   if (!vacia)
-                    Icon(abierta ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: Paleta.tintaSuave),
+                    AnimatedRotation(
+                      turns: abierta ? 0.5 : 0,
+                      duration: Cartoon.duracion(context, const Duration(milliseconds: 200)),
+                      curve: Curves.easeOut,
+                      child: const Icon(Icons.expand_more_rounded, color: Paleta.tintaSuave),
+                    ),
                 ],
               ),
             ),
           ),
+          // Al abrir, la liga crece con sus jugadores; al cerrar, se encoge.
+          AnimatedSize(
+            duration: Cartoon.duracion(context, const Duration(milliseconds: 200)),
+            curve: Curves.easeOut,
+            alignment: Alignment.topCenter,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
           if (abierta && !vacia)
             for (final fila in filas)
               InkWell(
@@ -226,6 +246,9 @@ class _SeccionDeLiga extends StatelessWidget {
                   ),
                 ),
               ),
+              ],
+            ),
+          ),
         ],
       ),
     );

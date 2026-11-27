@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../animacion/cartoon.dart';
 import '../../widgets/ficha_de_letra.dart';
 
 /// El código de una sala que se escribe: seis fichas de cartón que se llenan con las letras
@@ -69,8 +72,8 @@ class _CampoDeCodigoState extends State<CampoDeCodigo> {
                   spacing: separacion,
                   children: [
                     for (var i = 0; i < CampoDeCodigo.largo; i++)
-                      FichaDeLetra(
-                        i < texto.length ? texto[i] : '',
+                      _FichaQueSalta(
+                        letra: i < texto.length ? texto[i] : '',
                         ancho: ancho,
                         resaltada: widget.habilitado && _foco.hasFocus && i == texto.length.clamp(0, CampoDeCodigo.largo - 1),
                       ),
@@ -118,6 +121,53 @@ class _CampoDeCodigoState extends State<CampoDeCodigo> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Una casilla del código: cuando se le escribe una letra, da un saltito (sube y baja y se
+/// agranda un instante). Solo cuando cambia de vacía a con letra o de una letra a otra.
+class _FichaQueSalta extends StatefulWidget {
+  final String letra;
+  final double ancho;
+  final bool resaltada;
+
+  const _FichaQueSalta({required this.letra, required this.ancho, required this.resaltada});
+
+  @override
+  State<_FichaQueSalta> createState() => _FichaQueSaltaState();
+}
+
+class _FichaQueSaltaState extends State<_FichaQueSalta> with SingleTickerProviderStateMixin {
+  late final _salto = AnimationController(vsync: this, duration: Cartoon.brinco, value: 1);
+
+  @override
+  void didUpdateWidget(_FichaQueSalta antes) {
+    super.didUpdateWidget(antes);
+    if (widget.letra.isNotEmpty && widget.letra != antes.letra && !Cartoon.quieto(context)) {
+      _salto.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _salto.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _salto,
+      builder: (context, hijo) {
+        final t = _salto.value;
+        if (t >= 1) return hijo!;
+        return Transform.translate(
+          offset: Offset(0, -8 * 4 * t * (1 - t)),
+          child: Transform.scale(scale: 1 + 0.12 * math.sin(math.pi * t), child: hijo),
+        );
+      },
+      child: FichaDeLetra(widget.letra, ancho: widget.ancho, resaltada: widget.resaltada),
     );
   }
 }

@@ -6,6 +6,7 @@ import '../../../clasificacion/modelos.dart';
 import '../../../cuenta/sesion_bloc.dart';
 import '../../../multijugador/sala_bloc.dart';
 import '../../../multijugador/sala_state.dart';
+import '../../animacion/entradas.dart';
 import '../../tema.dart';
 import '../../widgets/emblema_de_rango.dart';
 import '../../widgets/piezas.dart';
@@ -55,20 +56,29 @@ class _VistaInicioEnLineaState extends State<VistaInicioEnLinea> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _TuRango(
-          perfil: _perfil,
-          usuario: _usuario,
-          alReintentar: () => setState(_pedirPerfil),
+        // Cada sección entra una tras otra, con el rebote de goma.
+        EntradaEscalonada(
+          child: _TuRango(
+            perfil: _perfil,
+            usuario: _usuario,
+            alReintentar: () => setState(_pedirPerfil),
+          ),
         ),
         const SizedBox(height: 18),
         // No se busca partida mientras se crea una sala o se entra a una.
-        BlocSelector<SalaBloc, SalaState, bool>(
-          selector: (sala) => !sala.ocupado,
-          builder: (context, libre) => BuscadorDePartida(libre: libre),
+        EntradaEscalonada(
+          orden: 1,
+          child: BlocSelector<SalaBloc, SalaState, bool>(
+            selector: (sala) => !sala.ocupado,
+            builder: (context, libre) => BuscadorDePartida(libre: libre),
+          ),
         ),
         const SizedBox(height: 22),
-        _UltimaPartida(perfil: _perfil),
-        _Podio(tabla: _tabla, alReintentar: () => setState(_pedirTabla)),
+        EntradaEscalonada(orden: 2, child: _UltimaPartida(perfil: _perfil)),
+        EntradaEscalonada(
+          orden: 3,
+          child: _Podio(tabla: _tabla, alReintentar: () => setState(_pedirTabla)),
+        ),
       ],
     );
   }
@@ -153,7 +163,12 @@ class _TarjetaDeRango extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  EmblemaDeRango(rango: rango, tamano: 64),
+                  // Entra con su "¡ding!" y de vez en cuando brilla.
+                  EmblemaConDing(
+                    rango: rango,
+                    tamano: 64,
+                    brilloCada: const Duration(seconds: 12),
+                  ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
@@ -215,9 +230,12 @@ class _LpYBarra extends StatelessWidget {
     final lp = rango.lp ?? 0;
     // En Maestro y Retador los LP no tienen tope: no hay barra que llenar.
     if (rango.division == null) {
-      return Text(
-        '$lp LP',
-        style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
+      return NumeroQueCuenta(
+        valor: lp,
+        construir: (context, n) => Text(
+          '$n LP',
+          style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
+        ),
       );
     }
     return Column(
@@ -232,20 +250,27 @@ class _LpYBarra extends StatelessWidget {
             border: Border.all(color: Paleta.tinta, width: 1.5),
           ),
           alignment: Alignment.centerLeft,
-          child: FractionallySizedBox(
-            widthFactor: (lp / 100).clamp(0.0, 1.0),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: Paleta.tinta,
-                borderRadius: BorderRadius.circular(4),
+          // La barra se llena desde 0 y los LP cuentan a la vez.
+          child: FraccionQueSeLlena(
+            fraccion: (lp / 100).clamp(0.0, 1.0),
+            construir: (context, f) => FractionallySizedBox(
+              widthFactor: f,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Paleta.tinta,
+                  borderRadius: BorderRadius.circular(4),
+                ),
               ),
             ),
           ),
         ),
         const SizedBox(height: 3),
-        Text(
-          '$lp / 100 LP',
-          style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
+        NumeroQueCuenta(
+          valor: lp,
+          construir: (context, n) => Text(
+            '$n / 100 LP',
+            style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
+          ),
         ),
       ],
     );
@@ -267,17 +292,22 @@ class _MarcasDeClasificacion extends StatelessWidget {
         Row(
           key: const ValueKey('marcas-de-clasificacion'),
           children: [
+            // Las marcas aparecen una a una.
             for (var i = 0; i < rango.deClasificacion; i++)
-              Container(
-                margin: const EdgeInsets.only(right: 6),
-                width: 16,
-                height: 16,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: i < rango.jugadasDeClasificacion
-                      ? Paleta.ficha
-                      : Paleta.cartonClaro,
-                  border: Border.all(color: Paleta.tinta, width: 2),
+              EntradaEscalonada(
+                orden: i + 2,
+                desliz: 6,
+                child: Container(
+                  margin: const EdgeInsets.only(right: 6),
+                  width: 16,
+                  height: 16,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: i < rango.jugadasDeClasificacion
+                        ? Paleta.ficha
+                        : Paleta.cartonClaro,
+                    border: Border.all(color: Paleta.tinta, width: 2),
+                  ),
                 ),
               ),
           ],

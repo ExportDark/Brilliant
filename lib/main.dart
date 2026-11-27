@@ -17,6 +17,7 @@ import 'cuenta/sesion_event.dart';
 import 'cuenta/sesion_state.dart';
 import 'multijugador/bots/conductor_de_bots.dart';
 import 'amigos/cliente_amigos.dart';
+import 'ui/animacion/ambiente.dart';
 import 'multijugador/cliente_cola.dart';
 import 'multijugador/cliente_salas.dart';
 import 'ui/pantallas/puerta_de_sesion.dart';
@@ -86,6 +87,10 @@ class BrilliantApp extends StatefulWidget {
   /// Con qué se habla para los amigos. Sin él, con el servidor de cuentas; los tests pasan una falsa.
   final ClienteAmigos? amigos;
 
+  /// Si las cosas se mueven solas de vez en cuando (el brinco del botón de jugar, el brillo del
+  /// emblema). Los tests lo apagan: en reposo no se mueve nada.
+  final bool animacionesAmbientales;
+
   const BrilliantApp({
     super.key,
     required this.cuentas,
@@ -99,6 +104,7 @@ class BrilliantApp extends StatefulWidget {
     this.clasificacion,
     this.cola,
     this.amigos,
+    this.animacionesAmbientales = true,
   });
 
   @override
@@ -191,12 +197,15 @@ class _BrilliantAppState extends State<BrilliantApp> {
         RepositoryProvider<ClienteAmigos>.value(value: _amigos),
         RepositoryProvider<PensamientoDeLosBots>.value(value: _pensamiento),
       ],
-      child: MultiBlocProvider(
-        providers: [
-          BlocProvider.value(value: _servidor),
-          BlocProvider.value(value: _sesion),
-        ],
-        child: _conLaSesion(),
+      child: AjustesDeAnimacion(
+        ambiente: widget.animacionesAmbientales,
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: _servidor),
+            BlocProvider.value(value: _sesion),
+          ],
+          child: _conLaSesion(),
+        ),
       ),
     );
   }

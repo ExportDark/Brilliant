@@ -28,6 +28,11 @@ abstract final class Cartoon {
   static const temblor = Duration(milliseconds: 220);
   static const logo = Duration(milliseconds: 650);
   static const insignia = Duration(milliseconds: 480);
+  /// Lo que tarda en entrar cada pieza de una pantalla (con su demora escalonada aparte).
+  static const entrada = Duration(milliseconds: 380);
+
+  /// Lo que tarda un número en contar hasta su valor, o una barra en llenarse.
+  static const conteo = Duration(milliseconds: 600);
   static const irisApertura = Duration(milliseconds: 450);
   static const irisCierre = Duration(milliseconds: 1100);
 
