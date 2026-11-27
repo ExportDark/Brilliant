@@ -10,6 +10,7 @@ import 'package:brilliant/cuenta/buscador_de_servidores.dart';
 import 'package:brilliant/cuenta/modo_de_juego.dart';
 import 'package:brilliant/cuenta/direccion_del_servidor.dart';
 import 'package:brilliant/cuenta/servidor_cubit.dart';
+import 'package:brilliant/amigos/cliente_amigos.dart';
 import 'package:brilliant/multijugador/cliente_cola.dart';
 import 'package:brilliant/multijugador/cliente_salas.dart';
 import 'package:brilliant/multijugador/modelos.dart';
@@ -23,6 +24,7 @@ import 'package:brilliant/ui/widgets/celda_widget.dart';
 import 'package:brilliant/ui/widgets/indicador_del_servidor.dart';
 
 import '../../cuenta/ayudantes_cuenta.dart';
+import '../../amigos/ayudantes_amigos.dart';
 import '../../multijugador/ayudantes_cola.dart';
 import '../../multijugador/ayudantes_salas.dart';
 import '../../juego/ayudantes.dart';
@@ -70,6 +72,7 @@ Future<void> abrirApp(
   ClienteSalas? salas,
   ClienteClasificacion? clasificacion,
   ClienteCola? cola,
+  ClienteAmigos? amigos,
 }) async {
   _superficie(tester, tamano);
   final elServidor = servidor ?? ServidorFalso();
@@ -90,6 +93,9 @@ Future<void> abrirApp(
       salas: salas,
       clasificacion: clasificacion,
       cola: cola,
+      // Por defecto, unos amigos falsos que no tienen nada: así el sondeo de avisos no le pega al
+      // servidor falso de las cuentas.
+      amigos: amigos ?? AmigosFalsos(),
     ),
   );
   await tester.pumpAndSettle();

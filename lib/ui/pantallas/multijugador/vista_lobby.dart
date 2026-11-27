@@ -16,6 +16,7 @@ import 'lista_de_jugadores.dart';
 import 'salida_del_multijugador.dart';
 import 'textos_multijugador.dart';
 import '../../widgets/ficha_de_letra.dart';
+import '../inicio/hoja_de_invitar.dart';
 import '../../widgets/piezas.dart';
 
 /// El lobby: el código para invitar, quiénes ya entraron, el mapa y "Empezar" (solo el
@@ -123,6 +124,16 @@ class VistaLobby extends StatelessWidget {
               ),
             const SizedBox(height: 6),
             ListaDeJugadores(jugadores: sala.jugadores, yo: sala.yo.usuario),
+            // En el inicio en línea, los amigos se invitan desde aquí.
+            if (SalidaDelMultijugador.de(context)?.esInicio ?? false) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('boton-invitar-amigos'),
+                onPressed: () => mostrarHojaDeInvitar(context, sala.codigo),
+                icon: const Icon(Icons.person_add_alt_1_rounded),
+                label: const Text('Invitar amigos'),
+              ),
+            ],
             const SizedBox(height: 20),
             Text('Mapa', style: textos.titleMedium),
             const SizedBox(height: 6),

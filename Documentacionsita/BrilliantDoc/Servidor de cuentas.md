@@ -52,6 +52,8 @@ README del servidor):
 Los errores vienen en español y por campo, como `{"password": [...]}`, o en
 `non_field_errors` cuando no son de un campo. La app los muestra tal cual.
 
+**Desde el 2026-11-26** también hay `/amigos/` (solicitudes, estado e invitaciones; ver [[Amigos]]).
+
 **Desde el 2026-11-25** también hay `/cola/` (buscar partida; ver [[Buscar partida]]).
 
 **Desde el 2026-11-24** también hay `/clasificacion/` (la tabla, el perfil y el rango de los

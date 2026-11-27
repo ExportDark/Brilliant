@@ -93,7 +93,7 @@ lobby) la barra no está.
 - **Clasificación** y **Ligas**: antes eran pantallas aparte; ahora son el contenido de su pestaña
   (`ContenidoDeClasificacion`, `ContenidoDeLigas`), con el título de la temporada arriba. Ver
   [[Clasificación y ELO]].
-- **Amigos**: ver [[Amigos]].
+- **Amigos**: ver [[Amigos]]; el número rojo de la barra suma sus avisos.
 
 **Cómo se arma** (`lib/ui/pantallas/inicio/`): `PestanaDelInicio` (el orden de la barra),
 `PestanasDelInicio` (cada pestaña se **arma la primera vez que se visita** y se conserva, con su

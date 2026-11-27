@@ -5,6 +5,8 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:brilliant/amigos/cliente_amigos.dart';
+import 'package:brilliant/amigos/modelos.dart';
 import 'package:brilliant/clasificacion/cliente_clasificacion.dart';
 import 'package:brilliant/cuenta/cliente_cuentas.dart';
 import 'package:brilliant/cuenta/cliente_http_io.dart';
@@ -34,6 +36,7 @@ class Jugador {
   late final ClienteSalas salas;
   late final ClienteClasificacion clasificacion;
   late final ClienteCola cola;
+  late final ClienteAmigos amigos;
 
   Jugador(this.usuario, this.cuentas);
 
@@ -64,6 +67,7 @@ class Jugador {
     salas = ClienteSalasHttp(cuentas, <T>(pedido) => pedido(token));
     clasificacion = ClienteClasificacionHttp(cuentas, <T>(pedido) => pedido(token));
     cola = ClienteColaHttp(cuentas, <T>(pedido) => pedido(token));
+    amigos = ClienteAmigosHttp(cuentas, <T>(pedido) => pedido(token));
   }
 
   Future<void> salir() async {
@@ -321,6 +325,65 @@ void main() {
       );
     },
     timeout: const Timeout(Duration(minutes: 5)),
+    skip: _conServidor ? false : _sinServidor,
+  );
+
+  test(
+    'Dos cuentas se hacen amigas, una invita a su sala y la otra la ve y entra',
+    () async {
+      // Por si quedaron amigas de una corrida anterior.
+      for (final (a, b) in [(ana, beto), (beto, ana)]) {
+        try {
+          await a.amigos.quitar(b.usuario);
+        } on ErrorDeAmigos {
+          // No eran amigas.
+        }
+      }
+
+      final pedida = await ana.amigos.solicitar(beto.usuario);
+      expect(pedida.enviadas, contains(beto.usuario));
+      expect((await beto.amigos.avisos()).solicitudes, 1);
+      final aceptada = await beto.amigos.aceptar(ana.usuario);
+      expect(aceptada.amigos.map((a) => a.usuario), contains(ana.usuario));
+      expect((await beto.amigos.avisos()).solicitudes, 0);
+
+      // Ya son amigas: pedir de nuevo y agregarse a una misma se rechazan.
+      await expectLater(
+        ana.amigos.solicitar(beto.usuario),
+        throwsA(isA<ErrorDeAmigos>().having((e) => e.codigo, 'codigo', 'ya_son_amigos')),
+      );
+      await expectLater(
+        ana.amigos.solicitar(ana.usuario),
+        throwsA(isA<ErrorDeAmigos>().having((e) => e.codigo, 'codigo', 'a_ti_mismo')),
+      );
+
+      // Ana crea una sala con código y lo invita.
+      final sala = await ana.salas.crear();
+      await ana.amigos.invitar(beto.usuario, sala.codigo);
+      final avisos = await beto.amigos.avisos();
+      expect(avisos.invitaciones.map((i) => (i.de, i.codigo)), [(ana.usuario, sala.codigo)]);
+
+      // Una invitación a una sala en la que no se está se rechaza.
+      await expectLater(
+        ana.amigos.invitar(beto.usuario, 'ZZZZZZ'),
+        throwsA(isA<ErrorDeAmigos>().having((e) => e.codigo, 'codigo', 'no_estas_en_esa_sala')),
+      );
+
+      // Beto entra con el código de la invitación y la invitación se borra al rechazarla.
+      final dentro = await beto.salas.unirse(avisos.invitaciones.single.codigo);
+      expect(dentro.jugadores.map((j) => j.usuario), containsAll([ana.usuario, beto.usuario]));
+      await beto.amigos.rechazarInvitacion(ana.usuario);
+      expect((await beto.amigos.avisos()).invitaciones, isEmpty);
+
+      // Ana ve a Beto en una sala.
+      final lista = await ana.amigos.lista();
+      expect(lista.amigos.singleWhere((a) => a.usuario == beto.usuario).estado, EstadoDeAmigo.enSala);
+
+      await beto.salas.rendirse(sala.codigo);
+      await ana.salas.rendirse(sala.codigo);
+      await ana.amigos.quitar(beto.usuario);
+      expect((await beto.amigos.lista()).amigos, isEmpty);
+    },
     skip: _conServidor ? false : _sinServidor,
   );
 

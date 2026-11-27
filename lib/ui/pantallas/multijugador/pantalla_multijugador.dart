@@ -6,6 +6,8 @@ import '../../../cuenta/servidor_cubit.dart';
 import '../../../cuenta/servidor_state.dart';
 import '../../../cuenta/sesion_bloc.dart';
 import '../../../cuenta/sesion_event.dart';
+import '../../../amigos/avisos_cubit.dart';
+import '../../../amigos/cliente_amigos.dart';
 import '../../../multijugador/cliente_cola.dart';
 import '../../../multijugador/cliente_salas.dart';
 import '../../../multijugador/cola.dart';
@@ -17,6 +19,7 @@ import '../../../multijugador/sala_state.dart';
 import '../../../modelo/mapa.dart';
 import '../inicio/barra_del_inicio.dart';
 import '../inicio/pestana_amigos.dart';
+import '../inicio/sondeo_de_avisos.dart';
 import '../inicio/pestana_sala.dart';
 import '../inicio/pestanas.dart';
 import '../inicio/pestanas_del_inicio.dart';
@@ -29,6 +32,7 @@ import 'salida_del_multijugador.dart';
 import '../pantalla_mi_cuenta.dart';
 import '../../widgets/hoja_de_reglas.dart';
 import '../../widgets/recuadro_de_aviso.dart';
+import 'dialogo_de_invitacion.dart';
 import 'dialogo_partida_encontrada.dart';
 import 'vista_lobby.dart';
 import 'vista_partida_en_linea.dart';
@@ -76,6 +80,9 @@ class PantallaMultijugador extends StatelessWidget {
   /// La pestaña del inicio en línea que se ve (la barra de abajo la cambia). Solo en el inicio.
   final ValueNotifier<PestanaDelInicio>? pestana;
 
+  /// El código de una sala a la que unirse al empezar (una invitación de un amigo).
+  final String? codigoParaUnirse;
+
   const PantallaMultijugador({
     super.key,
     this.intervalo = const Duration(seconds: 1),
@@ -87,6 +94,7 @@ class PantallaMultijugador extends StatelessWidget {
     this.enLaWifi = false,
     this.codigoDeCola,
     this.pestana,
+    this.codigoParaUnirse,
   });
 
   @override
@@ -106,6 +114,7 @@ class PantallaMultijugador extends StatelessWidget {
             ahora: ahora,
           );
           if (codigo != null) bloc.add(SalaRetomada(codigo));
+          if (codigoParaUnirse case final paraUnirse?) bloc.add(UnirseConCodigo(paraUnirse));
           return bloc;
         },
         child: const _Cuerpo(),
@@ -133,12 +142,19 @@ class _PantallaInicioEnLineaState extends State<PantallaInicioEnLinea> {
 
   late final ColaCubit _cola = ColaCubit(context.read<ClienteCola>());
 
+  /// Las invitaciones de amigos y cuántas solicitudes esperan.
+  late final AvisosCubit _avisos = AvisosCubit(context.read<ClienteAmigos>());
+
+  /// La sala a la que unirse al volver a armar la pantalla (una invitación que se aceptó).
+  String? _codigoParaUnirse;
+
   /// La pestaña que se ve en el inicio: se conserva al entrar a una sala y volver.
   final _pestana = ValueNotifier(PestanaDelInicio.jugar);
 
   @override
   void dispose() {
     _pestana.dispose();
+    _avisos.close();
     _cola.close();
     super.dispose();
   }
@@ -154,15 +170,47 @@ class _PantallaInicioEnLineaState extends State<PantallaInicioEnLinea> {
       setState(() {
         _vueltas++;
         _codigoDeCola = actual.codigo;
+        _codigoParaUnirse = null;
       });
     }
   }
 
+  /// Llega una invitación de un amigo: se muestra una vez. Si se acepta, se sale de la cola (si se
+  /// estaba buscando) y se entra a su sala.
+  Future<void> _alInvitar(BuildContext context, AvisosState estado) async {
+    final invitacion = estado.porMostrar;
+    if (invitacion == null) return;
+    // Con una partida encontrada por aceptar, esa pregunta va primero: la invitación se
+    // muestra en el próximo aviso, si sigue vigente.
+    if (_cola.state.hayPropuesta) return;
+    _avisos.marcarMostrada(invitacion);
+    final unirse = await mostrarDialogoDeInvitacion(context, invitacion);
+    if (!mounted) return;
+    if (!unirse) {
+      await _avisos.rechazar(invitacion);
+      return;
+    }
+    if (_cola.state.enLaCola) await _cola.cancelar();
+    if (!mounted) return;
+    _avisos.aceptada(invitacion);
+    setState(() {
+      _vueltas++;
+      _codigoDeCola = null;
+      _codigoParaUnirse = invitacion.codigo;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    return BlocProvider.value(
-      value: _cola,
-      child: BlocListener<ColaCubit, ColaState>(
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<ColaCubit>.value(value: _cola),
+        BlocProvider<AvisosCubit>.value(value: _avisos),
+      ],
+      child: BlocListener<AvisosCubit, AvisosState>(
+        listenWhen: (antes, ahora) => ahora.porMostrar != null,
+        listener: _alInvitar,
+        child: BlocListener<ColaCubit, ColaState>(
         listenWhen: (antes, ahora) =>
             (ahora.estado is ColaPropuesta && antes.estado is! ColaPropuesta) ||
             (ahora.estado is ColaLista && antes.estado is! ColaLista),
@@ -171,15 +219,18 @@ class _PantallaInicioEnLineaState extends State<PantallaInicioEnLinea> {
           key: ValueKey(_vueltas),
           codigoInicial: _codigoDeCola,
           codigoDeCola: _codigoDeCola,
+          codigoParaUnirse: _codigoParaUnirse,
           pestana: _pestana,
           alVolverAlInicio: () {
             if (mounted) {
               setState(() {
                 _vueltas++;
                 _codigoDeCola = null;
+                _codigoParaUnirse = null;
               });
             }
           },
+        ),
         ),
       ),
     );
@@ -569,7 +620,8 @@ class _CuerpoDelInicio extends StatelessWidget {
   Widget build(BuildContext context) {
     final pestana = SalidaDelMultijugador.de(context)!.pestana!;
 
-    return ValueListenableBuilder<PestanaDelInicio>(
+    return SondeoDeAvisos(
+      child: ValueListenableBuilder<PestanaDelInicio>(
       valueListenable: pestana,
       builder: (context, actual, _) => PopScope(
         canPop: actual == PestanaDelInicio.jugar,
@@ -609,6 +661,7 @@ class _CuerpoDelInicio extends StatelessWidget {
           ],
         ),
       ),
+    ),
     );
   }
 }
@@ -621,12 +674,14 @@ class _BarraConectada extends StatelessWidget {
   Widget build(BuildContext context) {
     final pestana = SalidaDelMultijugador.de(context)!.pestana!;
     final buscando = context.select((ColaCubit cola) => cola.state.enLaCola);
+    final avisos = context.select((AvisosCubit cubit) => cubit.state.total);
 
     return ValueListenableBuilder<PestanaDelInicio>(
       valueListenable: pestana,
       builder: (context, actual, _) => BarraDelInicio(
         actual: actual,
         buscando: buscando,
+        avisosDeAmigos: avisos,
         alElegir: (elegida) => pestana.value = elegida,
       ),
     );

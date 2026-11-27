@@ -11,6 +11,8 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
 
 - **Servidor: amigos** (`ef9da48`): solicitudes por nombre (con tope por hora), el estado de cada amigo
   (en línea, buscando, en una sala, jugando) y las invitaciones a un lobby.
+- **App: Amigos** (pestaña, número en la barra, invitaciones con diálogo y la hoja "Invitar amigos" del
+  lobby). Ver [[Amigos]].
 - **App: una barra de abajo** con cinco pestañas (Clasificación, Ligas, Jugar, Sala y Amigos) en el
   inicio en línea. Clasificación y Ligas dejaron de ser pantallas aparte; las salas con código pasaron
   a la pestaña Sala. Ver [[Buscar partida#El inicio en línea, con barra de abajo (2026-11-26)]].
