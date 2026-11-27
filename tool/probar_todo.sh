@@ -83,6 +83,11 @@ cd "$APP" || exit 1
 paso "App: flutter test" "$FLUTTER" test
 paso "App contra el servidor: cuentas" "$FLUTTER" test --dart-define=CON_SERVIDOR=true \
   test/cuenta/contra_el_servidor_test.dart
+# La prueba de cuentas termina agotando el límite de inicios de sesión (5 por minuto): se espera a
+# que se libere, para que las cuentas del multijugador entren sin esperas ni reintentos.
+echo
+echo "=== Esperando a que se libere el límite de inicios de sesión (65 s)…"
+sleep 65
 limpiar_pruebas
 paso "App contra el servidor: multijugador" "$FLUTTER" test --dart-define=CON_SERVIDOR=true \
   test/multijugador/contra_el_servidor_test.dart
