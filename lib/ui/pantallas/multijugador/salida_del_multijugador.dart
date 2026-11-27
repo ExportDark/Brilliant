@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../inicio/pestanas.dart';
+
 /// Cómo se sale del multijugador, para todo lo que está adentro: rendirse, "Salir" del
 /// resultado, "Volver" cuando la sala se cerró...
 ///
@@ -20,12 +22,16 @@ class SalidaDelMultijugador extends InheritedWidget {
   /// cuenta para la clasificación. Las demás salas del servidor son amistosas.
   final String? codigoDeCola;
 
+  /// La pestaña del inicio en línea que se ve (la barra de abajo la cambia). Solo en el inicio.
+  final ValueNotifier<PestanaDelInicio>? pestana;
+
   const SalidaDelMultijugador({
     super.key,
     this.volverAlInicio,
     this.jugarOtraVez,
     this.enLaWifi = false,
     this.codigoDeCola,
+    this.pestana,
     required super.child,
   });
 
@@ -47,7 +53,8 @@ class SalidaDelMultijugador extends InheritedWidget {
       oldWidget.volverAlInicio != volverAlInicio ||
       oldWidget.jugarOtraVez != jugarOtraVez ||
       oldWidget.enLaWifi != enLaWifi ||
-      oldWidget.codigoDeCola != codigoDeCola;
+      oldWidget.codigoDeCola != codigoDeCola ||
+      oldWidget.pestana != pestana;
 }
 
 /// Se va de la sala: cierra lo que haya encima (un diálogo, la hoja de reglas) y vuelve a

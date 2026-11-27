@@ -30,8 +30,7 @@ void main() {
 
     expect(_buscar, findsOneWidget);
     expect(find.text('Clasificatoria · hasta 4 jugadores'), findsOneWidget);
-    expect(inicioEnLinea, findsOneWidget, reason: 'las salas con código siguen ahí, para jugar con amigos');
-    expect(find.text('Con amigos'), findsOneWidget);
+    expect(pestana('sala'), findsOneWidget, reason: 'las salas con código siguen ahí, en su pestaña');
   });
 
   testWidgets('Buscar mete a la cola: se ve cuánto lleva y cuántos buscan, y no se puede crear sala', (tester) async {
@@ -43,6 +42,7 @@ void main() {
     expect(_buscando, findsOneWidget);
     expect(_buscar, findsNothing);
     expect(_texto(tester, 'tiempo-de-cola'), '0:00 · 1 buscando');
+    await irALaSala(tester);
     expect(tester.widget<FilledButton>(find.byKey(const ValueKey('boton-crear-sala'))).onPressed, isNull);
     expect(tester.widget<OutlinedButton>(find.byKey(const ValueKey('boton-unirse'))).onPressed, isNull);
   });
@@ -67,6 +67,7 @@ void main() {
     expect(cola.llamadas.last, 'salir');
     expect(_buscando, findsNothing);
     expect(_buscar, findsOneWidget);
+    await irALaSala(tester);
     expect(tester.widget<FilledButton>(find.byKey(const ValueKey('boton-crear-sala'))).onPressed, isNotNull);
   });
 
@@ -186,7 +187,7 @@ void main() {
       salas.vista = vistaDePrueba(codigo: 'K7M4QX', estado: 'preparando', segundosRestantes: 60);
       cola.codigoDeLaSala = 'K7M4QX';
       await tocar(tester, _buscar);
-      await tocar(tester, find.byKey(const ValueKey('opcion-clasificacion')));
+      await tocar(tester, pestana('clasificacion'));
       expect(find.text('Clasificación'), findsWidgets);
 
       cola.actual = propuestaDePrueba();
@@ -196,7 +197,7 @@ void main() {
       await pasarSegundos(tester, 1);
 
       expect(_dialogo, findsNothing);
-      expect(find.byKey(const ValueKey('opcion-clasificacion')), findsNothing, reason: 'ya está en la sala');
+      expect(pestana('clasificacion'), findsNothing, reason: 'ya está en la sala');
       expect(salas.llamadas.any((l) => l.startsWith('estado')), isTrue);
     });
   });

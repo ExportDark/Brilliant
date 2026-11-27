@@ -88,7 +88,7 @@ El APK para teléfonos Android modernos queda en
 ## Tests
 
 ```
-flutter test                                    # los 1126 de la app
+flutter test                                    # los 1145 de la app
 flutter test --dart-define=CON_SERVIDOR=true test/cuenta/contra_el_servidor_test.dart
 flutter test --dart-define=CON_SERVIDOR=true test/multijugador/contra_el_servidor_test.dart
 ```

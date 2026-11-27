@@ -4,20 +4,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../clasificacion/cliente_clasificacion.dart';
 import '../../../clasificacion/modelos.dart';
 import '../../../cuenta/sesion_bloc.dart';
-import '../../../multijugador/cola_cubit.dart';
 import '../../../multijugador/sala_bloc.dart';
 import '../../../multijugador/sala_state.dart';
 import '../../tema.dart';
 import '../../widgets/emblema_de_rango.dart';
 import '../../widgets/piezas.dart';
-import '../clasificacion/pantalla_clasificacion.dart';
-import '../clasificacion/pantalla_ligas.dart';
 import '../clasificacion/pantalla_perfil_de_jugador.dart';
 import '../clasificacion/textos_clasificacion.dart';
-import '../pantalla_inicio_sin_conexion.dart' show OpcionDeJuego;
+import '../inicio/pestanas.dart';
 import 'buscador_de_partida.dart';
+import 'salida_del_multijugador.dart';
 import 'marcador.dart';
-import 'sala_con_codigo.dart';
 
 /// El inicio en línea, sin sala: tu rango, "Buscar partida", las salas con amigos, tu última
 /// partida y el podio del servidor.
@@ -55,9 +52,6 @@ class _VistaInicioEnLineaState extends State<VistaInicioEnLinea> {
 
   @override
   Widget build(BuildContext context) {
-    // Solo cuando entra o sale de la cola: no con cada segundo de la espera.
-    final buscando = context.select((ColaCubit cola) => cola.state.enLaCola);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -72,42 +66,9 @@ class _VistaInicioEnLineaState extends State<VistaInicioEnLinea> {
           selector: (sala) => !sala.ocupado,
           builder: (context, libre) => BuscadorDePartida(libre: libre),
         ),
-        const SizedBox(height: 26),
-        Text(
-          'Con amigos',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        Text(
-          'Las salas con código no cuentan para tu rango.',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyMedium
-              ?.copyWith(color: Paleta.tintaSuave),
-        ),
-        const SizedBox(height: 12),
-        SalaConCodigo(libre: !buscando),
         const SizedBox(height: 22),
         _UltimaPartida(perfil: _perfil),
         _Podio(tabla: _tabla, alReintentar: () => setState(_pedirTabla)),
-        const SizedBox(height: 6),
-        OpcionDeJuego(
-          key: const ValueKey('opcion-clasificacion'),
-          icono: Icons.leaderboard_rounded,
-          titulo: 'Clasificación',
-          detalle: 'Los rangos de todos los jugadores del servidor.',
-          alTocar: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const PantallaClasificacion()),
-          ),
-        ),
-        const SizedBox(height: 10),
-        OpcionDeJuego(
-          key: const ValueKey('opcion-ligas'),
-          icono: Icons.military_tech_rounded,
-          titulo: 'Ligas',
-          detalle: 'Cuántos hay en cada liga, de Bronce a Retador.',
-          alTocar: () => Navigator.of(context)
-              .push(MaterialPageRoute(builder: (_) => const PantallaLigas())),
-        ),
       ],
     );
   }
@@ -448,6 +409,16 @@ class _Podio extends StatelessWidget {
                     children: [
                       for (final fila in datos.jugadores.take(3))
                         _FilaDelPodio(fila: fila),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          key: const ValueKey('ver-clasificacion'),
+                          onPressed: () => SalidaDelMultijugador.de(context)
+                              ?.pestana
+                              ?.value = PestanaDelInicio.clasificacion,
+                          child: const Text('Ver clasificación'),
+                        ),
+                      ),
                     ],
                   ),
           ),

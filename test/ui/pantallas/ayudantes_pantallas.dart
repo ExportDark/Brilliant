@@ -267,6 +267,8 @@ Future<void> abrirMultijugador(
   Size tamano = const Size(1000, 1400),
 }) async {
   await abrirApp(tester, salas: salas, tamano: tamano);
+  // Las salas con código están en la pestaña "Sala".
+  await irALaSala(tester);
 }
 
 /// Busca partida, la acepta y entra a la sala [vista] que armó la cola: la única partida del
@@ -286,8 +288,14 @@ Future<void> jugarUnaPartidaDeLaCola(
   await pasarSegundos(tester, 1);
 }
 
-/// El inicio en línea, sin sala: "Crear sala" a la vista.
-final inicioEnLinea = find.byKey(const ValueKey('boton-crear-sala'));
+/// El inicio en línea, sin sala: la barra de abajo, que está en cualquier pestaña.
+final inicioEnLinea = find.byKey(const ValueKey('barra-del-inicio'));
+
+/// Los botones de la barra de abajo.
+Finder pestana(String nombre) => find.byKey(ValueKey('pestana-$nombre'));
+
+/// Cambia a la pestaña "Sala" del inicio: ahí están crear sala y el código.
+Future<void> irALaSala(WidgetTester tester) => tocar(tester, pestana('sala'));
 
 /// Abre solo la pantalla del multijugador, sin la app alrededor, para controlar cada
 /// cuánto pregunta y la hora ([ahora]).
@@ -339,5 +347,6 @@ final errorDeSala = find.byKey(const ValueKey('error-de-sala'));
 /// Crea una sala desde la pantalla, con [salas] contestando [vista].
 Future<void> crearSala(WidgetTester tester, SalasFalsas salas, VistaDeSala vista) async {
   salas.vista = vista;
+  if (botonCrearSala.evaluate().isEmpty) await irALaSala(tester);
   await tocar(tester, botonCrearSala);
 }

@@ -116,7 +116,7 @@ void main() {
       expect(find.byKey(const ValueKey('tu-rango-cargando')), findsOneWidget);
       expect(find.text('Cargando tu rango…'), findsOneWidget);
       expect(find.byKey(const ValueKey('boton-buscar-partida')), findsOneWidget);
-      expect(find.byKey(const ValueKey('boton-crear-sala')), findsOneWidget);
+      expect(pestana('sala'), findsOneWidget);
 
       lenta.perfilListo.complete(_perfil(perfilJson('ana', rangoJson('oro', 2, 45))));
       await tester.pumpAndSettle();
@@ -255,6 +255,7 @@ void main() {
 
     testWidgets('lo que se escribe se ve en las fichas, en mayúsculas y solo letras y números', (tester) async {
       await _abrir(tester, perfil: perfilJson('ana', rangoJson('oro', 2, 45)));
+      await irALaSala(tester);
 
       await tester.enterText(campoCodigo, 'k7-m4 q');
       await tester.pump();
@@ -266,6 +267,8 @@ void main() {
 
     testWidgets('Unirme sin código lo pide, y con código se une', (tester) async {
       final (_, salas) = await _abrir(tester, perfil: perfilJson('ana', rangoJson('oro', 2, 45)));
+      await irALaSala(tester);
+      await irALaSala(tester);
 
       await tocar(tester, find.byKey(const ValueKey('boton-unirse')));
       expect(find.text('Escribe el código'), findsOneWidget);
@@ -279,6 +282,7 @@ void main() {
 
     testWidgets('no se escriben más de 6', (tester) async {
       await _abrir(tester, perfil: perfilJson('ana', rangoJson('oro', 2, 45)));
+      await irALaSala(tester);
 
       await tester.enterText(campoCodigo, 'ABCDEFGHIJ');
 

@@ -71,36 +71,44 @@ cuando alguien pregunta, sin hilos) y la API `/cola/`:
 - **La tarjeta "Clasificatoria"** del resultado sale solo en las partidas de la cola; en una
   sala con código sale "Partida amistosa" ([[Clasificación y ELO#Partidas anuladas]]).
 
-## El inicio en línea
+## El inicio en línea, con barra de abajo (2026-11-26)
 
-El inicio en línea (`vista_inicio_en_linea.dart`) pasó de ser "Crear sala, el código, Unirme y
-Clasificación" a esto, de arriba abajo:
+El inicio en línea ya no es una sola columna: tiene **una barra de abajo** (`BarraDelInicio`) con cinco
+botones, **fuera** de lo que se desplaza, y cada botón es una **pestaña**: **Clasificación · Ligas ·
+JUGAR · Sala · Amigos**. **Jugar** es la ficha amarilla redonda del centro, más grande, que sobresale
+de la barra (un dado, o un reloj de arena mientras se busca partida: así se ve desde cualquier
+pestaña). El elegido sube como una ficha amarilla con un rebote de goma. En la partida (y en el
+lobby) la barra no está.
 
-1. **Tu rango**: el emblema, la liga ("Oro II"), la barra de LP ("45 / 100 LP"; en Maestro y
-   Retador solo los LP; en clasificación, cinco marcas y "2 de 5 partidas") y la **temporada**.
-   Recién empezada una temporada dice dónde quedaste en la anterior ("Temporada 2: juega tus 5 de
-   clasificación. En la 1 quedaste Oro II."). Al tocarlo, tu perfil.
-2. **Buscar partida** (amarillo de ficha, grande), con "Clasificatoria · hasta 4 jugadores" o,
-   buscando, cuánto lleva y "Cancelar".
-3. **Con amigos**: "Crear sala" y **el código en seis casillas** como fichas (las mismas del
-   lobby, `FichaDeLetra`; la siguiente por escribir va resaltada) con "Unirme". Por debajo hay un
-   campo de texto de verdad, transparente (`CampoDeCodigo`, clave `campo-codigo`), que recibe el
-   teclado y el pegado; solo letras y números, en mayúsculas. Mientras se busca, todo esto se apaga.
-4. **Tu última partida**: "1.º de 4 · Nivel 2", "+18 LP · hace 2 h" y, con dos o más
-   victorias seguidas, "Llevas 3 victorias seguidas" (las anuladas ni suman ni cortan la racha).
-5. **El podio**: "Los mejores del servidor", los tres primeros con su emblema; al tocar uno, su
-   perfil.
-6. **"Clasificación"** (la tabla de todos) y **"Ligas"** (cuántos hay en cada liga, de Retador a
-   Bronce; ver [[Clasificación y ELO]]).
+- **Jugar** (`vista_inicio_en_linea.dart`, de arriba abajo): **tu rango** (el emblema, la liga, la
+  barra de LP, las cinco marcas de la clasificación y la **temporada**; recién empezada una
+  temporada dice dónde quedaste en la anterior; al tocarlo, tu perfil), **Buscar partida**, **tu
+  última partida** ("1.º de 4 · Nivel 2", "+18 LP · hace 2 h", la racha; las anuladas ni suman ni
+  cortan la racha) y **el podio** con "Ver clasificación".
+- **Sala** (`pestana_sala.dart`): "Jugar con amigos": **Crear sala** o **entrar con el código en seis
+  casillas** como fichas (las del lobby, `FichaDeLetra`; la siguiente por escribir resaltada) y
+  "Unirme". Por debajo hay un campo de texto de verdad, transparente (`CampoDeCodigo`, clave
+  `campo-codigo`), que recibe el teclado y el pegado: solo letras y números, en mayúsculas. Mientras
+  se busca partida se apaga y lo dice.
+- **Clasificación** y **Ligas**: antes eran pantallas aparte; ahora son el contenido de su pestaña
+  (`ContenidoDeClasificacion`, `ContenidoDeLigas`), con el título de la temporada arriba. Ver
+  [[Clasificación y ELO]].
+- **Amigos**: ver [[Amigos]].
 
-Lo de la clasificación se pide **al entrar al inicio** (y al volver de una sala, que lo arma de
-nuevo); cada tarjeta carga y falla por su cuenta, con "Intentar de nuevo", y el resto sigue
-funcionando. Los indicadores de espera están **quietos** a propósito (un reloj de arena).
+**Cómo se arma** (`lib/ui/pantallas/inicio/`): `PestanaDelInicio` (el orden de la barra),
+`PestanasDelInicio` (cada pestaña se **arma la primera vez que se visita** y se conserva, con su
+desplazamiento y lo que ya pidió: no se vuelve a pedir todo; al cambiar, la nueva entra con un
+fundido y un desliz corto) y `BarraDelInicio`. La pestaña que se ve vive en `PantallaInicioEnLinea`
+(`ValueNotifier`) y llega por `SalidaDelMultijugador.pestana`: al volver de una sala, sigues en la
+pestaña donde estabas. El título de arriba cambia con la pestaña y **la flecha de atrás vuelve a
+Jugar** antes de salir de la app. Los indicadores de espera están **quietos** a propósito (un reloj
+de arena): una animación sin fin impide que las pruebas den la pantalla por asentada.
 
 ## Pruebas
 
-El inicio nuevo: `test/ui/pantallas/multijugador/inicio/inicio_en_linea_test.dart` (tu rango en cada caso, la
-temporada, la última partida y la racha, el podio, los fallos, el código en casillas y los 5 tamaños).
+El inicio: `test/ui/pantallas/multijugador/inicio/inicio_en_linea_test.dart` (tu rango en cada caso, la
+temporada, la última partida y la racha, el podio, los fallos, el código en casillas y los 5 tamaños) y
+`test/ui/pantallas/inicio/barra_y_pestanas_test.dart` (la barra y las pestañas).
 Servidor: `test_cola.py` (el tamaño según la espera, la ventana de MMR, aceptar, rechazar o no
 contestar, volver con su espera, no estar en cola y en sala a la vez) y `test_api_cola.py`. App:
 el cliente (`test/multijugador/cliente_cola_test.dart`), el cubit (`cola_cubit_test.dart`) y las

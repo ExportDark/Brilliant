@@ -30,7 +30,7 @@ Future<ClasificacionFalsa> _abrirLigas(
 }) async {
   final falsa = ClasificacionFalsa()..tablaDeLaClasificacion = tabla ?? _tabla([]);
   await abrirApp(tester, salas: SalasFalsas(), clasificacion: falsa, cola: ColaFalsa(), tamano: tamano);
-  await tocar(tester, find.byKey(const ValueKey('opcion-ligas')));
+  await tocar(tester, pestana('ligas'));
   return falsa;
 }
 
@@ -47,19 +47,19 @@ void main() {
   testWidgets('El inicio en línea ofrece "Ligas"', (tester) async {
     await abrirApp(tester, salas: SalasFalsas(), clasificacion: ClasificacionFalsa(), cola: ColaFalsa());
 
-    expect(find.byKey(const ValueKey('opcion-ligas')), findsOneWidget);
+    expect(pestana('ligas'), findsOneWidget);
   });
 
   testWidgets('Sin conexión no hay ligas: nada de esto existe', (tester) async {
     await abrirApp(tester, servidor: ServidorFalso()..apagado = true, sinConexion: true);
 
-    expect(find.byKey(const ValueKey('opcion-ligas')), findsNothing);
+    expect(pestana('ligas'), findsNothing);
   });
 
   testWidgets('Las ligas van de Retador a Bronce, con cuántos hay en cada una', (tester) async {
     await _abrirLigas(tester, tabla: _tabla(_jugadores, enClasificacion: 2, temporada: 3));
 
-    expect(find.text('Temporada 3'), findsOneWidget);
+    expect(find.text('Ligas · Temporada 3'), findsOneWidget);
     expect(find.text('6 jugadores clasificados'), findsOneWidget);
     final orden = ['retador', 'maestro', 'diamante', 'platino', 'oro', 'plata', 'bronce'];
     final alturas = [for (final l in orden) tester.getTopLeft(_liga(l)).dy];
@@ -147,7 +147,7 @@ void main() {
   testWidgets('Si no se puede leer, lo dice y se puede intentar de nuevo', (tester) async {
     final falsa = ClasificacionFalsa()..error = const SinConexion();
     await abrirApp(tester, salas: SalasFalsas(), clasificacion: falsa, cola: ColaFalsa());
-    await tocar(tester, find.byKey(const ValueKey('opcion-ligas')));
+    await tocar(tester, pestana('ligas'));
     expect(find.byKey(const ValueKey('error-de-las-ligas')), findsOneWidget);
     falsa.error = null;
     falsa.tablaDeLaClasificacion = _tabla(_jugadores);
@@ -166,28 +166,10 @@ void main() {
 
       expect(find.byKey(const ValueKey('hoja-de-rangos')), findsOneWidget);
       for (final titulo in ['Ligas y divisiones', 'Puntos de liga (LP)', 'Clasificación', 'Temporadas', 'Qué partidas cuentan']) {
-        expect(find.text(titulo), findsOneWidget);
+        expect(find.descendant(of: find.byKey(const ValueKey('hoja-de-rangos')), matching: find.text(titulo)), findsOneWidget);
       }
     });
 
-    testWidgets('el ícono de arriba abre la misma hoja', (tester) async {
-      await _abrirLigas(tester, tabla: _tabla(_jugadores));
-
-      await tocar(tester, find.byKey(const ValueKey('boton-como-funcionan-arriba')));
-
-      expect(find.byKey(const ValueKey('hoja-de-rangos')), findsOneWidget);
-    });
-  });
-
-  testWidgets('Desde la clasificación también se llega a las ligas', (tester) async {
-    final falsa = ClasificacionFalsa()..tablaDeLaClasificacion = _tabla(_jugadores);
-    await abrirApp(tester, salas: SalasFalsas(), clasificacion: falsa, cola: ColaFalsa());
-    await tocar(tester, find.byKey(const ValueKey('opcion-clasificacion')));
-
-    await tocar(tester, find.byKey(const ValueKey('boton-ver-ligas')));
-
-    expect(find.byKey(const ValueKey('boton-como-funcionan')), findsOneWidget);
-    expect(_liga('oro'), findsOneWidget);
   });
 
   group('Se ve sin desbordarse', () {

@@ -7,6 +7,14 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
 
 ---
 
+## 2026-11-26 — La barra de abajo y Amigos
+
+- **Servidor: amigos** (`ef9da48`): solicitudes por nombre (con tope por hora), el estado de cada amigo
+  (en línea, buscando, en una sala, jugando) y las invitaciones a un lobby.
+- **App: una barra de abajo** con cinco pestañas (Clasificación, Ligas, Jugar, Sala y Amigos) en el
+  inicio en línea. Clasificación y Ligas dejaron de ser pantallas aparte; las salas con código pasaron
+  a la pestaña Sala. Ver [[Buscar partida#El inicio en línea, con barra de abajo (2026-11-26)]].
+
 ## 2026-11-26 — Revisión de lo anterior
 
 - **Quien se va nunca gana LP ni victorias** (servidor `553c12f`): los LP de quien se iba tarde se

@@ -8,20 +8,20 @@ import '../../tema.dart';
 import '../../widgets/emblema_de_rango.dart';
 import '../../widgets/piezas.dart';
 import '../../widgets/recuadro_de_aviso.dart';
-import 'pantalla_ligas.dart';
 import 'pantalla_perfil_de_jugador.dart';
 import 'textos_clasificacion.dart';
 
 /// La clasificación del servidor: todos los que ya terminaron sus partidas de clasificación,
-/// del rango más alto al más bajo. Al tocar a uno se ve su perfil. Solo en línea.
-class PantallaClasificacion extends StatefulWidget {
-  const PantallaClasificacion({super.key});
+/// del rango más alto al más bajo. Al tocar a uno se ve su perfil. Solo en línea. Es el
+/// contenido de la pestaña "Clasificación" del inicio.
+class ContenidoDeClasificacion extends StatefulWidget {
+  const ContenidoDeClasificacion({super.key});
 
   @override
-  State<PantallaClasificacion> createState() => _PantallaClasificacionState();
+  State<ContenidoDeClasificacion> createState() => _ContenidoDeClasificacionState();
 }
 
-class _PantallaClasificacionState extends State<PantallaClasificacion> {
+class _ContenidoDeClasificacionState extends State<ContenidoDeClasificacion> {
   TablaDeClasificacion? _tabla;
   String? _error;
   var _cargando = true;
@@ -60,88 +60,74 @@ class _PantallaClasificacionState extends State<PantallaClasificacion> {
     final tabla = _tabla;
     final error = _error;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Clasificación'),
-        actions: [
-          IconButton(
-            key: const ValueKey('boton-ver-ligas'),
-            tooltip: 'Ver las ligas',
-            icon: const Icon(Icons.military_tech_rounded),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const PantallaLigas()),
-            ),
-          ),
-          IconButton(
-            key: const ValueKey('boton-actualizar-clasificacion'),
-            tooltip: 'Actualizar',
-            icon: const Icon(Icons.refresh_rounded),
-            onPressed: _cargando ? null : _cargar,
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
-          child: Center(
-            child: Bandeja(
-              anchoMaximo: 480,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (error != null) ...[
-                    RecuadroDeAviso(
-                      error,
-                      key: const ValueKey('error-de-la-clasificacion'),
-                      icono: Icons.error_outline_rounded,
-                    ),
-                    const SizedBox(height: 8),
-                    TextButton(
-                      key: const ValueKey('boton-reintentar-clasificacion'),
-                      onPressed: _cargar,
-                      child: const Text('Intentar de nuevo'),
-                    ),
-                  ] else if (tabla == null)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 32),
-                      child: Center(
-                        child: CircularProgressIndicator(key: ValueKey('cargando-clasificacion')),
-                      ),
-                    )
-                  else ...[
-                    _TuRango(tabla: tabla, yo: yo),
-                    const SizedBox(height: 12),
-                    if (tabla.jugadores.isEmpty)
-                      Text(
-                        'Todavía nadie terminó sus partidas de clasificación.',
-                        key: const ValueKey('clasificacion-vacia'),
-                        textAlign: TextAlign.center,
-                        style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
-                      )
-                    else
-                      for (final fila in tabla.jugadores) ...[
-                        _Fila(fila: fila, esMia: fila.usuario == yo),
-                        const SizedBox(height: 8),
-                      ],
-                    if (tabla.enClasificacion > 0)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Text(
-                          tabla.enClasificacion == 1
-                              ? '1 jugador sigue en sus partidas de clasificación.'
-                              : '${tabla.enClasificacion} jugadores siguen en sus partidas de clasificación.',
-                          key: const ValueKey('en-clasificacion'),
-                          textAlign: TextAlign.center,
-                          style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
-                        ),
-                      ),
-                  ],
-                ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                tabla?.temporada == null ? 'Clasificación' : 'Clasificación · Temporada ${tabla!.temporada!.numero}',
+                key: const ValueKey('titulo-de-la-clasificacion'),
+                style: textos.titleLarge?.copyWith(fontWeight: FontWeight.w800),
               ),
             ),
-          ),
+            IconButton(
+              key: const ValueKey('boton-actualizar-clasificacion'),
+              tooltip: 'Actualizar',
+              icon: const Icon(Icons.refresh_rounded),
+              onPressed: _cargando ? null : _cargar,
+            ),
+          ],
         ),
-      ),
+        const SizedBox(height: 6),
+        if (error != null) ...[
+          RecuadroDeAviso(
+            error,
+            key: const ValueKey('error-de-la-clasificacion'),
+            icono: Icons.error_outline_rounded,
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            key: const ValueKey('boton-reintentar-clasificacion'),
+            onPressed: _cargar,
+            child: const Text('Intentar de nuevo'),
+          ),
+        ] else if (tabla == null)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 32),
+            child: Center(child: CircularProgressIndicator(key: ValueKey('cargando-clasificacion'))),
+          )
+        else ...[
+          _TuRango(tabla: tabla, yo: yo),
+          const SizedBox(height: 12),
+          if (tabla.jugadores.isEmpty)
+            Text(
+              'Todavía nadie terminó sus partidas de clasificación.',
+              key: const ValueKey('clasificacion-vacia'),
+              textAlign: TextAlign.center,
+              style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
+            )
+          else
+            for (final fila in tabla.jugadores) ...[
+              _Fila(fila: fila, esMia: fila.usuario == yo),
+              const SizedBox(height: 8),
+            ],
+          if (tabla.enClasificacion > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                tabla.enClasificacion == 1
+                    ? '1 jugador sigue en sus partidas de clasificación.'
+                    : '${tabla.enClasificacion} jugadores siguen en sus partidas de clasificación.',
+                key: const ValueKey('en-clasificacion'),
+                textAlign: TextAlign.center,
+                style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
+              ),
+            ),
+        ],
+      ],
     );
   }
 }

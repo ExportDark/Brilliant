@@ -20,7 +20,7 @@ Future<ClasificacionFalsa> _abrirLaTabla(
 }) async {
   final falsa = ClasificacionFalsa()..tablaDeLaClasificacion = tabla ?? _tabla([]);
   await abrirApp(tester, salas: SalasFalsas(), clasificacion: falsa, tamano: tamano);
-  await tocar(tester, find.byKey(const ValueKey('opcion-clasificacion')));
+  await tocar(tester, pestana('clasificacion'));
   return falsa;
 }
 
@@ -28,13 +28,13 @@ void main() {
   testWidgets('En línea, el inicio ofrece "Clasificación"', (tester) async {
     await abrirApp(tester, salas: SalasFalsas(), clasificacion: ClasificacionFalsa());
 
-    expect(find.byKey(const ValueKey('opcion-clasificacion')), findsOneWidget);
+    expect(pestana('clasificacion'), findsOneWidget);
   });
 
   testWidgets('Sin conexión no hay clasificación: nada de esto existe', (tester) async {
     await abrirApp(tester, servidor: ServidorFalso()..apagado = true, sinConexion: true);
 
-    expect(find.byKey(const ValueKey('opcion-clasificacion')), findsNothing);
+    expect(pestana('clasificacion'), findsNothing);
     expect(find.text('Clasificación'), findsNothing);
   });
 
@@ -139,7 +139,7 @@ void main() {
       ..tablaDeLaClasificacion = _tabla([filaJson(1, 'carla', rangoJson('oro', 3, 10))])
       ..error = const SinConexion();
     await abrirApp(tester, salas: SalasFalsas(), clasificacion: falsa);
-    await tocar(tester, find.byKey(const ValueKey('opcion-clasificacion')));
+    await tocar(tester, pestana('clasificacion'));
 
     expect(find.text('Sin conexión. Intenta de nuevo.'), findsOneWidget);
     expect(find.byKey(const ValueKey('jugador-carla')), findsNothing);
@@ -154,7 +154,7 @@ void main() {
   testWidgets('Una respuesta que la app no entiende se avisa, sin romper', (tester) async {
     final falsa = ClasificacionFalsa()..error = const RespuestaRara(200);
     await abrirApp(tester, salas: SalasFalsas(), clasificacion: falsa);
-    await tocar(tester, find.byKey(const ValueKey('opcion-clasificacion')));
+    await tocar(tester, pestana('clasificacion'));
 
     expect(find.text('La app no es compatible con este servidor. Actualízala.'), findsOneWidget);
   });

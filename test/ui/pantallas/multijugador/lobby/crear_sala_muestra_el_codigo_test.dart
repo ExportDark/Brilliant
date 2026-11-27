@@ -9,6 +9,7 @@ void main() {
   testWidgets('Con la cuenta, el inicio es crear una sala o unirse, sin flecha atrás y con '
       '"Mi cuenta"', (tester) async {
     await abrirApp(tester, salas: SalasFalsas());
+    await irALaSala(tester);
 
     expect(find.byType(PantallaMultijugador), findsOneWidget);
     expect(botonCrearSala, findsOneWidget);

@@ -15,15 +15,15 @@ import 'textos_clasificacion.dart';
 
 /// Las ligas, de Retador a Bronce: cuántos jugadores hay en cada una y, al abrirla, quiénes son
 /// con su división y sus LP (al tocar a uno, su perfil). Al final, los que todavía están en sus
-/// partidas de clasificación. Solo en línea.
-class PantallaLigas extends StatefulWidget {
-  const PantallaLigas({super.key});
+/// partidas de clasificación. Solo en línea. Es el contenido de la pestaña "Ligas" del inicio.
+class ContenidoDeLigas extends StatefulWidget {
+  const ContenidoDeLigas({super.key});
 
   @override
-  State<PantallaLigas> createState() => _PantallaLigasState();
+  State<ContenidoDeLigas> createState() => _ContenidoDeLigasState();
 }
 
-class _PantallaLigasState extends State<PantallaLigas> {
+class _ContenidoDeLigasState extends State<ContenidoDeLigas> {
   TablaDeClasificacion? _tabla;
   String? _error;
 
@@ -63,78 +63,55 @@ class _PantallaLigasState extends State<PantallaLigas> {
     final tabla = _tabla;
     final error = _error;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Ligas'),
-        actions: [
-          IconButton(
-            key: const ValueKey('boton-como-funcionan-arriba'),
-            tooltip: '¿Cómo funcionan los rangos?',
-            icon: const Icon(Icons.help_outline_rounded),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (error != null) ...[
+          RecuadroDeAviso(error, key: const ValueKey('error-de-las-ligas'), icono: Icons.error_outline_rounded),
+          const SizedBox(height: 8),
+          TextButton(
+            key: const ValueKey('boton-reintentar-ligas'),
+            onPressed: _cargar,
+            child: const Text('Intentar de nuevo'),
+          ),
+        ] else if (tabla == null)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 32),
+            child: Center(child: CircularProgressIndicator(key: ValueKey('cargando-ligas'))),
+          )
+        else ...[
+          Text(
+            tabla.temporada == null ? 'Ligas' : 'Ligas · Temporada ${tabla.temporada!.numero}',
+            key: const ValueKey('temporada-de-las-ligas'),
+            textAlign: TextAlign.center,
+            style: textos.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          Text(
+            _cuantos(tabla.jugadores.length),
+            textAlign: TextAlign.center,
+            style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
+          ),
+          TextButton(
+            key: const ValueKey('boton-como-funcionan'),
             onPressed: () => mostrarHojaDeRangos(context),
+            child: const Text('¿Cómo funcionan los rangos?'),
           ),
-        ],
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
-          child: Center(
-            child: Bandeja(
-              anchoMaximo: 480,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (error != null) ...[
-                    RecuadroDeAviso(error, key: const ValueKey('error-de-las-ligas'), icono: Icons.error_outline_rounded),
-                    const SizedBox(height: 8),
-                    TextButton(
-                      key: const ValueKey('boton-reintentar-ligas'),
-                      onPressed: _cargar,
-                      child: const Text('Intentar de nuevo'),
-                    ),
-                  ] else if (tabla == null)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 32),
-                      child: Center(child: CircularProgressIndicator(key: ValueKey('cargando-ligas'))),
-                    )
-                  else ...[
-                    Text(
-                      tabla.temporada == null ? 'Ligas' : 'Temporada ${tabla.temporada!.numero}',
-                      key: const ValueKey('temporada-de-las-ligas'),
-                      textAlign: TextAlign.center,
-                      style: textos.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-                    ),
-                    Text(
-                      _cuantos(tabla.jugadores.length),
-                      textAlign: TextAlign.center,
-                      style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
-                    ),
-                    TextButton(
-                      key: const ValueKey('boton-como-funcionan'),
-                      onPressed: () => mostrarHojaDeRangos(context),
-                      child: const Text('¿Cómo funcionan los rangos?'),
-                    ),
-                    const SizedBox(height: 4),
-                    for (final liga in Liga.values.reversed) ...[
-                      _SeccionDeLiga(
-                        liga: liga,
-                        filas: [for (final f in tabla.jugadores) if (f.rango.liga == liga) f],
-                        yo: yo,
-                        abierta: _abiertas.contains(liga),
-                        alTocar: () => setState(() {
-                          if (!_abiertas.remove(liga)) _abiertas.add(liga);
-                        }),
-                      ),
-                      const SizedBox(height: 8),
-                    ],
-                    _EnClasificacion(tabla: tabla, yo: yo),
-                  ],
-                ],
-              ),
+          const SizedBox(height: 4),
+          for (final liga in Liga.values.reversed) ...[
+            _SeccionDeLiga(
+              liga: liga,
+              filas: [for (final f in tabla.jugadores) if (f.rango.liga == liga) f],
+              yo: yo,
+              abierta: _abiertas.contains(liga),
+              alTocar: () => setState(() {
+                if (!_abiertas.remove(liga)) _abiertas.add(liga);
+              }),
             ),
-          ),
-        ),
-      ),
+            const SizedBox(height: 8),
+          ],
+          _EnClasificacion(tabla: tabla, yo: yo),
+        ],
+      ],
     );
   }
 

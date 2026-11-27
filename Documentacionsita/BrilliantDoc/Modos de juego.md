@@ -63,11 +63,11 @@ no pasa por "Buscando…"** si ya estaba "Sin servidor" (se vio en el emulador e
 - **Jugar solo se quitó el 2026-11-21**: no es una forma de jugar. Para practicar está
   "Contra bots" con un bot.
 - **En línea**: el inicio es **el multijugador**, sin flecha atrás y con "Mi cuenta" arriba.
-  Desde el 2026-11-25 es una pantalla con vida ([[Buscar partida#El inicio en línea]]): **tu
-  rango** arriba (tocarlo abre tu perfil), **"Buscar partida"**, "Con amigos" (crear una sala
-  o entrar con el código en casillas), **tu última partida** y la racha, **el podio** y
-  "Clasificación" y "Ligas". Dentro de una sala, la flecha sale de ella (preguntando si hace falta) y
-  vuelve al inicio. El historial de cada jugador está en su perfil ([[Clasificación y ELO]]).
+  Desde el 2026-11-26 tiene **una barra de abajo** con cinco pestañas ([[Buscar partida#El inicio en
+  línea, con barra de abajo (2026-11-26)]]): **Clasificación · Ligas · JUGAR (al centro) · Sala ·
+  Amigos**. Jugar trae tu rango, "Buscar partida", tu última partida y el podio; Sala, crear una sala
+  o entrar con el código en casillas. Dentro de una sala no hay barra, la flecha sale de ella
+  (preguntando si hace falta) y vuelve al inicio, a la pestaña donde estabas. El historial de cada jugador está en su perfil ([[Clasificación y ELO]]).
 
 ## Cambiar de modo lo decide el jugador
 
