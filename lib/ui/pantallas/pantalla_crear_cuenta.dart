@@ -5,6 +5,7 @@ import '../../cuenta/reglas_de_cuenta.dart';
 import '../../cuenta/sesion_bloc.dart';
 import '../../cuenta/sesion_event.dart';
 import '../../cuenta/sesion_state.dart';
+import '../animacion/entradas.dart';
 import '../tema.dart';
 import '../widgets/campo_de_contrasena.dart';
 import '../widgets/indicador_del_servidor.dart';
@@ -51,11 +52,13 @@ class _PantallaCrearCuentaState extends State<PantallaCrearCuenta> {
     // Enter en el teclado respeta lo mismo que el botón.
     if (_sesion.state.ocupado || !servidorDisponibleAhora(context)) return;
     if (!_formulario.currentState!.validate()) return;
-    _sesion.add(CuentaPedida(
-      usuario: _usuario.text.trim(),
-      contrasena: _contrasena.text,
-      repetida: _repetida.text,
-    ));
+    _sesion.add(
+      CuentaPedida(
+        usuario: _usuario.text.trim(),
+        contrasena: _contrasena.text,
+        repetida: _repetida.text,
+      ),
+    );
   }
 
   void _alCambiar(String _) {
@@ -74,13 +77,16 @@ class _PantallaCrearCuentaState extends State<PantallaCrearCuenta> {
       canPop: !ocupado,
       // Al volver a "Iniciar sesión", los errores de aquí ya no aplican.
       onPopInvokedWithResult: (salio, _) {
-        if (salio && !_volviendoConLaCuenta) _sesion.add(const AvisosDescartados());
+        if (salio && !_volviendoConLaCuenta) {
+          _sesion.add(const AvisosDescartados());
+        }
       },
       child: BlocConsumer<SesionBloc, SesionState>(
         // Si la cuenta se creó pero no se pudo entrar, vuelve a "Iniciar sesión", con el
         // aviso y el usuario escrito.
         listenWhen: (antes, ahora) =>
-            antes.aviso != ahora.aviso && ahora.aviso == SesionBloc.cuentaCreada,
+            antes.aviso != ahora.aviso &&
+            ahora.aviso == SesionBloc.cuentaCreada,
         listener: (context, _) {
           _volviendoConLaCuenta = true;
           Navigator.of(context).pop(_usuario.text.trim());
@@ -102,60 +108,92 @@ class _PantallaCrearCuentaState extends State<PantallaCrearCuenta> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text(
-                              'Elige tu nombre de usuario y una contraseña.',
-                              textAlign: TextAlign.center,
-                              style: textos.bodyLarge?.copyWith(color: Paleta.tintaSuave),
+                            EntradaEscalonada(
+                              child: Text(
+                                'Elige tu nombre de usuario y una contraseña.',
+                                textAlign: TextAlign.center,
+                                style: textos.bodyLarge?.copyWith(
+                                  color: Paleta.tintaSuave,
+                                ),
+                              ),
                             ),
                             const SizedBox(height: 24),
-                            TextFormField(
-                              key: const ValueKey('campo-usuario-nuevo'),
-                              controller: _usuario,
-                              enabled: !state.ocupado,
-                              autocorrect: false,
-                              textInputAction: TextInputAction.next,
-                              autofillHints: const [AutofillHints.newUsername],
-                              maxLength: largoMaximoUsuario,
-                              onChanged: _alCambiar,
-                              validator: (texto) => problemaConElUsuario((texto ?? '').trim()),
-                              decoration: InputDecoration(
-                                labelText: 'Usuario',
-                                helperText: 'De $largoMinimoUsuario a $largoMaximoUsuario caracteres: '
-                                    'letras sin acento, números, punto, guion y guion bajo.',
-                                helperMaxLines: 3,
-                                errorMaxLines: 3,
-                                prefixIcon: const Icon(Icons.person_outline_rounded),
-                                errorText: error?.de('username'),
+                            EntradaEscalonada(
+                              orden: 1,
+                              desliz: 10,
+                              child: TextFormField(
+                                key: const ValueKey('campo-usuario-nuevo'),
+                                controller: _usuario,
+                                enabled: !state.ocupado,
+                                autocorrect: false,
+                                textInputAction: TextInputAction.next,
+                                autofillHints: const [
+                                  AutofillHints.newUsername,
+                                ],
+                                maxLength: largoMaximoUsuario,
+                                onChanged: _alCambiar,
+                                validator: (texto) =>
+                                    problemaConElUsuario((texto ?? '').trim()),
+                                decoration: InputDecoration(
+                                  labelText: 'Usuario',
+                                  helperText:
+                                      'De $largoMinimoUsuario a $largoMaximoUsuario caracteres: '
+                                      'letras sin acento, números, punto, guion y guion bajo.',
+                                  helperMaxLines: 3,
+                                  errorMaxLines: 3,
+                                  prefixIcon: const Icon(
+                                    Icons.person_outline_rounded,
+                                  ),
+                                  errorText: error?.de('username'),
+                                ),
                               ),
                             ),
                             const SizedBox(height: 14),
-                            CampoDeContrasena(
-                              key: const ValueKey('campo-contrasena-nueva'),
-                              controlador: _contrasena,
-                              etiqueta: 'Contraseña',
-                              ayuda: 'Al menos $largoMinimoContrasena caracteres. '
-                                  'Que no sea común, ni solo números, ni parecida a tu usuario.',
-                              error: error?.de('password'),
-                              habilitado: !state.ocupado,
-                              accion: TextInputAction.next,
-                              pistasDeAutocompletado: const [AutofillHints.newPassword],
-                              alCambiar: _alCambiar,
-                              validar: (texto) => problemaConLaContrasena(texto ?? ''),
+                            EntradaEscalonada(
+                              orden: 2,
+                              desliz: 10,
+                              child: CampoDeContrasena(
+                                key: const ValueKey('campo-contrasena-nueva'),
+                                controlador: _contrasena,
+                                etiqueta: 'Contraseña',
+                                ayuda:
+                                    'Al menos $largoMinimoContrasena caracteres. '
+                                    'Que no sea común, ni solo números, ni parecida a tu usuario.',
+                                error: error?.de('password'),
+                                habilitado: !state.ocupado,
+                                accion: TextInputAction.next,
+                                pistasDeAutocompletado: const [
+                                  AutofillHints.newPassword,
+                                ],
+                                alCambiar: _alCambiar,
+                                validar: (texto) =>
+                                    problemaConLaContrasena(texto ?? ''),
+                              ),
                             ),
                             const SizedBox(height: 14),
-                            CampoDeContrasena(
-                              key: const ValueKey('campo-contrasena-repetida'),
-                              controlador: _repetida,
-                              etiqueta: 'Repite la contraseña',
-                              error: error?.de('re_password'),
-                              habilitado: !state.ocupado,
-                              pistasDeAutocompletado: const [AutofillHints.newPassword],
-                              alCambiar: _alCambiar,
-                              alTerminar: _crear,
-                              validar: (texto) =>
-                                  texto != _contrasena.text ? 'Las contraseñas no coinciden' : null,
+                            EntradaEscalonada(
+                              orden: 3,
+                              desliz: 10,
+                              child: CampoDeContrasena(
+                                key: const ValueKey(
+                                  'campo-contrasena-repetida',
+                                ),
+                                controlador: _repetida,
+                                etiqueta: 'Repite la contraseña',
+                                error: error?.de('re_password'),
+                                habilitado: !state.ocupado,
+                                pistasDeAutocompletado: const [
+                                  AutofillHints.newPassword,
+                                ],
+                                alCambiar: _alCambiar,
+                                alTerminar: _crear,
+                                validar: (texto) => texto != _contrasena.text
+                                    ? 'Las contraseñas no coinciden'
+                                    : null,
+                              ),
                             ),
-                            if (error != null && error.generales.isNotEmpty) ...[
+                            if (error != null &&
+                                error.generales.isNotEmpty) ...[
                               const SizedBox(height: 16),
                               RecuadroDeAviso(
                                 error.generales.join('\n'),
@@ -164,16 +202,22 @@ class _PantallaCrearCuentaState extends State<PantallaCrearCuenta> {
                               ),
                             ],
                             const SizedBox(height: 24),
-                            PiezaPresionable(child: FilledButton(
-                              key: const ValueKey('boton-crear-cuenta'),
-                              onPressed: state.ocupado || !hayServidor ? null : _crear,
-                              child: state.ocupado
-                                  ? const SizedBox.square(
-                                      dimension: 22,
-                                      child: CircularProgressIndicator(strokeWidth: 2.5),
-                                    )
-                                  : const Text('Crear cuenta'),
-                            )),
+                            PiezaPresionable(
+                              child: FilledButton(
+                                key: const ValueKey('boton-crear-cuenta'),
+                                onPressed: state.ocupado || !hayServidor
+                                    ? null
+                                    : _crear,
+                                child: state.ocupado
+                                    ? const SizedBox.square(
+                                        dimension: 22,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.5,
+                                        ),
+                                      )
+                                    : const Text('Crear cuenta'),
+                              ),
+                            ),
                             const SizedBox(height: 16),
                             const ServidorParaEntrar(),
                             const SizedBox(height: 12),
@@ -181,9 +225,10 @@ class _PantallaCrearCuentaState extends State<PantallaCrearCuenta> {
                               alTocar: state.ocupado
                                   ? null
                                   : () => showDialog<void>(
-                                        context: context,
-                                        builder: (_) => const DialogoDelServidor(),
-                                      ),
+                                      context: context,
+                                      builder: (_) =>
+                                          const DialogoDelServidor(),
+                                    ),
                             ),
                           ],
                         ),

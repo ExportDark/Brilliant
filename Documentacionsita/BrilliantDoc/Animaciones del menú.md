@@ -25,6 +25,17 @@ simples, sin costar tanto en procesamiento". Todo vive en `lib/ui/animacion/`.
    - el emblema de tu rango brilla cada ~12 s;
    - el punto de "en línea" de cada amigo late cada ~4 s, cada uno un poco después del anterior.
 
+## Fuera del menú en línea
+
+- **El perfil:** el emblema entra con su "¡ding!", la barra de LP se llena y los LP y las cifras
+  (partidas, victorias, % ganadas) cuentan; las partidas entran una tras otra.
+- **Mi cuenta:** cada pieza entra con su turno.
+- **El inicio sin conexión:** ahora lleva el **logo** arriba (las fichas caen y, cada ~8 s, una **ola
+  de saltitos** de izquierda a derecha); las opciones entran una tras otra y su ícono va en una
+  **ficha redonda amarilla** con borde y sombra dura, como las insignias del juego.
+- **Entrar y crear cuenta:** el texto, los campos y el botón entran escalonados. El campo de usuario
+  no se mueve ni pierde lo escrito (la entrada es solo del primer cuadro).
+
 ## Por qué cuesta poco
 
 - **En reposo no se dibuja ningún cuadro**: `Ambiente` es un `Timer` que cada tanto lanza una
@@ -41,7 +52,7 @@ simples, sin costar tanto en procesamiento". Todo vive en `lib/ui/animacion/`.
 
 ## Pruebas
 
-`test/ui/animacion/entradas_y_ambiente_test.dart` (21 casos): las entradas (empiezan abajo, terminan
+`test/ui/animacion/pulido_y_entradas_test.dart` (9 casos: el logo y su ola, Entrar y crear cuenta, Mi cuenta y el perfil que cuenta sus cifras) y `test/ui/animacion/entradas_y_ambiente_test.dart` (21 casos): las entradas (empiezan abajo, terminan
 quietas, las de más abajo esperan su turno, sin movimiento no hay envolturas), los números y las
 barras, el emblema, `Ambiente` (reposo, la ráfaga a los 10 s, el desfase, apagado, sin movimiento,
 fuera de pantalla, sin temporizadores al salir) y, en la app, que el botón de jugar brinca y vuelve a

@@ -5,6 +5,7 @@ import '../../../clasificacion/cliente_clasificacion.dart';
 import '../../../clasificacion/modelos.dart';
 import '../../../cuenta/sesion_bloc.dart';
 import '../../../modelo/mapa.dart';
+import '../../animacion/entradas.dart';
 import '../../tema.dart';
 import '../../widgets/emblema_de_rango.dart';
 import '../../widgets/piezas.dart';
@@ -101,7 +102,8 @@ class _Contenido extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(child: EmblemaDeRango(rango: rango, tamano: 96)),
+        // El emblema entra con su "¡ding!"; lo demás, una cosa tras otra.
+        Center(child: EmblemaConDing(rango: rango, tamano: 96)),
         const SizedBox(height: 10),
         Text(
           perfil.usuario,
@@ -119,7 +121,10 @@ class _Contenido extends StatelessWidget {
           const SizedBox(height: 10),
           _BarraDeLp(lp: lp),
         ] else if (rango.clasificado && lp != null)
-          Text('$lp LP', textAlign: TextAlign.center, style: textos.bodyMedium)
+          NumeroQueCuenta(
+            valor: lp,
+            construir: (context, n) => Text('$n LP', textAlign: TextAlign.center, style: textos.bodyMedium),
+          )
         else
           Text(
             '${rango.jugadasDeClasificacion} de ${rango.deClasificacion} partidas de clasificación',
@@ -130,9 +135,9 @@ class _Contenido extends StatelessWidget {
         const SizedBox(height: 16),
         Row(
           children: [
-            _Cifra(valor: '${estadisticas.partidas}', nombre: 'Partidas'),
-            _Cifra(valor: '${estadisticas.victorias}', nombre: 'Victorias'),
-            _Cifra(valor: '${estadisticas.porcentajeDeVictorias} %', nombre: 'Ganadas'),
+            _Cifra(valor: estadisticas.partidas, nombre: 'Partidas'),
+            _Cifra(valor: estadisticas.victorias, nombre: 'Victorias'),
+            _Cifra(valor: estadisticas.porcentajeDeVictorias, sufijo: ' %', nombre: 'Ganadas'),
           ],
         ),
         if (perfil.temporada != null) ...[
@@ -164,7 +169,14 @@ class _Contenido extends StatelessWidget {
                 )
               : Column(
                   children: [
-                    for (final partida in perfil.partidasRecientes) _FilaDePartida(partida: partida),
+                    // Las partidas entran una tras otra.
+                    for (final (i, partida) in perfil.partidasRecientes.indexed)
+                      EntradaEscalonada(
+                        key: ValueKey('entrada-${partida.codigo}'),
+                        orden: i,
+                        desliz: 10,
+                        child: _FilaDePartida(partida: partida),
+                      ),
                   ],
                 ),
         ),
@@ -186,10 +198,11 @@ class _Contenido extends StatelessWidget {
 }
 
 class _Cifra extends StatelessWidget {
-  final String valor;
+  final int valor;
+  final String sufijo;
   final String nombre;
 
-  const _Cifra({required this.valor, required this.nombre});
+  const _Cifra({required this.valor, this.sufijo = '', required this.nombre});
 
   @override
   Widget build(BuildContext context) {
@@ -197,7 +210,11 @@ class _Cifra extends StatelessWidget {
     return Expanded(
       child: Column(
         children: [
-          Text(valor, style: textos.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+          // Las cifras cuentan hasta su valor.
+          NumeroQueCuenta(
+            valor: valor,
+            construir: (context, n) => Text('$n$sufijo', style: textos.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+          ),
           Text(nombre, style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave)),
         ],
       ),
@@ -225,15 +242,21 @@ class _BarraDeLp extends StatelessWidget {
             border: Border.all(color: Paleta.tinta, width: 1.5),
           ),
           alignment: Alignment.centerLeft,
-          child: FractionallySizedBox(
-            widthFactor: (lp / 100).clamp(0.0, 1.0),
-            child: DecoratedBox(
-              decoration: BoxDecoration(color: Paleta.tinta, borderRadius: BorderRadius.circular(4)),
+          child: FraccionQueSeLlena(
+            fraccion: (lp / 100).clamp(0.0, 1.0),
+            construir: (context, f) => FractionallySizedBox(
+              widthFactor: f,
+              child: DecoratedBox(
+                decoration: BoxDecoration(color: Paleta.tinta, borderRadius: BorderRadius.circular(4)),
+              ),
             ),
           ),
         ),
         const SizedBox(height: 4),
-        Text('$lp / 100 LP', style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave)),
+        NumeroQueCuenta(
+          valor: lp,
+          construir: (context, n) => Text('$n / 100 LP', style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave)),
+        ),
       ],
     );
   }

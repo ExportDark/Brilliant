@@ -11,6 +11,8 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
 
 - **Servidor: amigos** (`ef9da48`): solicitudes por nombre (con tope por hora), el estado de cada amigo
   (en línea, buscando, en una sala, jugando) y las invitaciones a un lobby.
+- **App: animaciones y pulido en el perfil, Mi cuenta, el inicio sin conexión (con el logo y su ola de
+  saltitos) y Entrar / Crear cuenta.** Ver [[Animaciones del menú]].
 - **App: animaciones del menú** en línea: las piezas entran una tras otra con el rebote de goma, los
   números y la barra de LP cuentan, el botón de Jugar brinca de vez en cuando y el emblema brilla, en
   ráfagas cortas que no gastan en reposo. Ver [[Animaciones del menú]].

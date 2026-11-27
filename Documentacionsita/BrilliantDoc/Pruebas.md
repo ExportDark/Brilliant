@@ -1,7 +1,7 @@
 # Pruebas
 
 Cómo está probado el proyecto: qué cubre cada carpeta de `test/`, cómo están organizadas
-las pruebas y qué se aprendió de ellas. 1234 tests, todos pasando, más 22 que hablan con el
+las pruebas y qué se aprendió de ellas. 1243 tests, todos pasando, más 22 que hablan con el
 servidor de verdad y solo corren si se piden (2026-11-21). El servidor tiene los suyos
 (1276, ver abajo).
 
@@ -185,6 +185,7 @@ Las reglas nuevas tienen su archivo, como las demás: `reglas/regla_rango_test.d
 | `cuenta/mensajes_de_cuenta_test.dart` | Cada mensaje de cuenta, corto: tiempo agotado; sin conexión (o con varios servidores) no se repite en un recuadro; la sesión cerrada siempre igual; cerrar sesión sin aviso (con o sin servidor); "Cuenta borrada."; "Cuenta creada. Ya puedes entrar."; demasiados intentos en s o min; un rechazo raro dice "El servidor tuvo un problema" (10 casos) |
 | `multijugador/mensajes_de_sala_test.dart` | Lo que la pantalla ya muestra no se dice; una jugada rechazada dice por qué, corto; "Sin conexión. Intenta de nuevo."; un rechazo sin código (el de DRF) no se muestra tal cual; "La app no es compatible con este servidor" (5 casos) |
 | `ui/pantallas/mensajes/un_mensaje_por_situacion_test.dart` | Sin servidor lo dice solo el indicador (y en la web, qué hacer); con varios, "Elige un servidor:"; el código vacío bajo el campo; "Se perdió la conexión."; "La sala ya no existe."; un motivo de fin desconocido no se muestra como código (7 casos) |
+| `ui/animacion/pulido_y_entradas_test.dart` | El inicio sin conexión (el logo, las opciones, que termina quieto, la ola de saltitos solo con el ambiente encendido), Entrar y crear cuenta (entran, se puede escribir al aparecer), Mi cuenta y el perfil (las cifras cuentan y terminan en su valor) (9 casos) |
 | `ui/animacion/entradas_y_ambiente_test.dart` | Las entradas escalonadas (empiezan abajo, terminan quietas, esperan su turno, sin movimiento), los números y las barras que cuentan, el emblema con su "¡ding!", `Ambiente` (reposo, la ráfaga, el desfase, apagado, fuera de pantalla, sin temporizadores al salir) y, en la app, el brinco del botón de jugar solo con el ambiente encendido y el rebote de la barra (21 casos) |
 | `amigos/cliente_amigos_test.dart` | `ClienteAmigosHttp`: la lista con los estados y el rango, cada acción con su ruta y su cuerpo, invitar y rechazar la invitación (204), los avisos, un rechazo con su código, un 429 sin código, el 500, el 401, una respuesta rara y sin conexión (8 casos) |
 | `amigos/avisos_cubit_test.dart` | `AvisosCubit`: el número, una invitación nueva se entrega una vez, se vuelve a mostrar si se acaba y llega otra, de a una, rechazar y aceptada, y que sin conexión conserva lo último (9 casos) |

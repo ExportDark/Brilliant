@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../cuenta/sesion_bloc.dart';
 import '../../cuenta/sesion_event.dart';
 import '../../cuenta/sesion_state.dart';
+import '../animacion/entradas.dart';
 import '../tema.dart';
 import '../widgets/confirmacion.dart';
 import '../widgets/campo_de_contrasena.dart';
@@ -48,37 +49,66 @@ class PantallaMiCuenta extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      InicialDelUsuario(usuario),
+                      // Cada pieza entra una tras otra, con el rebote de goma.
+                      EntradaEscalonada(child: InicialDelUsuario(usuario)),
                       const SizedBox(height: 14),
-                      Text(
-                        usuario,
-                        key: const ValueKey('usuario-de-la-sesion'),
-                        textAlign: TextAlign.center,
-                        style: textos.headlineSmall?.copyWith(color: Paleta.tinta),
-                      ),
-                      Text(
-                        'Tienes la sesión iniciada en este aparato.',
-                        textAlign: TextAlign.center,
-                        style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
+                      EntradaEscalonada(
+                        orden: 1,
+                        child: Column(
+                          children: [
+                            Text(
+                              usuario,
+                              key: const ValueKey('usuario-de-la-sesion'),
+                              textAlign: TextAlign.center,
+                              style: textos.headlineSmall?.copyWith(
+                                color: Paleta.tinta,
+                              ),
+                            ),
+                            Text(
+                              'Tienes la sesión iniciada en este aparato.',
+                              textAlign: TextAlign.center,
+                              style: textos.bodyMedium?.copyWith(
+                                color: Paleta.tintaSuave,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                       const SizedBox(height: 20),
                       // Mi rango, mis estadísticas y mis últimas partidas.
-                      PiezaPresionable(
-                        child: FilledButton(
-                          key: const ValueKey('boton-ver-mi-perfil'),
-                          onPressed: () => Navigator.of(context).push(
-                            MaterialPageRoute(builder: (_) => PantallaPerfilDeJugador(usuario: usuario)),
+                      EntradaEscalonada(
+                        orden: 2,
+                        child: PiezaPresionable(
+                          child: FilledButton(
+                            key: const ValueKey('boton-ver-mi-perfil'),
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    PantallaPerfilDeJugador(usuario: usuario),
+                              ),
+                            ),
+                            child: const TextoConIcono(
+                              Icons.military_tech_rounded,
+                              'Ver mi perfil',
+                            ),
                           ),
-                          child: const TextoConIcono(Icons.military_tech_rounded, 'Ver mi perfil'),
                         ),
                       ),
                       const SizedBox(height: 12),
-                      PiezaPresionable(
-                        child: FilledButton.tonal(
-                          onPressed: state.ocupado
-                              ? null
-                              : () => context.read<SesionBloc>().add(const SalidaPedida()),
-                          child: const TextoConIcono(Icons.logout_rounded, 'Cerrar sesión'),
+                      EntradaEscalonada(
+                        orden: 3,
+                        child: PiezaPresionable(
+                          child: FilledButton.tonal(
+                            onPressed: state.ocupado
+                                ? null
+                                : () => context.read<SesionBloc>().add(
+                                    const SalidaPedida(),
+                                  ),
+                            child: const TextoConIcono(
+                              Icons.logout_rounded,
+                              'Cerrar sesión',
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -88,14 +118,26 @@ class PantallaMiCuenta extends StatelessWidget {
                         key: const ValueKey('boton-jugar-sin-conexion'),
                         onPressed: state.ocupado
                             ? null
-                            : () => context.read<SesionBloc>().add(const PasoASinConexion()),
-                        child: const TextoConIcono(Icons.wifi_off_rounded, 'Jugar sin conexión'),
+                            : () => context.read<SesionBloc>().add(
+                                const PasoASinConexion(),
+                              ),
+                        child: const TextoConIcono(
+                          Icons.wifi_off_rounded,
+                          'Jugar sin conexión',
+                        ),
                       ),
                       const SizedBox(height: 4),
                       TextButton(
-                        style: TextButton.styleFrom(foregroundColor: Paleta.peligro),
-                        onPressed: state.ocupado ? null : () => _preguntarSiBorrar(context),
-                        child: const TextoConIcono(Icons.delete_forever_rounded, 'Borrar cuenta'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: Paleta.peligro,
+                        ),
+                        onPressed: state.ocupado
+                            ? null
+                            : () => _preguntarSiBorrar(context),
+                        child: const TextoConIcono(
+                          Icons.delete_forever_rounded,
+                          'Borrar cuenta',
+                        ),
                       ),
                     ],
                   ),
@@ -155,7 +197,11 @@ class _DialogoBorrarCuentaState extends State<_DialogoBorrarCuenta> {
             // En un celular bajo, con el teclado abierto, el diálogo se desplaza
             // en vez de desbordarse.
             scrollable: true,
-            icon: const Icon(Icons.warning_amber_rounded, color: Paleta.peligro, size: 36),
+            icon: const Icon(
+              Icons.warning_amber_rounded,
+              color: Paleta.peligro,
+              size: 36,
+            ),
             title: const Text('¿Borrar tu cuenta?'),
             actionsOverflowAlignment: accionesApiladas.alineacion,
             actionsOverflowDirection: accionesApiladas.direccion,
@@ -178,8 +224,9 @@ class _DialogoBorrarCuentaState extends State<_DialogoBorrarCuenta> {
                     habilitado: !state.ocupado,
                     pistasDeAutocompletado: const [],
                     alTerminar: _borrar,
-                    validar: (texto) =>
-                        (texto ?? '').isEmpty ? 'Escribe tu contraseña para confirmar' : null,
+                    validar: (texto) => (texto ?? '').isEmpty
+                        ? 'Escribe tu contraseña para confirmar'
+                        : null,
                   ),
                   if (error != null && error.generales.isNotEmpty) ...[
                     const SizedBox(height: 12),

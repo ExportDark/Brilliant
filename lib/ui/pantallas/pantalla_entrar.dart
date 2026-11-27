@@ -7,6 +7,7 @@ import '../../cuenta/servidor_state.dart';
 import '../../cuenta/sesion_bloc.dart';
 import '../../cuenta/sesion_event.dart';
 import '../../cuenta/sesion_state.dart';
+import '../animacion/entradas.dart';
 import '../tema.dart';
 import '../widgets/campo_de_contrasena.dart';
 import '../widgets/indicador_del_servidor.dart';
@@ -55,15 +56,18 @@ class _PantallaEntrarState extends State<PantallaEntrar> {
     super.initState();
     // Si ya se sabe si hay servidor, esa; si todavía se busca, la del último modo con que
     // se entró (sin él, la que no necesita servidor).
-    _cara = _caraSegun(context.read<ServidorCubit>().state.disponibilidad) ??
+    _cara =
+        _caraSegun(context.read<ServidorCubit>().state.disponibilidad) ??
         _sesion.ultimoModo ??
         ModoDeJuego.sinConexion;
     _recordarUsuario();
   }
 
   /// La cara que pide el servidor, o `null` mientras se lo busca: "Buscando…" no la cambia.
-  static ModoDeJuego? _caraSegun(Disponibilidad disponibilidad) => switch (disponibilidad) {
-        Disponibilidad.disponible || Disponibilidad.variosEncontrados => ModoDeJuego.enLinea,
+  static ModoDeJuego? _caraSegun(Disponibilidad disponibilidad) =>
+      switch (disponibilidad) {
+        Disponibilidad.disponible ||
+        Disponibilidad.variosEncontrados => ModoDeJuego.enLinea,
         Disponibilidad.noDisponible => ModoDeJuego.sinConexion,
         Disponibilidad.revisando => null,
       };
@@ -94,7 +98,9 @@ class _PantallaEntrarState extends State<PantallaEntrar> {
     if (_sesion.state.ocupado) return;
     // Con la contraseña escrita no se la quita de la vista: el botón se apaga y el enlace
     // "Jugar sin conexión" ya está.
-    if (pedida == ModoDeJuego.sinConexion && _contrasena.text.isNotEmpty) return;
+    if (pedida == ModoDeJuego.sinConexion && _contrasena.text.isNotEmpty) {
+      return;
+    }
     _cambiarA(pedida);
   }
 
@@ -119,7 +125,12 @@ class _PantallaEntrarState extends State<PantallaEntrar> {
     if (_cara != ModoDeJuego.enLinea) return;
     if (_sesion.state.ocupado || !servidorDisponibleAhora(context)) return;
     if (!_formulario.currentState!.validate()) return;
-    _sesion.add(EntradaPedida(usuario: _usuario.text.trim(), contrasena: _contrasena.text));
+    _sesion.add(
+      EntradaPedida(
+        usuario: _usuario.text.trim(),
+        contrasena: _contrasena.text,
+      ),
+    );
   }
 
   void _jugarSinConexion() {
@@ -137,7 +148,10 @@ class _PantallaEntrarState extends State<PantallaEntrar> {
 
   void _cambiarServidor() {
     _sesion.add(const AvisosDescartados());
-    showDialog<void>(context: context, builder: (_) => const DialogoDelServidor());
+    showDialog<void>(
+      context: context,
+      builder: (_) => const DialogoDelServidor(),
+    );
   }
 
   Future<void> _irACrearCuenta() async {
@@ -183,15 +197,20 @@ class _PantallaEntrarState extends State<PantallaEntrar> {
                           children: [
                             const LogoBrilliant(),
                             const SizedBox(height: 6),
-                            _Fundido(
-                              duracion: duracion,
-                              child: Text(
-                                enLinea
-                                    ? 'Inicia sesión para jugar.'
-                                    : 'Escribe tu nombre para jugar.',
-                                key: ValueKey(_cara),
-                                textAlign: TextAlign.center,
-                                style: textos.bodyLarge?.copyWith(color: Paleta.tintaSuave),
+                            EntradaEscalonada(
+                              orden: 2,
+                              child: _Fundido(
+                                duracion: duracion,
+                                child: Text(
+                                  enLinea
+                                      ? 'Inicia sesión para jugar.'
+                                      : 'Escribe tu nombre para jugar.',
+                                  key: ValueKey(_cara),
+                                  textAlign: TextAlign.center,
+                                  style: textos.bodyLarge?.copyWith(
+                                    color: Paleta.tintaSuave,
+                                  ),
+                                ),
                               ),
                             ),
                             if (aviso != null) ...[
@@ -205,25 +224,34 @@ class _PantallaEntrarState extends State<PantallaEntrar> {
                             const SizedBox(height: 28),
                             // El mismo campo en las dos caras: no se mueve ni pierde lo
                             // escrito al cambiar.
-                            TextFormField(
-                              key: const ValueKey('campo-usuario'),
-                              controller: _usuario,
-                              focusNode: _enUsuario,
-                              enabled: !state.ocupado,
-                              autocorrect: false,
-                              textInputAction:
-                                  enLinea ? TextInputAction.next : TextInputAction.done,
-                              autofillHints: const [AutofillHints.username],
-                              onChanged: _alCambiar,
-                              onFieldSubmitted: (_) {
-                                if (!enLinea) _jugarSinConexion();
-                              },
-                              validator: (texto) =>
-                                  (texto ?? '').trim().isEmpty ? 'Escribe tu usuario' : null,
-                              decoration: InputDecoration(
-                                labelText: 'Usuario',
-                                prefixIcon: const Icon(Icons.person_outline_rounded),
-                                errorText: error?.de('username'),
+                            EntradaEscalonada(
+                              orden: 3,
+                              desliz: 10,
+                              child: TextFormField(
+                                key: const ValueKey('campo-usuario'),
+                                controller: _usuario,
+                                focusNode: _enUsuario,
+                                enabled: !state.ocupado,
+                                autocorrect: false,
+                                textInputAction: enLinea
+                                    ? TextInputAction.next
+                                    : TextInputAction.done,
+                                autofillHints: const [AutofillHints.username],
+                                onChanged: _alCambiar,
+                                onFieldSubmitted: (_) {
+                                  if (!enLinea) _jugarSinConexion();
+                                },
+                                validator: (texto) =>
+                                    (texto ?? '').trim().isEmpty
+                                    ? 'Escribe tu usuario'
+                                    : null,
+                                decoration: InputDecoration(
+                                  labelText: 'Usuario',
+                                  prefixIcon: const Icon(
+                                    Icons.person_outline_rounded,
+                                  ),
+                                  errorText: error?.de('username'),
+                                ),
                               ),
                             ),
                             _Plegable(
@@ -241,7 +269,8 @@ class _PantallaEntrarState extends State<PantallaEntrar> {
                                         habilitado: !state.ocupado,
                                         alCambiar: _alCambiar,
                                         alTerminar: _entrar,
-                                        validar: (texto) => (texto ?? '').isEmpty
+                                        validar: (texto) =>
+                                            (texto ?? '').isEmpty
                                             ? 'Escribe tu contraseña'
                                             : null,
                                       ),
@@ -251,7 +280,8 @@ class _PantallaEntrarState extends State<PantallaEntrar> {
                                       width: double.infinity,
                                     ),
                             ),
-                            if (error != null && error.generales.isNotEmpty) ...[
+                            if (error != null &&
+                                error.generales.isNotEmpty) ...[
                               const SizedBox(height: 16),
                               RecuadroDeAviso(
                                 error.generales.join('\n'),
@@ -260,23 +290,30 @@ class _PantallaEntrarState extends State<PantallaEntrar> {
                               ),
                             ],
                             const SizedBox(height: 24),
-                            PiezaPresionable(
-                              child: FilledButton(
-                                key: const ValueKey('boton-entrar'),
-                                onPressed: state.ocupado || (enLinea && !hayServidor)
-                                    ? null
-                                    : enLinea
-                                        ? _entrar
-                                        : _jugarSinConexion,
-                                child: state.ocupado
-                                    ? const _Esperando()
-                                    : _Fundido(
-                                        duracion: duracion,
-                                        child: Text(
-                                          enLinea ? 'Entrar' : 'Jugar sin conexión',
-                                          key: ValueKey(_cara),
+                            EntradaEscalonada(
+                              orden: 4,
+                              desliz: 10,
+                              child: PiezaPresionable(
+                                child: FilledButton(
+                                  key: const ValueKey('boton-entrar'),
+                                  onPressed:
+                                      state.ocupado || (enLinea && !hayServidor)
+                                      ? null
+                                      : enLinea
+                                      ? _entrar
+                                      : _jugarSinConexion,
+                                  child: state.ocupado
+                                      ? const _Esperando()
+                                      : _Fundido(
+                                          duracion: duracion,
+                                          child: Text(
+                                            enLinea
+                                                ? 'Entrar'
+                                                : 'Jugar sin conexión',
+                                            key: ValueKey(_cara),
+                                          ),
                                         ),
-                                      ),
+                                ),
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -285,39 +322,52 @@ class _PantallaEntrarState extends State<PantallaEntrar> {
                               child: enLinea
                                   ? Column(
                                       key: const ValueKey('enlaces-en-linea'),
-                                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
                                       children: [
                                         TextButton(
-                                          onPressed: state.ocupado ? null : _irACrearCuenta,
-                                          child: const Text('¿No tienes cuenta? Crea una'),
+                                          onPressed: state.ocupado
+                                              ? null
+                                              : _irACrearCuenta,
+                                          child: const Text(
+                                            '¿No tienes cuenta? Crea una',
+                                          ),
                                         ),
                                         TextButton(
-                                          key: const ValueKey('enlace-sin-conexion'),
+                                          key: const ValueKey(
+                                            'enlace-sin-conexion',
+                                          ),
                                           style: TextButton.styleFrom(
                                             foregroundColor: Paleta.tintaSuave,
                                             textStyle: textos.bodyMedium,
                                           ),
                                           onPressed: state.ocupado
                                               ? null
-                                              : () => _elegir(ModoDeJuego.sinConexion),
-                                          child: const Text('Jugar sin conexión'),
+                                              : () => _elegir(
+                                                  ModoDeJuego.sinConexion,
+                                                ),
+                                          child: const Text(
+                                            'Jugar sin conexión',
+                                          ),
                                         ),
                                         const SizedBox(height: 4),
                                         const ServidorParaEntrar(),
                                       ],
                                     )
                                   : hayServidor
-                                      ? TextButton(
-                                          key: const ValueKey('enlace-iniciar-sesion'),
-                                          onPressed: state.ocupado
-                                              ? null
-                                              : () => _elegir(ModoDeJuego.enLinea),
-                                          child: const Text('Iniciar sesión'),
-                                        )
-                                      : const SizedBox(
-                                          key: ValueKey('sin-enlaces'),
-                                          width: double.infinity,
-                                        ),
+                                  ? TextButton(
+                                      key: const ValueKey(
+                                        'enlace-iniciar-sesion',
+                                      ),
+                                      onPressed: state.ocupado
+                                          ? null
+                                          : () => _elegir(ModoDeJuego.enLinea),
+                                      child: const Text('Iniciar sesión'),
+                                    )
+                                  : const SizedBox(
+                                      key: ValueKey('sin-enlaces'),
+                                      width: double.infinity,
+                                    ),
                             ),
                             const SizedBox(height: 12),
                             IndicadorDelServidor(

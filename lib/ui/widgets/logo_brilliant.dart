@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../modelo/color_zona.dart';
+import '../animacion/ambiente.dart';
 import '../animacion/cartoon.dart';
 import '../tema.dart';
 
@@ -24,8 +25,13 @@ class LogoBrilliant extends StatefulWidget {
   State<LogoBrilliant> createState() => _LogoBrilliantState();
 }
 
-class _LogoBrilliantState extends State<LogoBrilliant> with SingleTickerProviderStateMixin {
-  late final _caida = AnimationController(vsync: this, duration: Cartoon.logo, value: 1);
+class _LogoBrilliantState extends State<LogoBrilliant>
+    with SingleTickerProviderStateMixin {
+  late final _caida = AnimationController(
+    vsync: this,
+    duration: Cartoon.logo,
+    value: 1,
+  );
   var _porCaer = true;
 
   @override
@@ -43,6 +49,12 @@ class _LogoBrilliantState extends State<LogoBrilliant> with SingleTickerProvider
     super.dispose();
   }
 
+  /// Cuánto sube la ficha [i] en la ola de saltitos (cada una un poco después de la anterior).
+  static double _saltito(int i, double ola) {
+    final u = ((ola - i * 0.12) / 0.5).clamp(0.0, 1.0);
+    return 10 * 4 * u * (1 - u);
+  }
+
   /// Dónde está la ficha [i]: si ya se ve, cuánto le falta para caer y cuánto se aplasta.
   ({bool visible, double alto, double aplastado}) _ficha(int i) {
     if (_caida.value >= 1) return (visible: true, alto: 0, aplastado: 0);
@@ -52,7 +64,11 @@ class _LogoBrilliantState extends State<LogoBrilliant> with SingleTickerProvider
     if (u < 0.6) {
       // Cae acelerando, como con gravedad.
       final caida = u / 0.6;
-      return (visible: true, alto: 40 * (1 - caida * caida), aplastado: -0.1 * caida);
+      return (
+        visible: true,
+        alto: 40 * (1 - caida * caida),
+        aplastado: -0.1 * caida,
+      );
     }
     // Toca la bandeja: se aplasta y rebota hasta asentarse.
     final r = (u - 0.6) / 0.4;
@@ -68,45 +84,55 @@ class _LogoBrilliantState extends State<LogoBrilliant> with SingleTickerProvider
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        AnimatedBuilder(
-          animation: _caida,
-          builder: (context, _) => Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 8,
-            children: [
-              for (final (i, color) in LogoBrilliant.colores.indexed)
-                Builder(
-                  builder: (context) {
-                    final ficha = _ficha(i);
-                    return Opacity(
-                      opacity: ficha.visible ? 1 : 0,
-                      child: Transform.translate(
-                        key: ValueKey('ficha-del-logo-$i'),
-                        offset: Offset(0, -ficha.alto),
-                        child: AplastarYEstirar(
-                          aplastado: ficha.aplastado,
-                          child: Container(
-                            width: 28,
-                            height: 28,
-                            decoration: BoxDecoration(
-                              color: coloresDeZona[color],
-                              borderRadius: BorderRadius.circular(7),
-                              border: Border.all(color: Paleta.tinta, width: grosorDeTinta),
-                              boxShadow: sombraDura(3),
+        // De vez en cuando (cada ~8 s), una ola de saltitos de izquierda a derecha.
+        Ambiente(
+          cada: const Duration(seconds: 8),
+          duracion: const Duration(milliseconds: 900),
+          desfase: const Duration(seconds: 2),
+          builder: (context, ola) => AnimatedBuilder(
+            animation: _caida,
+            builder: (context, _) => Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 8,
+              children: [
+                for (final (i, color) in LogoBrilliant.colores.indexed)
+                  Builder(
+                    builder: (context) {
+                      final ficha = _ficha(i);
+                      return Opacity(
+                        opacity: ficha.visible ? 1 : 0,
+                        child: Transform.translate(
+                          key: ValueKey('ficha-del-logo-$i'),
+                          offset: Offset(0, -ficha.alto - _saltito(i, ola)),
+                          child: AplastarYEstirar(
+                            aplastado: ficha.aplastado,
+                            child: Container(
+                              width: 28,
+                              height: 28,
+                              decoration: BoxDecoration(
+                                color: coloresDeZona[color],
+                                borderRadius: BorderRadius.circular(7),
+                                border: Border.all(
+                                  color: Paleta.tinta,
+                                  width: grosorDeTinta,
+                                ),
+                                boxShadow: sombraDura(3),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    );
-                  },
-                ),
-            ],
+                      );
+                    },
+                  ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 14),
         Text(
           'Brilliant',
-          style: Theme.of(context).textTheme.displaySmall?.copyWith(color: Paleta.tinta),
+          style: Theme.of(context).textTheme.displaySmall
+              ?.copyWith(color: Paleta.tinta),
         ),
       ],
     );
