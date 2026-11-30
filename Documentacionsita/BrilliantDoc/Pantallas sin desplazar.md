@@ -85,3 +85,12 @@ Cabecera de 48 dp (temporada, buscar, actualizar) · línea · la **lista por p�
 con el alto que sobra y lleva tu fila **fija abajo**. A 360×800 caben unas 6 filas por página; a
 360×640, 4. Mientras se escribe en el buscador, el campo reemplaza la cabecera. Detalle en
 [[Clasificación y ELO#En la app (solo en línea)]].
+
+### Ligas (2026-11-30)
+
+Cabecera de 48 dp (la temporada y los clasificados, y el ícono de ayuda) · línea · **la escalera de 8
+filas**, que reparte el alto que sobra (40–56 dp por fila; a 360×640, unos 43). Una liga se abre en una
+**hoja de abajo** (de hasta el 80 % del alto) en vez de crecer dentro de la pantalla: así la pantalla
+nunca se desplaza, y una liga con miles de jugadores va por páginas. Se eligió una hoja y no una vista
+dentro de la pestaña porque la flecha de atrás de la pestaña (vuelve a Jugar) y la de una vista interna
+se pisarían.

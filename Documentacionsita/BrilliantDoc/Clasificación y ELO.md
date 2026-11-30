@@ -193,13 +193,18 @@ ver las cuentas de otros (ver [[Servidor de cuentas]]). Pide sesión, como todo.
   Está dibujado aquí: no son las imágenes de Riot. Colores: Bronce cobre, Plata gris azulado,
   Oro amarillo de ficha, Platino verde agua, Diamante celeste, Maestro morado, Retador dorado
   con borde azul.
-- **`PantallaLigas`** (2026-11-25): las ligas **de Retador a Bronce**, cada una con su emblema y
-  cuántos jugadores tiene ("3 jugadores", "Nadie todavía"). Al abrir una se ven sus jugadores con
-  su división y sus LP (yo, resaltado y "(tú)"); al tocar a uno, su perfil. Se abre sola la mía, o
-  la más alta con alguien. Al final, **"En clasificación"**: quiénes son, con sus 5 marcas ("3 de
-  5"). Arriba, la temporada. **"¿Cómo funcionan los rangos?"** (botón y ícono) abre una hoja con las
-  divisiones, los LP, la clasificación, las temporadas y qué partidas cuentan. Se llega desde el
-  inicio ("Ligas") y desde la barra de "Clasificación".
+- **La pestaña "Ligas"** (`pantalla_ligas.dart`; 2026-11-25, rehecha el 2026-11-30): una **escalera
+  de ocho filas que cabe en la pantalla**, de Retador a Bronce y "En clasificación". Cada fila lleva
+  el emblema de la liga (su división I, la estrella o el trofeo), su nombre y **cuántos jugadores
+  tiene según el servidor** (de toda la tabla, no de los 200 primeros; "Nadie todavía" si está
+  vacía). **Tu liga lleva la marca "tú"**. Las filas miden lo que reparte el alto que sobra (de 40 a
+  56 dp). Arriba, la temporada y cuántos clasificados hay, y el ícono **"¿Cómo funcionan los
+  rangos?"** (la hoja con las divisiones, los LP, la clasificación, las temporadas y qué partidas
+  cuentan). **Al tocar una liga** se abre una hoja con sus jugadores **por páginas** (se piden al
+  servidor con `liga=`, por trozos de 50), con su división y sus LP; tu fila queda fija abajo si
+  estás en esa liga, y tocar a uno abre su perfil. "En clasificación" abre la lista de quienes
+  siguen clasificándose, con sus cinco marcas ("3 de 5"). (Antes cada liga se abría ahí mismo y la
+  pantalla se desplazaba; los conteos salían de las 200 primeras filas.)
 - **El perfil** suma la temporada, **"Temporadas pasadas"** (T1, T2…: el rango en que terminó, sus
   partidas y victorias y su mejor liga; "Sin clasificar" si no terminó sus 5) y marca las partidas
   anuladas en el historial.

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -5,19 +7,20 @@ import '../../../clasificacion/cliente_clasificacion.dart';
 import '../../../clasificacion/ligas.dart';
 import '../../../clasificacion/modelos.dart';
 import '../../../cuenta/sesion_bloc.dart';
-import '../../animacion/cartoon.dart';
 import '../../animacion/entradas.dart';
 import '../../tema.dart';
 import '../../widgets/emblema_de_rango.dart';
-import '../../widgets/piezas.dart';
+import '../../widgets/hoja_de_pantalla.dart';
 import '../../widgets/recuadro_de_aviso.dart';
+import '../inicio/barra_del_inicio.dart';
+import 'hoja_de_liga.dart';
 import 'hoja_de_rangos.dart';
-import 'pantalla_perfil_de_jugador.dart';
 import 'textos_clasificacion.dart';
 
-/// Las ligas, de Retador a Bronce: cuántos jugadores hay en cada una y, al abrirla, quiénes son
-/// con su división y sus LP (al tocar a uno, su perfil). Al final, los que todavía están en sus
-/// partidas de clasificación. Solo en línea. Es el contenido de la pestaña "Ligas" del inicio.
+/// Las ligas, de Retador a Bronce, como una **escalera** que cabe en la pantalla (una hoja sin
+/// desplazar): una fila por liga con su emblema y cuántos jugadores tiene, y al final "En
+/// clasificación". Tu liga lleva la marca "tú". Al tocar una liga se abre una hoja con sus
+/// jugadores, por páginas. Solo en línea. Es el contenido de la pestaña "Ligas" del inicio.
 class ContenidoDeLigas extends StatefulWidget {
   const ContenidoDeLigas({super.key});
 
@@ -28,9 +31,6 @@ class ContenidoDeLigas extends StatefulWidget {
 class _ContenidoDeLigasState extends State<ContenidoDeLigas> {
   TablaDeClasificacion? _tabla;
   String? _error;
-
-  /// Las ligas abiertas. Al cargar se abre la mía, o la más alta que tenga a alguien.
-  final _abiertas = <Liga>{};
 
   @override
   void initState() {
@@ -43,81 +43,140 @@ class _ContenidoDeLigasState extends State<ContenidoDeLigas> {
     try {
       final tabla = await context.read<ClienteClasificacion>().tabla();
       if (!mounted) return;
-      final yo = context.read<SesionBloc>().state.usuario;
-      final miLiga = tabla.jugadores.where((f) => f.usuario == yo).firstOrNull?.rango.liga;
-      final masAlta = Liga.values.reversed.where((l) => tabla.jugadores.any((f) => f.rango.liga == l)).firstOrNull;
-      setState(() {
-        _tabla = tabla;
-        _abiertas
-          ..clear()
-          ..addAll([?(miLiga ?? masAlta)]);
-      });
+      setState(() => _tabla = tabla);
     } on Object catch (error) {
       if (!mounted) return;
       setState(() => _error = textoDelError(error));
     }
   }
 
+  /// Cuántos jugadores hay en [liga]: lo que dice el servidor, o (con uno de antes) los que se ven en
+  /// las filas que mandó.
+  int _cuantos(TablaDeClasificacion tabla, Liga liga) =>
+      tabla.ligas.isNotEmpty ? tabla.ligas[liga] ?? 0 : tabla.jugadores.where((f) => f.rango.liga == liga).length;
+
+  /// Mi liga, o `null` si todavía no estoy clasificado.
+  Liga? _miLiga(TablaDeClasificacion tabla, String? usuario) {
+    final fila = tabla.yo?.fila ?? tabla.jugadores.where((f) => f.usuario == usuario).firstOrNull;
+    return fila?.rango.liga;
+  }
+
+  void _abrirLiga(TablaDeClasificacion tabla, Liga? liga, String? usuario) {
+    final sinServidorNuevo = tabla.ligas.isEmpty;
+    final total = liga == null ? tabla.enClasificacion : _cuantos(tabla, liga);
+    mostrarJugadoresDeLiga(
+      context,
+      liga: liga,
+      total: total,
+      usuario: usuario,
+      yo: tabla.yo,
+      filasLocales: !sinServidorNuevo
+          ? null
+          : liga == null
+          ? [
+              for (final c in tabla.clasificandose)
+                FilaDeClasificacion(
+                  puesto: null,
+                  usuario: c.usuario,
+                  rango: RangoDeJugador(clasificado: false, jugadasDeClasificacion: c.jugadas, deClasificacion: 5),
+                  estadisticas: const Estadisticas(partidas: 0, victorias: 0, porcentajeDeVictorias: 0),
+                ),
+            ]
+          : [for (final f in tabla.jugadores) if (f.rango.liga == liga) f],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final textos = Theme.of(context).textTheme;
-    final yo = context.read<SesionBloc>().state.usuario;
+    final usuario = context.read<SesionBloc>().state.usuario;
     final tabla = _tabla;
     final error = _error;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (error != null) ...[
-          RecuadroDeAviso(error, key: const ValueKey('error-de-las-ligas'), icono: Icons.error_outline_rounded),
-          const SizedBox(height: 8),
-          TextButton(
-            key: const ValueKey('boton-reintentar-ligas'),
-            onPressed: _cargar,
-            child: const Text('Intentar de nuevo'),
-          ),
-        ] else if (tabla == null)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 32),
-            child: Center(child: CircularProgressIndicator(key: ValueKey('cargando-ligas'))),
-          )
-        else ...[
-          Text(
-            tabla.temporada == null ? 'Ligas' : 'Ligas · Temporada ${tabla.temporada!.numero}',
-            key: const ValueKey('temporada-de-las-ligas'),
-            textAlign: TextAlign.center,
-            style: textos.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          Text(
-            _cuantos(tabla.jugadores.length),
-            textAlign: TextAlign.center,
-            style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
-          ),
-          TextButton(
-            key: const ValueKey('boton-como-funcionan'),
-            onPressed: () => mostrarHojaDeRangos(context),
-            child: const Text('¿Cómo funcionan los rangos?'),
-          ),
-          const SizedBox(height: 4),
-          for (final (i, liga) in Liga.values.reversed.indexed) ...[
-            EntradaEscalonada(
-              key: ValueKey('entrada-${liga.codigo}'),
-              orden: i,
-              child: _SeccionDeLiga(
-                liga: liga,
-                filas: [for (final f in tabla.jugadores) if (f.rango.liga == liga) f],
-                yo: yo,
-                abierta: _abiertas.contains(liga),
-                alTocar: () => setState(() {
-                  if (!_abiertas.remove(liga)) _abiertas.add(liga);
-                }),
-              ),
-            ),
-            const SizedBox(height: 8),
-          ],
-          _EnClasificacion(tabla: tabla, yo: yo),
-        ],
+    return HojaDePantalla(
+      sobresaleLaBarra: BarraDelInicio.sobresale,
+      cuerpo: [
+        _Cabecera(tabla: tabla),
+        const LineaDeTinta(),
+        ParteFlexible(
+          minimo: _Escalera.altoMinimo,
+          child: error != null
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    RecuadroDeAviso(error, key: const ValueKey('error-de-las-ligas'), icono: Icons.error_outline_rounded),
+                    const SizedBox(height: 8),
+                    TextButton(
+                      key: const ValueKey('boton-reintentar-ligas'),
+                      onPressed: _cargar,
+                      child: const Text('Intentar de nuevo'),
+                    ),
+                  ],
+                )
+              : tabla == null
+              ? const Center(
+                  child: Icon(Icons.hourglass_top_rounded, key: ValueKey('cargando-ligas'), size: 32, color: Paleta.tintaSuave),
+                )
+              : _Escalera(
+                  tabla: tabla,
+                  cuantos: (liga) => _cuantos(tabla, liga),
+                  miLiga: _miLiga(tabla, usuario),
+                  soyDeClasificacion: tabla.yo?.rango.clasificado == false && (tabla.yo?.rango.jugadasDeClasificacion ?? 0) > 0,
+                  alTocar: (liga) => _abrirLiga(tabla, liga, usuario),
+                ),
+        ),
       ],
+    );
+  }
+}
+
+/// El título (la temporada y cuántos clasificados hay) y el ícono de "¿Cómo funcionan los rangos?".
+class _Cabecera extends StatelessWidget {
+  final TablaDeClasificacion? tabla;
+
+  const _Cabecera({required this.tabla});
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = Theme.of(context).textTheme;
+    final temporada = tabla?.temporada;
+    return SizedBox(
+      height: 48,
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Se achica en vez de partirse en dos líneas.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    temporada == null ? 'Ligas' : 'Ligas · Temporada ${temporada.numero}',
+                    key: const ValueKey('temporada-de-las-ligas'),
+                    maxLines: 1,
+                    style: textos.titleLarge,
+                  ),
+                ),
+                if (tabla != null)
+                  Text(
+                    _cuantos(tabla!.clasificados),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
+                  ),
+              ],
+            ),
+          ),
+          IconButton(
+            key: const ValueKey('boton-como-funcionan'),
+            tooltip: '¿Cómo funcionan los rangos?',
+            icon: const Icon(Icons.help_outline_rounded),
+            onPressed: () => mostrarHojaDeRangos(context),
+          ),
+        ],
+      ),
     );
   }
 
@@ -128,212 +187,157 @@ class _ContenidoDeLigasState extends State<ContenidoDeLigas> {
   };
 }
 
-class _SeccionDeLiga extends StatelessWidget {
-  final Liga liga;
-  final List<FilaDeClasificacion> filas;
-  final String? yo;
-  final bool abierta;
+/// Las ocho filas: de Retador a Bronce y "En clasificación". Cada una mide lo que reparte el alto
+/// que sobra, entre 40 y 56 dp.
+class _Escalera extends StatelessWidget {
+  final TablaDeClasificacion tabla;
+  final int Function(Liga liga) cuantos;
+  final Liga? miLiga;
+  final bool soyDeClasificacion;
+  final void Function(Liga? liga) alTocar;
+
+  const _Escalera({
+    required this.tabla,
+    required this.cuantos,
+    required this.miLiga,
+    required this.soyDeClasificacion,
+    required this.alTocar,
+  });
+
+  static const _filas = 8;
+  static const _altoMinimoDeFila = 40.0;
+  static const _altoMaximoDeFila = 56.0;
+
+  /// Lo menos que necesita.
+  static const altoMinimo = _filas * _altoMinimoDeFila;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, restricciones) {
+        final alto = (restricciones.maxHeight / _filas).clamp(_altoMinimoDeFila, _altoMaximoDeFila);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, liga) in Liga.values.reversed.indexed)
+              EntradaEscalonada(
+                key: ValueKey('entrada-${liga.codigo}'),
+                orden: i,
+                child: _FilaDeLiga(
+                  alto: alto,
+                  liga: liga,
+                  cuantos: cuantos(liga),
+                  esMia: miLiga == liga,
+                  alTocar: () => alTocar(liga),
+                ),
+              ),
+            EntradaEscalonada(
+              orden: _filas,
+              child: _FilaDeLiga(
+                alto: alto,
+                liga: null,
+                cuantos: tabla.enClasificacion,
+                esMia: soyDeClasificacion,
+                alTocar: () => alTocar(null),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _FilaDeLiga extends StatelessWidget {
+  final double alto;
+
+  /// `null` es "En clasificación".
+  final Liga? liga;
+  final int cuantos;
+  final bool esMia;
   final VoidCallback alTocar;
 
-  const _SeccionDeLiga({
+  const _FilaDeLiga({
+    required this.alto,
     required this.liga,
-    required this.filas,
-    required this.yo,
-    required this.abierta,
+    required this.cuantos,
+    required this.esMia,
     required this.alTocar,
   });
 
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
-    final vacia = filas.isEmpty;
-    // El emblema de la liga: su división más alta (I), o la estrella o el trofeo.
-    final emblema = RangoDeJugador(
-      clasificado: true,
-      jugadasDeClasificacion: 5,
-      deClasificacion: 5,
-      liga: liga,
-      division: liga.tieneDivisiones ? 1 : null,
-      lp: 0,
-    );
+    final vacia = cuantos == 0;
+    final codigo = liga?.codigo ?? 'en_clasificacion';
+    final emblema = math.min(alto - 8, 34.0);
 
-    return Material(
-      key: ValueKey('liga-${liga.codigo}'),
-      color: vacia ? Paleta.cartonClaro.withValues(alpha: 0.7) : Paleta.cartonClaro,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: Paleta.tinta, width: grosorDeTinta),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          InkWell(
-            key: ValueKey('abrir-liga-${liga.codigo}'),
+    return SizedBox(
+      key: liga == null ? const ValueKey('en-clasificacion') : ValueKey('liga-$codigo'),
+      height: alto,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Material(
+          color: esMia ? Paleta.ficha.withValues(alpha: 0.22) : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            key: ValueKey('abrir-liga-$codigo'),
             onTap: vacia ? null : alTocar,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Row(
                 children: [
-                  Opacity(opacity: vacia ? 0.45 : 1, child: EmblemaDeRango(rango: emblema, tamano: 40)),
+                  Opacity(
+                    opacity: vacia ? 0.45 : 1,
+                    child: liga == null
+                        ? Icon(Icons.hourglass_top_rounded, size: emblema * 0.8, color: Paleta.tinta)
+                        : EmblemaDeRango(rango: rangoDeLaLiga(liga!), tamano: emblema),
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(liga.nombre, style: textos.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-                        Text(
-                          vacia ? 'Nadie todavía' : filas.length == 1 ? '1 jugador' : '${filas.length} jugadores',
-                          key: ValueKey('cuantos-${liga.codigo}'),
-                          style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
-                        ),
-                      ],
+                    child: Text(
+                      liga?.nombre ?? 'En clasificación',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textos.titleMedium?.copyWith(color: vacia ? Paleta.tintaSuave : Paleta.tinta),
                     ),
                   ),
-                  // La flecha se da vuelta al abrir.
-                  if (!vacia)
-                    AnimatedRotation(
-                      turns: abierta ? 0.5 : 0,
-                      duration: Cartoon.duracion(context, const Duration(milliseconds: 200)),
-                      curve: Curves.easeOut,
-                      child: const Icon(Icons.expand_more_rounded, color: Paleta.tintaSuave),
+                  if (esMia)
+                    Container(
+                      key: ValueKey('tu-liga-$codigo'),
+                      margin: const EdgeInsets.only(right: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: Paleta.ficha,
+                        border: Border.all(color: Paleta.tinta, width: 1.8),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text('tú', style: textos.bodySmall?.copyWith(fontWeight: FontWeight.w800)),
                     ),
+                  // Se achica antes que quitarle lugar al nombre de la liga.
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 96),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        vacia ? 'Nadie todavía' : cuantos == 1 ? '1 jugador' : '$cuantos jugadores',
+                        key: ValueKey('cuantos-$codigo'),
+                        style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 24,
+                    child: vacia ? null : const Icon(Icons.chevron_right_rounded, color: Paleta.tintaSuave),
+                  ),
                 ],
               ),
             ),
           ),
-          // Al abrir, la liga crece con sus jugadores; al cerrar, se encoge.
-          AnimatedSize(
-            duration: Cartoon.duracion(context, const Duration(milliseconds: 200)),
-            curve: Curves.easeOut,
-            alignment: Alignment.topCenter,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-          if (abierta && !vacia)
-            for (final fila in filas)
-              InkWell(
-                key: ValueKey('jugador-de-liga-${fila.usuario}'),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => PantallaPerfilDeJugador(usuario: fila.usuario)),
-                ),
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
-                  decoration: BoxDecoration(
-                    color: fila.usuario == yo ? Paleta.ficha.withValues(alpha: 0.22) : null,
-                    border: const Border(top: BorderSide(color: Paleta.baseTablero, width: 1.5)),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          fila.usuario == yo ? '${fila.usuario} (tú)' : fila.usuario,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textos.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      // Se achica antes que quitarle lugar al nombre.
-                      Flexible(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerRight,
-                          child: Text(fila.rango.detalle, style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave)),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
-}
-
-/// Los que todavía están en sus partidas de clasificación, con cuántas llevan.
-class _EnClasificacion extends StatelessWidget {
-  final TablaDeClasificacion tabla;
-  final String? yo;
-
-  const _EnClasificacion({required this.tabla, required this.yo});
-
-  @override
-  Widget build(BuildContext context) {
-    final textos = Theme.of(context).textTheme;
-    return TarjetaDeSeccionLigas(
-      child: tabla.clasificandose.isEmpty
-          ? Text(
-              tabla.enClasificacion == 0 ? 'Nadie.' : '${tabla.enClasificacion} jugadores.',
-              key: const ValueKey('nadie-en-clasificacion'),
-              style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
-            )
-          : Column(
-              children: [
-                for (final c in tabla.clasificandose)
-                  InkWell(
-                    key: ValueKey('clasificandose-${c.usuario}'),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => PantallaPerfilDeJugador(usuario: c.usuario)),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              c.usuario == yo ? '${c.usuario} (tú)' : c.usuario,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: textos.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          for (var i = 0; i < 5; i++)
-                            Container(
-                              margin: const EdgeInsets.only(left: 4),
-                              width: 12,
-                              height: 12,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: i < c.jugadas ? Paleta.ficha : Paleta.cartonClaro,
-                                border: Border.all(color: Paleta.tinta, width: 1.8),
-                              ),
-                            ),
-                          const SizedBox(width: 8),
-                          Text('${c.jugadas} de 5', style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave)),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-    );
-  }
-}
-
-/// La tarjeta "En clasificación".
-class TarjetaDeSeccionLigas extends StatelessWidget {
-  final Widget child;
-
-  const TarjetaDeSeccionLigas({super.key, required this.child});
-
-  @override
-  Widget build(BuildContext context) => Container(
-    key: const ValueKey('en-clasificacion'),
-    padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-    decoration: decoracionDePieza(color: Paleta.cartonClaro, radio: 16),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('En clasificación', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-        const SizedBox(height: 6),
-        child,
-      ],
-    ),
-  );
 }
