@@ -142,10 +142,18 @@ class _ListaPorPaginasState<T> extends State<ListaPorPaginas<T>> with SingleTick
         _primero = desde;
         _pedirLoQueFalta(desde, hasta);
 
+        // Si sobra un poco de alto, las filas lo reparten (hasta un 30 % más altas): así la lista llena
+        // su lugar en vez de dejar un hueco.
+        var altoDeCadaFila = alto;
+        if (disponible.isFinite && hasta > desde) {
+          final sobra = disponible - altoDelPie - (paginas > 1 ? ListaPorPaginas.altoDelPaginador : 0);
+          altoDeCadaFila = (sobra / _porPagina).clamp(alto, alto * 1.3);
+          if (hasta - desde < _porPagina) altoDeCadaFila = alto;
+        }
         final filas = <Widget>[
           for (var i = desde; i < hasta; i++)
             SizedBox(
-              height: alto,
+              height: altoDeCadaFila,
               child: _construirFila(context, i),
             ),
         ];

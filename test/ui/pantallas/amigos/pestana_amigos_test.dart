@@ -13,6 +13,7 @@ Future<AmigosFalsos> _abrir(
   WidgetTester tester, {
   ListaDeAmigos lista = const ListaDeAmigos(),
   Size tamano = const Size(1000, 1400),
+  bool conZonaSegura = false,
 }) async {
   final amigos = AmigosFalsos(lista: lista);
   await abrirApp(
@@ -22,6 +23,7 @@ Future<AmigosFalsos> _abrir(
     cola: ColaFalsa(),
     amigos: amigos,
     tamano: tamano,
+    conZonaSegura: conZonaSegura,
   );
   await tocar(tester, pestana('amigos'));
   return amigos;
@@ -51,8 +53,6 @@ void main() {
     await _abrir(tester);
 
     expect(find.byKey(const ValueKey('sin-amigos')), findsOneWidget);
-    expect(find.byKey(const ValueKey('solicitudes-recibidas')), findsNothing);
-    expect(find.byKey(const ValueKey('solicitudes-enviadas')), findsNothing);
   });
 
   testWidgets('Los amigos salen con su estado y su rango, los que juegan primero', (tester) async {
@@ -79,7 +79,6 @@ void main() {
     expect(amigos.llamadas, contains('solicitar beto'));
     expect(_texto(tester, _mensaje), 'Solicitud enviada a beto.');
     expect(tester.widget<TextField>(_campo).controller!.text, isEmpty);
-    expect(find.byKey(const ValueKey('solicitudes-enviadas')), findsOneWidget);
     expect(find.byKey(const ValueKey('enviada-beto')), findsOneWidget);
   });
 
@@ -91,7 +90,7 @@ void main() {
 
     expect(_texto(tester, _mensaje), 'Ahora son amigos.');
     expect(find.byKey(const ValueKey('amigo-beto')), findsOneWidget);
-    expect(find.byKey(const ValueKey('solicitudes-recibidas')), findsNothing);
+    expect(find.byKey(const ValueKey('solicitud-beto')), findsNothing);
   });
 
   testWidgets('Sin escribir el nombre lo pide y no manda nada', (tester) async {
@@ -153,7 +152,7 @@ void main() {
     await tocar(tester, find.byKey(const ValueKey('rechazar-beto')));
 
     expect(amigos.llamadas, contains('rechazar beto'));
-    expect(find.byKey(const ValueKey('solicitudes-recibidas')), findsNothing);
+    expect(find.byKey(const ValueKey('solicitud-beto')), findsNothing);
     expect(find.byKey(const ValueKey('amigo-beto')), findsNothing);
   });
 
@@ -164,7 +163,7 @@ void main() {
     await tocar(tester, find.byKey(const ValueKey('cancelar-beto')));
 
     expect(amigos.llamadas, contains('quitar beto'));
-    expect(find.byKey(const ValueKey('solicitudes-enviadas')), findsNothing);
+    expect(find.byKey(const ValueKey('enviada-beto')), findsNothing);
   });
 
   testWidgets('Quitar a un amigo pide confirmación; "Cancelar" no hace nada', (tester) async {
@@ -263,5 +262,83 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+  });
+
+  group('En una sola hoja, sin desplazar nada', () {
+    ListaDeAmigos muchos() => _lista(
+      amigos: [for (var i = 0; i < 25; i++) 'amigo${i.toString().padLeft(2, '0')}'],
+      recibidas: ['pedro', 'luis'],
+      enviadas: ['carla'],
+    );
+
+    for (final MapEntry(key: nombre, value: tamano) in tamanosSinDesplazar.entries) {
+      testWidgets('con 25 amigos y solicitudes, en $nombre', (tester) async {
+        await _abrir(tester, lista: muchos(), tamano: tamano, conZonaSegura: true);
+
+        expect(tester.takeException(), isNull);
+        expect(nadaSeDesplaza(tester), isTrue);
+        for (final clave in ['campo-amigo', 'boton-mandar-solicitud', 'amigos-siguiente']) {
+          expect(seVeEntero(tester, find.byKey(ValueKey(clave))), isTrue, reason: clave);
+        }
+      });
+    }
+
+    testWidgets('el nombre y el botón de mandar van en la misma fila', (tester) async {
+      await _abrir(tester, tamano: const Size(360, 800), conZonaSegura: true);
+
+      final campo = tester.getRect(find.byKey(const ValueKey('campo-amigo')));
+      final boton = tester.getRect(find.byKey(const ValueKey('boton-mandar-solicitud')));
+      expect(boton.left, greaterThanOrEqualTo(campo.right - 1));
+      expect((boton.center.dy - campo.center.dy).abs(), lessThan(8));
+    });
+
+    testWidgets('las solicitudes que te llegaron van primero, después tus amigos y al final las que mandaste', (tester) async {
+      await _abrir(tester, lista: muchos(), tamano: const Size(360, 800), conZonaSegura: true);
+
+      expect(
+        tester.getTopLeft(find.byKey(const ValueKey('solicitud-pedro'))).dy,
+        lessThan(tester.getTopLeft(find.byKey(const ValueKey('solicitud-luis'))).dy),
+      );
+      expect(
+        tester.getTopLeft(find.byKey(const ValueKey('solicitud-luis'))).dy,
+        lessThan(tester.getTopLeft(find.byKey(const ValueKey('amigo-amigo00'))).dy),
+      );
+      await irALaPaginaCon(tester, find.byKey(const ValueKey('enviada-carla')), 'amigos');
+      expect(find.byKey(const ValueKey('enviada-carla')), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byKey(const ValueKey('amigo-amigo24'))).dy,
+        lessThan(tester.getTopLeft(find.byKey(const ValueKey('enviada-carla'))).dy),
+        reason: 'carla es lo último',
+      );
+    });
+
+    testWidgets('aceptar o rechazar desde la lista funciona con los botones de la fila', (tester) async {
+      final amigos = await _abrir(tester, lista: _lista(recibidas: ['pedro']), tamano: const Size(360, 800), conZonaSegura: true);
+
+      await tocar(tester, find.byKey(const ValueKey('aceptar-pedro')));
+
+      expect(amigos.llamadas, contains('aceptar pedro'));
+      expect(find.byKey(const ValueKey('amigo-pedro')), findsOneWidget);
+    });
+
+    testWidgets('el mensaje tiene su lugar: al aparecer no mueve la lista', (tester) async {
+      await _abrir(tester, lista: muchos(), tamano: const Size(360, 800), conZonaSegura: true);
+      final antes = tester.getTopLeft(find.byKey(const ValueKey('solicitud-pedro')));
+
+      await tester.enterText(find.byKey(const ValueKey('campo-amigo')), 'beto');
+      await tocar(tester, find.byKey(const ValueKey('boton-mandar-solicitud')));
+
+      expect(find.byKey(const ValueKey('mensaje-de-amigos')), findsOneWidget);
+      expect(tester.getTopLeft(find.byKey(const ValueKey('solicitud-pedro'))), antes);
+    });
+
+    testWidgets('con el teclado abierto, no se desborda y el campo se ve', (tester) async {
+      await _abrir(tester, lista: muchos(), tamano: const Size(360, 640), conZonaSegura: true);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 280);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(seVeEntero(tester, find.byKey(const ValueKey('campo-amigo'))), isTrue);
+    });
   });
 }

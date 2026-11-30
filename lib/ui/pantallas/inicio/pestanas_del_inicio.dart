@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../animacion/cartoon.dart';
-import '../../widgets/piezas.dart';
 import 'pestanas.dart';
 
 /// Las pestañas del inicio en línea. Cada una se arma **la primera vez que se visita** y después
@@ -11,8 +10,7 @@ import 'pestanas.dart';
 class PestanasDelInicio extends StatefulWidget {
   final ValueNotifier<PestanaDelInicio> pestana;
 
-  /// El contenido de cada pestaña. Las que tienen `conHojaPropia` arman su hoja; a las demás esto
-  /// les pone la bandeja y el desplazamiento.
+  /// El contenido de cada pestaña: cada una arma su propia hoja (`HojaDePantalla`).
   final Widget Function(BuildContext context, PestanaDelInicio pestana) construir;
 
   const PestanasDelInicio({super.key, required this.pestana, required this.construir});
@@ -71,33 +69,12 @@ class _PestanasDelInicioState extends State<PestanasDelInicio> {
               // Lo que no se ve no se anima: sus animaciones se pausan hasta que vuelva.
               child: TickerMode(
                 enabled: pestana == actual,
-                child: pestana.conHojaPropia
-                    ? widget.construir(context, pestana)
-                    : _Pagina(child: widget.construir(context, pestana)),
+                child: widget.construir(context, pestana),
               ),
             )
           else
             const SizedBox.shrink(),
       ],
-    );
-  }
-}
-
-/// Lo de una pestaña: su propio desplazamiento sobre la bandeja de cartón.
-class _Pagina extends StatelessWidget {
-  final Widget child;
-
-  const _Pagina({required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    // La barra de abajo se extiende bajo el cuerpo (`extendBody`): la zona segura de abajo ya la
-    // incluye.
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        child: Center(child: Bandeja(anchoMaximo: 480, child: child)),
-      ),
     );
   }
 }

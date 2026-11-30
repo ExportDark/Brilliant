@@ -210,7 +210,7 @@ void main() {
   });
 
   group('El podio', () {
-    testWidgets('los tres primeros, y al tocar uno se abre su perfil', (tester) async {
+    testWidgets('los cinco primeros, y al tocar uno se abre su perfil', (tester) async {
       final (falsa, _) = await _abrir(
         tester,
         perfil: perfilJson('ana', rangoJson('oro', 2, 45)),
@@ -219,6 +219,8 @@ void main() {
           filaJson(2, 'dani', rangoJson('diamante', 1, 80)),
           filaJson(3, 'eli', rangoJson('diamante', 4, 10)),
           filaJson(4, 'fer', rangoJson('platino', 2, 10)),
+          filaJson(5, 'gus', rangoJson('platino', 3, 10)),
+          filaJson(6, 'hal', rangoJson('platino', 4, 10)),
         ],
       );
       falsa.perfiles['carla'] = _perfil(perfilJson('carla', rangoJson('retador', null, 340)));
@@ -226,7 +228,8 @@ void main() {
       expect(find.byKey(const ValueKey('podio')), findsOneWidget);
       expect(find.byKey(const ValueKey('podio-carla')), findsOneWidget);
       expect(find.byKey(const ValueKey('podio-eli')), findsOneWidget);
-      expect(find.byKey(const ValueKey('podio-fer')), findsNothing, reason: 'solo los tres primeros');
+      expect(find.byKey(const ValueKey('podio-gus')), findsOneWidget);
+      expect(find.byKey(const ValueKey('podio-hal')), findsNothing, reason: 'solo los cinco primeros');
       await tocar(tester, find.byKey(const ValueKey('podio-carla')));
       expect(find.text('Perfil'), findsOneWidget);
     });

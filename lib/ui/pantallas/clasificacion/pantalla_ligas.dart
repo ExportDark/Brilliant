@@ -296,11 +296,14 @@ class _FilaDeLiga extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
-                      liga?.nombre ?? 'En clasificación',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textos.titleMedium?.copyWith(color: vacia ? Paleta.tintaSuave : Paleta.tinta),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        liga?.nombre ?? 'En clasificación',
+                        maxLines: 1,
+                        style: textos.titleMedium?.copyWith(color: vacia ? Paleta.tintaSuave : Paleta.tinta),
+                      ),
                     ),
                   ),
                   if (esMia)

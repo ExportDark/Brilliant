@@ -8,14 +8,15 @@ import '../../../amigos/avisos_cubit.dart';
 import '../../../amigos/cliente_amigos.dart';
 import '../../../amigos/modelos.dart';
 import '../../animacion/ambiente.dart';
-import '../../animacion/entradas.dart';
 import '../../tema.dart';
 import '../../widgets/confirmacion.dart';
 import '../../widgets/emblema_de_rango.dart';
+import '../../widgets/hoja_de_pantalla.dart';
+import '../../widgets/lista_por_paginas.dart';
 import '../../widgets/piezas.dart';
 import '../clasificacion/pantalla_perfil_de_jugador.dart';
-import '../multijugador/marcador.dart';
 import '../multijugador/salida_del_multijugador.dart';
+import 'barra_del_inicio.dart';
 import 'pestanas.dart';
 import 'textos_de_amigos.dart';
 
@@ -176,57 +177,84 @@ class _PestanaAmigosState extends State<PestanaAmigos> {
     final textos = Theme.of(context).textTheme;
     final lista = _lista;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          'Amigos',
-          textAlign: TextAlign.center,
-          style: textos.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 12),
-        TextField(
-          key: const ValueKey('campo-amigo'),
-          controller: _nombre,
-          enabled: !_ocupado,
-          autocorrect: false,
-          enableSuggestions: false,
-          textInputAction: TextInputAction.send,
-          onSubmitted: (_) => _mandar(),
-          decoration: const InputDecoration(
-            labelText: 'Usuario de tu amigo',
-            prefixIcon: Icon(Icons.person_add_alt_1_rounded),
-          ),
-        ),
-        const SizedBox(height: 8),
-        PiezaPresionable(
-          child: FilledButton(
-            key: const ValueKey('boton-mandar-solicitud'),
-            onPressed: _ocupado ? null : _mandar,
-            child: const Text('Mandar solicitud'),
-          ),
-        ),
-        if (_mensaje != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              _mensaje!,
-              key: const ValueKey('mensaje-de-amigos'),
-              textAlign: TextAlign.center,
-              style: textos.bodyMedium?.copyWith(
-                color: _mensajeEsError ? Paleta.peligro : Paleta.disponible,
+    return HojaDePantalla(
+      sobresaleLaBarra: BarraDelInicio.sobresale,
+      cuerpo: [
+        // Agregar a alguien: el nombre y el botón de mandar, en una sola fila.
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: TextField(
+                key: const ValueKey('campo-amigo'),
+                controller: _nombre,
+                enabled: !_ocupado,
+                autocorrect: false,
+                enableSuggestions: false,
+                textInputAction: TextInputAction.send,
+                onSubmitted: (_) => _mandar(),
+                decoration: const InputDecoration(
+                  labelText: 'Usuario de tu amigo',
+                  prefixIcon: Icon(Icons.person_add_alt_1_rounded),
+                ),
               ),
             ),
-          ),
-        const SizedBox(height: 18),
-        if (lista == null && _errorDeLista == null)
-          Text(
-            'Cargando tus amigos…',
-            key: const ValueKey('cargando-amigos'),
-            textAlign: TextAlign.center,
-            style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
-          )
-        else if (lista == null) ...[
+            const SizedBox(width: 10),
+            PiezaPresionable(
+              child: Tooltip(
+                message: 'Mandar solicitud',
+                child: FilledButton(
+                  key: const ValueKey('boton-mandar-solicitud'),
+                  onPressed: _ocupado ? null : _mandar,
+                  style: FilledButton.styleFrom(minimumSize: const Size(56, 56), padding: EdgeInsets.zero),
+                  child: const Icon(Icons.send_rounded),
+                ),
+              ),
+            ),
+          ],
+        ),
+        // Lo que dijo el último pedido, con su lugar reservado: al aparecer no mueve la lista.
+        SizedBox(
+          height: 24,
+          child: _mensaje == null
+              ? null
+              : Align(
+                  alignment: Alignment.centerLeft,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      _mensaje!,
+                      key: const ValueKey('mensaje-de-amigos'),
+                      style: textos.bodyMedium?.copyWith(
+                        color: _mensajeEsError ? Paleta.peligro : Paleta.disponible,
+                      ),
+                    ),
+                  ),
+                ),
+        ),
+        const LineaDeTinta(),
+        ParteFlexible(
+          minimo: 2 * _altoDeFila + ListaPorPaginas.altoDelPaginador,
+          child: _cuerpo(textos, lista),
+        ),
+      ],
+    );
+  }
+
+  Widget _cuerpo(TextTheme textos, ListaDeAmigos? lista) {
+    if (lista == null && _errorDeLista == null) {
+      return Text(
+        'Cargando tus amigos…',
+        key: const ValueKey('cargando-amigos'),
+        textAlign: TextAlign.center,
+        style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
+      );
+    }
+    if (lista == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
           Text(
             _errorDeLista!,
             key: const ValueKey('error-de-amigos'),
@@ -238,78 +266,72 @@ class _PestanaAmigosState extends State<PestanaAmigos> {
             onPressed: _cargar,
             child: const Text('Intentar de nuevo'),
           ),
-        ] else ...[
-          if (lista.recibidas.isNotEmpty) ...[
-            TarjetaDeSeccion(
-              key: const ValueKey('solicitudes-recibidas'),
-              titulo: 'Solicitudes',
-              child: Column(
-                children: [
-                  for (final usuario in lista.recibidas)
-                    EntradaEscalonada(
-                      key: ValueKey('entrada-solicitud-$usuario'),
-                      child: _FilaDeSolicitud(
-                        usuario: usuario,
-                        ocupado: _ocupado,
-                        alAceptar: () => _hacer(
-                          (c) => c.aceptar(usuario),
-                          exito: (_) => 'Ahora son amigos.',
-                        ),
-                        alRechazar: () => _hacer((c) => c.rechazar(usuario)),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-          ],
-          TarjetaDeSeccion(
-            key: const ValueKey('tus-amigos'),
-            titulo: 'Tus amigos',
-            child: lista.amigos.isEmpty
-                ? Text(
-                    'Todavía no tienes amigos. Agrégalos por su nombre de usuario.',
-                    key: const ValueKey('sin-amigos'),
-                    style: textos.bodyMedium?.copyWith(
-                      color: Paleta.tintaSuave,
-                    ),
-                  )
-                : Column(
-                    children: [
-                      for (final (i, amigo) in lista.amigos.indexed)
-                        EntradaEscalonada(
-                          key: ValueKey('entrada-${amigo.usuario}'),
-                          orden: i,
-                          child: _FilaDeAmigo(
-                            amigo: amigo,
-                            indice: i,
-                            alQuitar: () => _quitar(amigo),
-                          ),
-                        ),
-                    ],
-                  ),
-          ),
-          if (lista.enviadas.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            TarjetaDeSeccion(
-              key: const ValueKey('solicitudes-enviadas'),
-              titulo: 'Enviadas',
-              child: Column(
-                children: [
-                  for (final usuario in lista.enviadas)
-                    _FilaDeEnviada(
-                      usuario: usuario,
-                      ocupado: _ocupado,
-                      alCancelar: () => _hacer((c) => c.quitar(usuario)),
-                    ),
-                ],
-              ),
-            ),
-          ],
         ],
-      ],
+      );
+    }
+    // Una sola lista: primero las solicitudes que te llegaron, después tus amigos y al final las
+    // solicitudes que mandaste. Las solicitudes siempre están en la primera página.
+    final filas = <_ItemDeAmigos>[
+      for (final usuario in lista.recibidas) _Solicitud(usuario),
+      for (final amigo in lista.amigos) _Amigo(amigo),
+      for (final usuario in lista.enviadas) _Enviada(usuario),
+    ];
+    if (filas.isEmpty) {
+      return Text(
+        'Todavía no tienes amigos. Agrégalos por su nombre de usuario.',
+        key: const ValueKey('sin-amigos'),
+        textAlign: TextAlign.center,
+        style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
+      );
+    }
+    return ListaPorPaginas<_ItemDeAmigos>(
+      clave: 'amigos',
+      total: filas.length,
+      altoDeFila: _altoDeFila,
+      elemento: (i) => filas[i],
+      fila: (context, item, i) => switch (item) {
+        _Solicitud(:final usuario) => _FilaDeSolicitud(
+          usuario: usuario,
+          ocupado: _ocupado,
+          alAceptar: () => _hacer((c) => c.aceptar(usuario), exito: (_) => 'Ahora son amigos.'),
+          alRechazar: () => _hacer((c) => c.rechazar(usuario)),
+        ),
+        _Amigo(:final amigo) => _FilaDeAmigo(
+          amigo: amigo,
+          indice: i,
+          alQuitar: () => _quitar(amigo),
+        ),
+        _Enviada(:final usuario) => _FilaDeEnviada(
+          usuario: usuario,
+          ocupado: _ocupado,
+          alCancelar: () => _hacer((c) => c.quitar(usuario)),
+        ),
+      },
     );
   }
+}
+
+/// El alto de cada fila de la lista.
+const _altoDeFila = 52.0;
+
+/// Lo que va en la lista: una solicitud recibida, un amigo o una solicitud enviada.
+sealed class _ItemDeAmigos {
+  const _ItemDeAmigos();
+}
+
+class _Solicitud extends _ItemDeAmigos {
+  final String usuario;
+  const _Solicitud(this.usuario);
+}
+
+class _Amigo extends _ItemDeAmigos {
+  final AmigoEnLista amigo;
+  const _Amigo(this.amigo);
+}
+
+class _Enviada extends _ItemDeAmigos {
+  final String usuario;
+  const _Enviada(this.usuario);
 }
 
 class _FilaDeSolicitud extends StatelessWidget {
@@ -328,35 +350,33 @@ class _FilaDeSolicitud extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
-    return Padding(
+    return Container(
       key: ValueKey('solicitud-$usuario'),
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.only(left: 10),
+      decoration: BoxDecoration(color: Paleta.aviso.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(12)),
+      child: Row(
         children: [
-          Text(
-            '$usuario quiere ser tu amigo',
-            style: textos.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
+          Expanded(
+            child: Text(
+              '$usuario quiere ser tu amigo',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: textos.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+            ),
           ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              Expanded(
-                child: FilledButton(
-                  key: ValueKey('aceptar-$usuario'),
-                  onPressed: ocupado ? null : alAceptar,
-                  child: const Text('Aceptar'),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton(
-                  key: ValueKey('rechazar-$usuario'),
-                  onPressed: ocupado ? null : alRechazar,
-                  child: const Text('Rechazar'),
-                ),
-              ),
-            ],
+          IconButton(
+            key: ValueKey('aceptar-$usuario'),
+            tooltip: 'Aceptar',
+            onPressed: ocupado ? null : alAceptar,
+            style: IconButton.styleFrom(foregroundColor: Paleta.disponible),
+            icon: const Icon(Icons.check_circle_rounded, size: 30),
+          ),
+          IconButton(
+            key: ValueKey('rechazar-$usuario'),
+            tooltip: 'Rechazar',
+            onPressed: ocupado ? null : alRechazar,
+            style: IconButton.styleFrom(foregroundColor: Paleta.peligro),
+            icon: const Icon(Icons.cancel_rounded, size: 30),
           ),
         ],
       ),
@@ -378,30 +398,38 @@ class _FilaDeEnviada extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
-    return Row(
+    return Padding(
       key: ValueKey('enviada-$usuario'),
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                usuario,
-                style: textos.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              Text(
-                'Esperando respuesta',
-                style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
-              ),
-            ],
+      padding: const EdgeInsets.only(left: 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  usuario,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textos.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                Text(
+                  'Esperando respuesta',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
+                ),
+              ],
+            ),
           ),
-        ),
-        TextButton(
-          key: ValueKey('cancelar-$usuario'),
-          onPressed: ocupado ? null : alCancelar,
-          child: const Text('Cancelar'),
-        ),
-      ],
+          TextButton(
+            key: ValueKey('cancelar-$usuario'),
+            onPressed: ocupado ? null : alCancelar,
+            child: const Text('Cancelar'),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -432,13 +460,14 @@ class _FilaDeAmigo extends StatelessWidget {
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
+        padding: const EdgeInsets.only(left: 6),
         child: Row(
           children: [
-            EmblemaDeRango(rango: amigo.rango, tamano: 38),
+            EmblemaDeRango(rango: amigo.rango, tamano: 34),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(

@@ -94,3 +94,17 @@ filas**, que reparte el alto que sobra (40–56 dp por fila; a 360×640, unos 43
 nunca se desplaza, y una liga con miles de jugadores va por páginas. Se eligió una hoja y no una vista
 dentro de la pestaña porque la flecha de atrás de la pestaña (vuelve a Jugar) y la de una vista interna
 se pisarían.
+
+### Amigos (2026-11-30)
+
+Una fila (el campo y el botón de mandar) · un renglón de 24 dp para el mensaje · línea · **una lista por
+páginas** (solicitudes, amigos, enviadas; 52 dp por fila). Con el teclado abierto la lista se achica y el
+campo sigue a la vista. Con esta pestaña, **todas las del inicio arman su propia hoja**: se quitó la
+bandeja con desplazamiento que usaban antes.
+
+### Lo que salió de verlo en el emulador (360×800)
+
+- Las filas de una lista **reparten el alto que sobra** (hasta un 30 % más altas) para no dejar un hueco
+  entre las flechas y tu fila fija.
+- El podio de Jugar muestra hasta **cinco** (si caben) y se llama "Los mejores".
+- Los nombres de las ligas se achican en vez de cortarse con "…".

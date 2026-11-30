@@ -7,11 +7,16 @@ Ver también: [[Buscar partida]] · [[Clasificación y ELO]] · [[Servidor de cu
 
 ## Qué se puede hacer
 
+- **La pestaña es una sola hoja que no se desplaza** (2026-11-30, ver [[Pantallas sin desplazar]]): el
+  campo del nombre y el botón de mandar en **una fila**, un renglón fijo para el mensaje del último
+  pedido (así no mueve la lista), y **una sola lista por páginas** con filas del mismo alto: primero las
+  solicitudes que te llegaron (con ✓ y ✕), después tus amigos y al final las que mandaste (con
+  "Cancelar"). Las solicitudes siempre quedan en la primera página.
 - **Agregar:** en la pestaña **Amigos** se escribe el nombre exacto (sin distinguir mayúsculas) y se
   manda la solicitud. **No hay búsqueda ni listado de cuentas**: hay que saber el nombre. Si el otro
   ya te había pedido, quedan como amigos en el acto.
-- **Solicitudes:** las que te mandaron salen arriba con "Aceptar" y "Rechazar"; las que mandaste
-  salen en "Enviadas" ("Esperando respuesta") con "Cancelar". Sin respuesta no vencen.
+- **Solicitudes:** las que te mandaron salen arriba con ✓ (aceptar) y ✕ (rechazar); las que mandaste
+  salen al final ("Esperando respuesta") con "Cancelar". Sin respuesta no vencen.
 - **Tus amigos:** cada uno con su emblema, su rango y un puntito de color: **En línea** (verde),
   **Jugando** (azul), **Buscando partida** y **En una sala** (ámbar) o **Desconectado** (gris). Los que
   juegan van primero. Al tocar uno, su perfil; en el menú (⋮), "Quitar de mis amigos", con

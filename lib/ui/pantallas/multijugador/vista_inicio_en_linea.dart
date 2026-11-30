@@ -388,7 +388,7 @@ class _UltimaPartida extends StatelessWidget {
   }
 }
 
-/// Los primeros del servidor (hasta tres, los que quepan) y el enlace a la clasificación entera.
+/// Los primeros del servidor (hasta cinco, los que quepan) y el enlace a la clasificación entera.
 /// Ocupa el alto que sobra en la hoja.
 class _Podio extends StatelessWidget {
   final Future<TablaDeClasificacion> tabla;
@@ -426,7 +426,7 @@ class _Podio extends StatelessWidget {
           key: const ValueKey('podio'),
           builder: (context, restricciones) {
             final caben = ((restricciones.maxHeight - _altoDeLaCabecera) / _altoDeFila).floor();
-            final filas = datos.jugadores.take(3.clamp(0, caben < 0 ? 0 : caben)).toList();
+            final filas = datos.jugadores.take(5.clamp(0, caben < 0 ? 0 : caben)).toList();
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -436,7 +436,7 @@ class _Podio extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          'Los mejores del servidor',
+                          'Los mejores',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: textos.titleMedium,
