@@ -23,11 +23,40 @@ class ErrorDeClasificacion implements Exception {
 /// que la app no entiende, [SinConexion] si no se puede hablar con él y [SesionVencida] si la
 /// sesión ya no vale.
 abstract interface class ClienteClasificacion {
-  Future<TablaDeClasificacion> tabla();
+  /// La tabla. Sin parámetros, los 200 primeros. Con [desde] y [cuantos], una página; con [liga]
+  /// (el código de una liga, o `en_clasificacion`), solo esa; con [buscar], los que tienen ese texto
+  /// en el nombre; y con [conClasificandose], los que siguen en clasificación van al final de la
+  /// misma lista (con puesto nulo).
+  Future<TablaDeClasificacion> tabla({
+    int? desde,
+    int? cuantos,
+    String? liga,
+    String? buscar,
+    bool conClasificandose = false,
+  });
   Future<PerfilDeJugador> perfil(String usuario);
 
   /// Cómo le fue a quien pregunta en la partida [codigo].
   Future<PartidaDeJugador> partida(String codigo);
+
+  /// Mi rango, mi puesto, el marco de mi emblema, mis insignias y el resumen de fin de temporada
+  /// que tenga pendiente.
+  Future<MiClasificacion> yo();
+
+  /// El historial de [usuario] por páginas (las más nuevas primero).
+  Future<PaginaDePartidas> partidasDe(String usuario, {int desde = 0, int cuantos = 20});
+
+  /// Una partida guardada con todos los que la jugaron.
+  Future<DetalleDePartida> detalle(int id);
+
+  /// Las temporadas que ya terminaron, y cuál es la actual.
+  Future<ListaDeTemporadas> temporadas();
+
+  /// La tabla final de una temporada que ya terminó, por páginas.
+  Future<TablaDeTemporada> tablaDeTemporada(int numero, {int desde = 0, int cuantos = 20});
+
+  /// Avisa que ya vi el resumen de fin de temporada [numero]: no se vuelve a mostrar.
+  Future<void> marcarResumenVisto(int numero);
 }
 
 class ClienteClasificacionHttp implements ClienteClasificacion {
@@ -37,7 +66,31 @@ class ClienteClasificacionHttp implements ClienteClasificacion {
   ClienteClasificacionHttp(this._cuentas, this._conToken);
 
   @override
-  Future<TablaDeClasificacion> tabla() => _pedir('clasificacion/', TablaDeClasificacion.desdeJson);
+  Future<TablaDeClasificacion> tabla({
+    int? desde,
+    int? cuantos,
+    String? liga,
+    String? buscar,
+    bool conClasificandose = false,
+  }) => _pedir(
+    'clasificacion/${_consulta({
+      'desde': desde,
+      'cuantos': cuantos,
+      'liga': liga,
+      'buscar': buscar,
+      if (conClasificandose) 'con_clasificandose': 1,
+    })}',
+    TablaDeClasificacion.desdeJson,
+  );
+
+  /// `?a=1&b=2` con lo que no es `null`, escrito como va en una dirección; vacío si no hay nada.
+  static String _consulta(Map<String, Object?> parametros) {
+    final usados = {
+      for (final p in parametros.entries)
+        if (p.value != null) p.key: '${p.value}',
+    };
+    return usados.isEmpty ? '' : '?${Uri(queryParameters: usados).query}';
+  }
 
   @override
   Future<PerfilDeJugador> perfil(String usuario) =>
@@ -47,10 +100,35 @@ class ClienteClasificacionHttp implements ClienteClasificacion {
   Future<PartidaDeJugador> partida(String codigo) =>
       _pedir('clasificacion/partidas/${Uri.encodeComponent(codigo)}/', PartidaDeJugador.desdeJson);
 
-  Future<T> _pedir<T>(String ruta, T Function(Map<String, dynamic>) leer) {
+  @override
+  Future<MiClasificacion> yo() => _pedir('clasificacion/yo/', MiClasificacion.desdeJson);
+
+  @override
+  Future<PaginaDePartidas> partidasDe(String usuario, {int desde = 0, int cuantos = 20}) => _pedir(
+    'clasificacion/jugadores/${Uri.encodeComponent(usuario)}/partidas/${_consulta({'desde': desde, 'cuantos': cuantos})}',
+    PaginaDePartidas.desdeJson,
+  );
+
+  @override
+  Future<DetalleDePartida> detalle(int id) => _pedir('clasificacion/detalle/$id/', DetalleDePartida.desdeJson);
+
+  @override
+  Future<ListaDeTemporadas> temporadas() => _pedir('clasificacion/temporadas/', ListaDeTemporadas.desdeJson);
+
+  @override
+  Future<TablaDeTemporada> tablaDeTemporada(int numero, {int desde = 0, int cuantos = 20}) => _pedir(
+    'clasificacion/temporadas/$numero/${_consulta({'desde': desde, 'cuantos': cuantos})}',
+    TablaDeTemporada.desdeJson,
+  );
+
+  @override
+  Future<void> marcarResumenVisto(int numero) =>
+      _pedir('clasificacion/temporadas/$numero/visto/', (_) {}, metodo: 'POST');
+
+  Future<T> _pedir<T>(String ruta, T Function(Map<String, dynamic>) leer, {String metodo = 'GET'}) {
     return _conToken((token) async {
-      // Se reintenta solo: leer no cambia nada.
-      final (:estado, :datos) = await _cuentas.enviar('GET', ruta, token: token);
+      // Se reintenta solo: leer no cambia nada, y avisar que vi un resumen se puede repetir.
+      final (:estado, :datos) = await _cuentas.enviar(metodo, ruta, token: token);
       if (estado == 401) throw const SesionVencida();
       if (estado >= 500) {
         throw ErrorDeClasificacion(

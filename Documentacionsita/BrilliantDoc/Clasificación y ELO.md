@@ -75,8 +75,9 @@ llegaron en 2019: no hay. No hay series de ascenso.
 
 ## Temporadas (2026-11-25)
 
-Las cierra **a mano** quien administra el servidor: `manage.py nueva_temporada`, con el
-servidor encendido o apagado. Hace todo en una transacción:
+Las cierra **a mano** quien administra el servidor (`manage.py nueva_temporada`, con el servidor
+encendido o apagado) **o solas, si tienen fecha de fin** (desde el 2026-11-30, ver más abajo).
+Cerrar hace todo en una transacción:
 
 - guarda cómo quedó cada cuenta (`TemporadaJugada`: liga, LP, si era Retador, partidas,
   victorias y mejor liga), que sale en su perfil como **"Temporadas pasadas"**;
@@ -92,6 +93,30 @@ La foto se guarda **solo de quien jugó en esa temporada** (el reinicio sí es p
 perfil no se llena de "Sin clasificar" de temporadas en las que ni estuvo.
 
 La tabla, "mi rango" y el perfil dicen en qué temporada estamos.
+
+### Con fecha de fin, y lo que se lleva cada quien (2026-11-30)
+
+- **La fecha la pone quien administra** (`manage.py fin_de_temporada 2027-01-31`, o
+  `nueva_temporada --termina FECHA` para la que empieza; `--sin-fecha` la quita). Sin fecha, la
+  temporada sigue abierta como antes. La fecha `AAAA-MM-DD` es el final de ese día, a la hora de la
+  máquina donde se corre el comando; el servidor guarda en UTC. La temporada nueva **empieza sin
+  fecha**.
+- **Se cierra sola, sin programar nada**: la primera petición después de la fecha (la tabla, mi rango,
+  una partida que se guarda, buscar partida o la lista de amigos) la cierra, bajo un cerrojo y con un
+  `UPDATE` condicional, así que cierra una sola aunque lleguen varias a la vez. `termino` y el
+  `empezo` de la siguiente son la fecha planeada, no la hora de esa petición.
+- **Una partida que termina después de la fecha** cuenta en la temporada nueva, como la primera de
+  clasificación de quien la juega (los rangos ya se reiniciaron).
+- **La insignia**: por cada temporada en que se clasificó, su mejor liga de entonces (o Retador).
+  Sale en su perfil ("T1 · Oro") y en cada temporada pasada, con su **puesto final** de tantos
+  clasificados.
+- **El marco del emblema**: la liga de su insignia de la **última temporada que cerró**, hasta que
+  cierre la siguiente. Se ve en la tabla, en el perfil y en la lista de amigos.
+- **El resumen de fin de temporada**: la primera vez que abre la app después del cierre, un diálogo con
+  su liga final, su puesto y su insignia. Se muestra **una sola vez**: el servidor anota que ya lo vio
+  (`POST clasificacion/temporadas/<n>/visto/`), así que no vuelve ni reinstalando.
+- **La tabla final** de cada temporada que ya cerró se puede ver por páginas
+  (`GET clasificacion/temporadas/<n>/`), con el puesto final de cada cuenta.
 
 ## Partidas anuladas
 
@@ -128,10 +153,17 @@ historial.
 
 | Ruta | Qué devuelve |
 |---|---|
-| `GET clasificacion/` | La temporada, los clasificados, del rango más alto al más bajo (hasta 200), y quiénes siguen en clasificación (con cuántas llevan) |
-| `GET clasificacion/yo/` | La temporada, mi rango y mis estadísticas |
-| `GET clasificacion/jugadores/<usuario>/` | El perfil: rango, mejor liga, estadísticas, las últimas 20 partidas y las temporadas pasadas |
-| `GET clasificacion/partidas/<código>/` | Cómo me fue en esa partida: puesto, cambio de LP y rango antes y después |
+| `GET clasificacion/` | La tabla **por páginas** (`desde`, `cuantos`, `liga`, `buscar`, `con_clasificandose`): el total, cuántos hay en cada liga, los clasificados en orden con su puesto de toda la tabla, quiénes siguen en clasificación, y **`yo`**: mi puesto y mi rango aunque no salga en la página |
+| `GET clasificacion/yo/` | La temporada (con su fecha de fin), mi rango y mis estadísticas, mi puesto, el marco, mis insignias y el resumen de fin de temporada pendiente |
+| `GET clasificacion/jugadores/<usuario>/` | El perfil: rango, puesto, marco, insignias, mejor liga, estadísticas, las últimas 20 partidas y las temporadas pasadas (con su puesto y su insignia) |
+| `GET clasificacion/jugadores/<usuario>/partidas/` | Su historial por páginas, con el total |
+| `GET clasificacion/partidas/<código>/` | Cómo me fue en esa partida: puesto, cambio de LP (**el que se aplicó**), la `proteccion` (colchón o suelo), el `movimiento` y rango antes y después, y los demás participantes |
+| `GET clasificacion/detalle/<id>/` | Una partida guardada con todos los que la jugaron y su cambio de LP |
+| `GET clasificacion/temporadas/` · `…/<n>/` · `POST …/<n>/visto/` | Las temporadas que cerraron, la tabla final de una, y avisar que vi el resumen |
+
+**El cambio de LP que se muestra es el que se aplicó** (desde el 2026-11-30): antes la tarjeta decía "−12 LP" aunque el colchón (las 3
+partidas sin bajar después de subir) o el suelo de Bronce V te dejaran en 0. Ahora, con la protección,
+solo se pierden los LP que se tenían, y la partida dice qué la frenó.
 
 Es **el primer listado público de nombres de usuario** del servidor: antes no había forma de
 ver las cuentas de otros (ver [[Servidor de cuentas]]). Pide sesión, como todo.
