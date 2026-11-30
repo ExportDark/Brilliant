@@ -359,3 +359,28 @@ Future<void> crearSala(WidgetTester tester, SalasFalsas salas, VistaDeSala vista
   if (botonCrearSala.evaluate().isEmpty) await irALaSala(tester);
   await tocar(tester, botonCrearSala);
 }
+
+/// Los tamaños en los que **no tiene que haber nada que desplazar**: un celular de 360×800 (el
+/// de verdad, con la zona segura de arriba y de abajo) y el de 360×640.
+const tamanosSinDesplazar = {
+  'celular de verdad': Size(360, 800),
+  'celular': Size(360, 640),
+};
+
+/// Que ninguna lista vertical de la pantalla se pueda desplazar: todo se ve de una vez. (Los
+/// campos de texto de una línea tienen un desplazamiento horizontal: no cuentan.)
+bool nadaSeDesplaza(WidgetTester tester) {
+  for (final estado in tester.stateList<ScrollableState>(find.byType(Scrollable))) {
+    if (estado.position.axis == Axis.vertical && estado.position.maxScrollExtent > 0.5) return false;
+  }
+  return true;
+}
+
+/// Pasa de página con "siguiente" de la lista [clave] hasta ver [objetivo] (como mucho 20 veces).
+Future<void> irALaPaginaCon(WidgetTester tester, Finder objetivo, String clave) async {
+  for (var i = 0; i < 20 && objetivo.evaluate().isEmpty; i++) {
+    final siguiente = find.byKey(ValueKey('$clave-siguiente'));
+    if (siguiente.evaluate().isEmpty) break;
+    await tocar(tester, siguiente);
+  }
+}
