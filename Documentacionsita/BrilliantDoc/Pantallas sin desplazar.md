@@ -51,3 +51,30 @@ Las decisiones:
   que no haya excepciones.
 - `irALaPaginaCon(tester, buscado, clave)`: pasa de página hasta ver una fila.
 - Tests: `test/ui/widgets/hoja_de_pantalla_test.dart` y `lista_por_paginas_test.dart`.
+
+## Pantalla por pantalla
+
+### Jugar y Sala (2026-11-30)
+
+- **`Scaffold.extendBody`** en el inicio en línea: la barra de abajo está *sobre* el cuerpo, y la hoja
+  (`HojaDePantalla(sobresaleLaBarra: BarraDelInicio.sobresale)`) termina 2 dp arriba de la tira. Se
+  recuperan los 22 dp que sobresale la ficha de Jugar (ahí no hay nada que tocar). Las pestañas que
+  todavía no arman su hoja (`PestanaDelInicio.conHojaPropia`) siguen en una bandeja que se desplaza.
+- **Jugar**, de arriba abajo: **tu rango** en una fila (el emblema de 56, la liga, la barra de LP o las
+  marcas de clasificación, y la temporada con "termina en 12 días" si tiene fecha) · línea · **Buscar
+  partida** · **tu última partida** en una fila, con la racha (solo si ya jugaste) · línea · **el podio**,
+  que es la parte flexible: muestra tres filas si caben, y si no, las que quepan (como mínimo una).
+  "Ver todos" cambia a la pestaña Clasificación. Si el servidor no contesta, el enlace "Jugar sin
+  conexión" queda fijo al pie.
+- **El buscador mide lo mismo buscando que sin buscar**: una fila de 58 dp (el botón, o una píldora
+  amarilla con el reloj de arena, "Buscando partida · 0:42 · 3 buscando" y "Cancelar") y una línea
+  debajo (la pista, el motivo de por qué saliste de la cola, "Alguien no aceptó…" o el error). Al
+  empezar a buscar **nada de la hoja se mueve** (se prueba). La pista va en una sola línea; los
+  avisos y errores se parten en las que hagan falta.
+- **Sala**: una línea ("Crea una sala o entra con un código. No cuenta para tu rango."), crear sala y
+  las seis casillas del código con "Unirme". Sin título adentro: el de arriba ya dice "Sala".
+- Las secciones que cargan o fallan ya no llevan marco (la hoja es el marco): un reloj de arena y el
+  aviso, o el aviso y "Intentar de nuevo" en un renglón compacto que cabe en lo poco que le toca al podio.
+
+Cuánto ocupa Jugar en 360×800: unos 390 dp de 414 disponibles (con racha y el podio de una fila);
+en 360×640 también cabe, con el podio en una fila.

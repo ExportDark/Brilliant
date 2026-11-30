@@ -54,3 +54,16 @@ int victoriasSeguidas(List<PartidaDeJugador> recientes) {
   }
   return racha;
 }
+
+/// "Temporada 3", o "Temporada 3 · termina en 12 días" si tiene fecha de fin ("termina hoy", "termina
+/// mañana").
+String textoDeTemporada(TemporadaActual temporada, DateTime ahora) {
+  final dias = temporada.diasQueFaltan(ahora);
+  final base = 'Temporada ${temporada.numero}';
+  if (dias == null) return base;
+  return switch (dias) {
+    0 => '$base · termina hoy',
+    1 => '$base · termina mañana',
+    _ => '$base · termina en $dias días',
+  };
+}

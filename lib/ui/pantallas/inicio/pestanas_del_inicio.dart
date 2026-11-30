@@ -11,7 +11,8 @@ import 'pestanas.dart';
 class PestanasDelInicio extends StatefulWidget {
   final ValueNotifier<PestanaDelInicio> pestana;
 
-  /// El contenido de cada pestaña (sin la bandeja ni el desplazamiento: los pone esto).
+  /// El contenido de cada pestaña. Las que tienen `conHojaPropia` arman su hoja; a las demás esto
+  /// les pone la bandeja y el desplazamiento.
   final Widget Function(BuildContext context, PestanaDelInicio pestana) construir;
 
   const PestanasDelInicio({super.key, required this.pestana, required this.construir});
@@ -70,7 +71,9 @@ class _PestanasDelInicioState extends State<PestanasDelInicio> {
               // Lo que no se ve no se anima: sus animaciones se pausan hasta que vuelva.
               child: TickerMode(
                 enabled: pestana == actual,
-                child: _Pagina(child: widget.construir(context, pestana)),
+                child: pestana.conHojaPropia
+                    ? widget.construir(context, pestana)
+                    : _Pagina(child: widget.construir(context, pestana)),
               ),
             )
           else
@@ -88,8 +91,9 @@ class _Pagina extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // La barra de abajo se extiende bajo el cuerpo (`extendBody`): la zona segura de abajo ya la
+    // incluye.
     return SafeArea(
-      bottom: false,
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         child: Center(child: Bandeja(anchoMaximo: 480, child: child)),

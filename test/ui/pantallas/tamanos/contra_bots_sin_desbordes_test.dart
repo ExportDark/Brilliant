@@ -3,16 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../ayudantes_pantallas.dart';
 
-/// Si [objetivo] se ve entero en la pantalla, sin desplazar nada.
-bool seVeEntero(WidgetTester tester, Finder objetivo) {
-  final rect = tester.getRect(objetivo);
-  final pantalla = tester.view.physicalSize / tester.view.devicePixelRatio;
-  return rect.left >= 0 &&
-      rect.top >= 0 &&
-      rect.right <= pantalla.width &&
-      rect.bottom <= pantalla.height;
-}
-
 void main() {
   group('"Contra bots" cabe en una pantalla, sin bajar para empezar, y no se desborda', () {
     for (final MapEntry(key: nombre, value: tamano) in tamanosDePantalla.entries) {

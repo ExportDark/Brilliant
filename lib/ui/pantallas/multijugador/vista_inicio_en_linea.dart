@@ -9,22 +9,26 @@ import '../../../multijugador/sala_state.dart';
 import '../../animacion/entradas.dart';
 import '../../tema.dart';
 import '../../widgets/emblema_de_rango.dart';
-import '../../widgets/piezas.dart';
+import '../../widgets/hoja_de_pantalla.dart';
 import '../clasificacion/pantalla_perfil_de_jugador.dart';
 import '../clasificacion/textos_clasificacion.dart';
+import '../inicio/barra_del_inicio.dart';
 import '../inicio/pestanas.dart';
 import 'buscador_de_partida.dart';
 import 'salida_del_multijugador.dart';
-import 'marcador.dart';
 
-/// El inicio en línea, sin sala: tu rango, "Buscar partida", las salas con amigos, tu última
-/// partida y el podio del servidor.
+/// El inicio en línea, sin sala: tu rango, "Buscar partida", tu última partida y el podio del
+/// servidor, en **una sola hoja que no se desplaza**. El podio se queda con el alto que sobra: muestra
+/// los tres primeros si caben, y si no, los que quepan.
 ///
 /// Lo de la clasificación se pide al entrar (y al volver de una sala, que empieza de nuevo);
-/// cada tarjeta falla por su cuenta: si una no carga, dice "Intentar de nuevo" y lo demás
+/// cada sección falla por su cuenta: si una no carga, dice "Intentar de nuevo" y lo demás
 /// sigue funcionando.
 class VistaInicioEnLinea extends StatefulWidget {
-  const VistaInicioEnLinea({super.key});
+  /// Lo que va fijo al pie de la hoja (el enlace a jugar sin conexión, si hace falta).
+  final Widget? pie;
+
+  const VistaInicioEnLinea({super.key, this.pie});
 
   @override
   State<VistaInicioEnLinea> createState() => _VistaInicioEnLineaState();
@@ -53,9 +57,10 @@ class _VistaInicioEnLineaState extends State<VistaInicioEnLinea> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return HojaDePantalla(
+      sobresaleLaBarra: BarraDelInicio.sobresale,
+      pie: widget.pie,
+      cuerpo: [
         // Cada sección entra una tras otra, con el rebote de goma.
         EntradaEscalonada(
           child: _TuRango(
@@ -64,7 +69,7 @@ class _VistaInicioEnLineaState extends State<VistaInicioEnLinea> {
             alReintentar: () => setState(_pedirPerfil),
           ),
         ),
-        const SizedBox(height: 18),
+        const LineaDeTinta(),
         // No se busca partida mientras se crea una sala o se entra a una.
         EntradaEscalonada(
           orden: 1,
@@ -73,11 +78,14 @@ class _VistaInicioEnLineaState extends State<VistaInicioEnLinea> {
             builder: (context, libre) => BuscadorDePartida(libre: libre),
           ),
         ),
-        const SizedBox(height: 22),
         EntradaEscalonada(orden: 2, child: _UltimaPartida(perfil: _perfil)),
-        EntradaEscalonada(
-          orden: 3,
-          child: _Podio(tabla: _tabla, alReintentar: () => setState(_pedirTabla)),
+        const LineaDeTinta(),
+        ParteFlexible(
+          minimo: _Podio.minimo,
+          child: EntradaEscalonada(
+            orden: 3,
+            child: _Podio(tabla: _tabla, alReintentar: () => setState(_pedirTabla)),
+          ),
         ),
       ],
     );
@@ -116,16 +124,16 @@ class _TuRango extends StatelessWidget {
             mensaje: 'Cargando tu rango…',
           );
         }
-        return _TarjetaDeRango(perfil: datos);
+        return _FilaDeRango(perfil: datos);
       },
     );
   }
 }
 
-class _TarjetaDeRango extends StatelessWidget {
+class _FilaDeRango extends StatelessWidget {
   final PerfilDeJugador perfil;
 
-  const _TarjetaDeRango({required this.perfil});
+  const _FilaDeRango({required this.perfil});
 
   @override
   Widget build(BuildContext context) {
@@ -142,78 +150,63 @@ class _TarjetaDeRango extends StatelessWidget {
         pasada.temporada == temporada.numero - 1 &&
         pasada.rango.clasificado;
 
-    return Material(
-      color: Paleta.cartonClaro,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: Paleta.tinta, width: grosorDeTinta),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: const ValueKey('tu-rango-inicio'),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => PantallaPerfilDeJugador(usuario: perfil.usuario),
-          ),
+    return InkWell(
+      key: const ValueKey('tu-rango-inicio'),
+      borderRadius: BorderRadius.circular(12),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => PantallaPerfilDeJugador(usuario: perfil.usuario),
         ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  // Entra con su "¡ding!" y de vez en cuando brilla.
-                  EmblemaConDing(
-                    rango: rango,
-                    tamano: 64,
-                    brilloCada: const Duration(seconds: 20),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // "En clasificación" es largo: se achica en vez de partirse a mitad de palabra.
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            rango.nombre,
-                            key: const ValueKey('nombre-de-mi-rango'),
-                            style: textos.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        if (rango.clasificado)
-                          _LpYBarra(rango: rango)
-                        else
-                          _MarcasDeClasificacion(rango: rango),
-                      ],
-                    ),
-                  ),
-                  const Icon(
-                    Icons.chevron_right_rounded,
-                    color: Paleta.tintaSuave,
-                  ),
-                ],
+              // Entra con su "¡ding!" y de vez en cuando brilla.
+              EmblemaConDing(
+                rango: rango,
+                tamano: 56,
+                brilloCada: const Duration(seconds: 20),
               ),
-              if (temporada != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  recienEmpezada
-                      ? 'Temporada ${temporada.numero}: juega tus 5 de clasificación. '
-                            'En la ${pasada.temporada} quedaste ${pasada.rango.nombre}.'
-                      : 'Temporada ${temporada.numero}',
-                  key: const ValueKey('temporada-del-inicio'),
-                  style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // "En clasificación" es largo: se achica en vez de partirse a mitad de palabra.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        rango.nombre,
+                        key: const ValueKey('nombre-de-mi-rango'),
+                        style: textos.titleLarge,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    if (rango.clasificado)
+                      _LpYBarra(rango: rango)
+                    else
+                      _MarcasDeClasificacion(rango: rango),
+                  ],
                 ),
-              ],
+              ),
+              const Icon(Icons.chevron_right_rounded, color: Paleta.tintaSuave),
             ],
           ),
-        ),
+          if (temporada != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              recienEmpezada
+                  ? 'Temporada ${temporada.numero}: juega tus 5 de clasificación. '
+                        'En la ${pasada.temporada} quedaste ${pasada.rango.nombre}.'
+                  : textoDeTemporada(temporada, DateTime.now()),
+              key: const ValueKey('temporada-del-inicio'),
+              style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -322,7 +315,8 @@ class _MarcasDeClasificacion extends StatelessWidget {
   }
 }
 
-/// Tu última partida en línea y, si ganaste las últimas, la racha.
+/// Tu última partida en línea en una fila y, si ganaste las últimas, la racha. Si no hay ninguna, no
+/// ocupa nada (ni su línea de arriba).
 class _UltimaPartida extends StatelessWidget {
   final Future<PerfilDeJugador> perfil;
 
@@ -349,53 +343,64 @@ class _UltimaPartida extends StatelessWidget {
             ? Paleta.disponible
             : Paleta.peligro;
 
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 14),
-          child: TarjetaDeSeccion(
-            key: const ValueKey('ultima-partida'),
-            titulo: 'Tu última partida',
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        return Column(
+          key: const ValueKey('ultima-partida'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const LineaDeTinta(),
+            Row(
               children: [
-                Text(
-                  '${puestoDe(ultima.puesto, ultima.jugadores)} · Nivel ${ultima.nivel}',
-                  style: textos.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${puestoDe(ultima.puesto, ultima.jugadores)} · Nivel ${ultima.nivel}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: textos.titleMedium,
+                      ),
+                      Text(
+                        '${ultima.anulada && ultima.estado == 'activo' ? 'Anulada' : cambioDeLp(ultima)} · ${haceCuanto(ultima.terminada, DateTime.now())}',
+                        key: const ValueKey('ultima-partida-detalle'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: textos.bodyMedium?.copyWith(color: color, fontWeight: FontWeight.w700),
+                      ),
+                    ],
                   ),
                 ),
-                Text(
-                  '${ultima.anulada && ultima.estado == 'activo' ? 'Anulada' : cambioDeLp(ultima)} · ${haceCuanto(ultima.terminada, DateTime.now())}',
-                  key: const ValueKey('ultima-partida-detalle'),
-                  style: textos.bodyMedium?.copyWith(
-                    color: color,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                if (racha >= 2) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    'Llevas $racha victorias seguidas',
-                    key: const ValueKey('racha'),
-                    style: textos.bodyMedium?.copyWith(
-                      color: Paleta.tintaSuave,
-                    ),
-                  ),
-                ],
               ],
             ),
-          ),
+            if (racha >= 2)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  'Llevas $racha victorias seguidas',
+                  key: const ValueKey('racha'),
+                  style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
+                ),
+              ),
+          ],
         );
       },
     );
   }
 }
 
-/// Los tres primeros del servidor, y el enlace a la clasificación entera.
+/// Los primeros del servidor (hasta tres, los que quepan) y el enlace a la clasificación entera.
+/// Ocupa el alto que sobra en la hoja.
 class _Podio extends StatelessWidget {
   final Future<TablaDeClasificacion> tabla;
   final VoidCallback alReintentar;
 
   const _Podio({required this.tabla, required this.alReintentar});
+
+  static const _altoDeFila = 46.0;
+  static const _altoDeLaCabecera = 40.0;
+
+  /// Lo menos que necesita: la cabecera y una fila (el aviso de que no cargó también cabe).
+  static const minimo = _altoDeLaCabecera + _altoDeFila;
 
   @override
   Widget build(BuildContext context) {
@@ -403,55 +408,61 @@ class _Podio extends StatelessWidget {
       future: tabla,
       builder: (context, foto) {
         if (foto.hasError) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 14),
-            child: _Fallo(
-              clave: 'podio-fallo',
-              mensaje: 'No se pudo cargar el podio.',
-              alReintentar: alReintentar,
-            ),
+          return _Fallo(
+            clave: 'podio-fallo',
+            mensaje: 'No se pudo cargar el podio.',
+            alReintentar: alReintentar,
           );
         }
         final datos = foto.data;
         if (datos == null) {
-          return const Padding(
-            padding: EdgeInsets.only(bottom: 14),
-            child: _Cargando(
-              clave: 'podio-cargando',
-              mensaje: 'Cargando el podio…',
-            ),
+          return const _Cargando(
+            clave: 'podio-cargando',
+            mensaje: 'Cargando el podio…',
           );
         }
         final textos = Theme.of(context).textTheme;
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 14),
-          child: TarjetaDeSeccion(
-            key: const ValueKey('podio'),
-            titulo: 'Los mejores del servidor',
-            child: datos.jugadores.isEmpty
-                ? Text(
-                    'Todavía nadie terminó sus 5 partidas de clasificación.',
-                    style: textos.bodyMedium?.copyWith(
-                      color: Paleta.tintaSuave,
-                    ),
-                  )
-                : Column(
+        return LayoutBuilder(
+          key: const ValueKey('podio'),
+          builder: (context, restricciones) {
+            final caben = ((restricciones.maxHeight - _altoDeLaCabecera) / _altoDeFila).floor();
+            final filas = datos.jugadores.take(3.clamp(0, caben < 0 ? 0 : caben)).toList();
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  height: _altoDeLaCabecera,
+                  child: Row(
                     children: [
-                      for (final fila in datos.jugadores.take(3))
-                        _FilaDelPodio(fila: fila),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(
+                      Expanded(
+                        child: Text(
+                          'Los mejores del servidor',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textos.titleMedium,
+                        ),
+                      ),
+                      if (datos.jugadores.isNotEmpty)
+                        TextButton(
                           key: const ValueKey('ver-clasificacion'),
                           onPressed: () => SalidaDelMultijugador.de(context)
                               ?.pestana
                               ?.value = PestanaDelInicio.clasificacion,
-                          child: const Text('Ver clasificación'),
+                          child: const Text('Ver todos'),
                         ),
-                      ),
                     ],
                   ),
-          ),
+                ),
+                if (datos.jugadores.isEmpty)
+                  Text(
+                    'Aún nadie se clasificó.',
+                    style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
+                  )
+                else
+                  for (final fila in filas) _FilaDelPodio(fila: fila),
+              ],
+            );
+          },
         );
       },
     );
@@ -466,15 +477,16 @@ class _FilaDelPodio extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
-    return InkWell(
-      key: ValueKey('podio-${fila.usuario}'),
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => PantallaPerfilDeJugador(usuario: fila.usuario),
+    return SizedBox(
+      height: _Podio._altoDeFila,
+      child: InkWell(
+        key: ValueKey('podio-${fila.usuario}'),
+        borderRadius: BorderRadius.circular(10),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => PantallaPerfilDeJugador(usuario: fila.usuario),
+          ),
         ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
         child: Row(
           children: [
             SizedBox(
@@ -482,25 +494,22 @@ class _FilaDelPodio extends StatelessWidget {
               child: Text(
                 '${fila.puesto}',
                 textAlign: TextAlign.center,
-                style: textos.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+                style: textos.titleMedium,
               ),
             ),
             const SizedBox(width: 8),
-            EmblemaDeRango(rango: fila.rango, tamano: 34),
+            EmblemaDeRango(rango: fila.rango, tamano: 32),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     fila.usuario,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: textos.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: textos.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
                   ),
                   Text(
                     fila.rango.detalle,
@@ -518,6 +527,7 @@ class _FilaDelPodio extends StatelessWidget {
   }
 }
 
+/// Mientras algo carga: un reloj de arena y el aviso, sin marco (la hoja ya es el marco).
 class _Cargando extends StatelessWidget {
   final String clave;
   final String mensaje;
@@ -525,10 +535,9 @@ class _Cargando extends StatelessWidget {
   const _Cargando({required this.clave, required this.mensaje});
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => Padding(
     key: ValueKey(clave),
-    padding: const EdgeInsets.all(16),
-    decoration: decoracionDePieza(color: Paleta.cartonClaro, radio: 16),
+    padding: const EdgeInsets.symmetric(vertical: 8),
     child: Row(
       children: [
         // Quieto a propósito (ver `BuscadorDePartida`): sin animaciones sin fin.
@@ -544,6 +553,8 @@ class _Cargando extends StatelessWidget {
   );
 }
 
+/// Cuando algo no cargó: el aviso y "Intentar de nuevo", sin marco y bien compacto (cabe en lo
+/// poco que le toca).
 class _Fallo extends StatelessWidget {
   final String clave;
   final String mensaje;
@@ -556,22 +567,24 @@ class _Fallo extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => Column(
     key: ValueKey(clave),
-    padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
-    decoration: decoracionDePieza(color: Paleta.cartonClaro, radio: 16),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(mensaje),
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton(
-            onPressed: alReintentar,
-            child: const Text('Intentar de nuevo'),
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(mensaje),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton(
+          onPressed: alReintentar,
+          style: TextButton.styleFrom(
+            minimumSize: const Size(0, 36),
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
+          child: const Text('Intentar de nuevo'),
         ),
-      ],
-    ),
+      ),
+    ],
   );
 }

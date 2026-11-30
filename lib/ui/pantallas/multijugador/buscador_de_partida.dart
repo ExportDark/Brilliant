@@ -10,12 +10,19 @@ import '../../widgets/piezas.dart';
 /// "Cancelar". Dice por qué se salió de la cola si fue sin querer (no aceptó a tiempo, rechazó)
 /// y si alguien no aceptó y se volvió a buscar. Necesita un [ColaCubit] más arriba.
 ///
+/// **Mide lo mismo buscando que sin buscar** ([altoDeLaFila]): una fila de 58 dp (el botón, o la
+/// píldora de la búsqueda con su "Cancelar") y una línea debajo. Así, al empezar a buscar, nada de
+/// la hoja se mueve.
+///
 /// La partida que se encuentra se acepta en el diálogo que abre `PantallaInicioEnLinea`.
 class BuscadorDePartida extends StatelessWidget {
   /// Si se puede empezar a buscar: no mientras se crea una sala o se entra a una.
   final bool libre;
 
   const BuscadorDePartida({super.key, this.libre = true});
+
+  /// El alto de la fila de arriba: el botón (54 y 4 de sombra), o la píldora.
+  static const altoDeLaFila = 58.0;
 
   @override
   Widget build(BuildContext context) {
@@ -32,51 +39,57 @@ class BuscadorDePartida extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Container(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-                decoration: decoracionDePieza(color: Paleta.aviso, radio: 16),
+                height: altoDeLaFila,
+                padding: const EdgeInsets.fromLTRB(14, 0, 8, 0),
+                decoration: decoracionDePieza(color: Paleta.aviso, radio: 14, alto: 0),
                 child: Row(
                   children: [
                     // Quieto a propósito: una animación sin fin impide que las pruebas den la pantalla
                     // por asentada, y "Quitar animaciones" pide lo mismo.
-                    const Icon(Icons.hourglass_top_rounded, size: 28, color: Paleta.tinta),
-                    const SizedBox(width: 14),
+                    const Icon(Icons.hourglass_top_rounded, size: 26, color: Paleta.tinta),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             buscando == null ? '¡Partida encontrada!' : 'Buscando partida',
-                            style: textos.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: textos.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                           ),
                           Text(
                             buscando == null
                                 ? 'Acepta para jugar.'
                                 : '${_tiempo(buscando.segundos)} · ${_cuantosBuscan(actual.buscando)}',
                             key: const ValueKey('tiempo-de-cola'),
-                            style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
                           ),
                         ],
                       ),
                     ),
+                    OutlinedButton(
+                      key: const ValueKey('boton-cancelar-busqueda'),
+                      onPressed: cola.cancelar,
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 40),
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: const Text('Cancelar', style: TextStyle(fontSize: 15)),
+                    ),
                   ],
                 ),
               ),
-              if (buscando?.alguienNoAcepto ?? false) ...[
-                const SizedBox(height: 8),
-                Text(
-                  'Alguien no aceptó. Sigues en la cola.',
-                  key: const ValueKey('alguien-no-acepto'),
-                  textAlign: TextAlign.center,
-                  style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
-                ),
-              ],
-              const SizedBox(height: 10),
-              OutlinedButton(
-                key: const ValueKey('boton-cancelar-busqueda'),
-                onPressed: cola.cancelar,
-                child: const Text('Cancelar'),
+              const SizedBox(height: 6),
+              _Linea(
+                texto: estado.error ?? ((buscando?.alguienNoAcepto ?? false) ? 'Alguien no aceptó. Sigues en la cola.' : null),
+                clave: estado.error != null ? 'error-de-cola' : 'alguien-no-acepto',
+                color: estado.error != null ? Paleta.peligro : Paleta.tintaSuave,
               ),
-              if (estado.error != null) _Error(estado.error!),
             ],
           );
         }
@@ -98,17 +111,15 @@ class BuscadorDePartida extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            Text(
-              motivo == null
-                  ? 'Clasificatoria · hasta 4 jugadores'
-                  : _textoDelMotivo(motivo),
-              key: motivo == null ? null : const ValueKey('motivo-de-salida'),
-              textAlign: TextAlign.center,
-              style: textos.bodyMedium?.copyWith(
+            if (estado.error != null)
+              _Linea(texto: estado.error, clave: 'error-de-cola', color: Paleta.peligro)
+            else
+              _Linea(
+                texto: motivo == null ? 'Clasificatoria · hasta 4 jugadores' : _textoDelMotivo(motivo),
+                clave: motivo == null ? null : 'motivo-de-salida',
                 color: motivo == null ? Paleta.tintaSuave : Paleta.peligro,
+                unaLinea: motivo == null,
               ),
-            ),
-            if (estado.error != null) _Error(estado.error!),
           ],
         );
       },
@@ -127,19 +138,31 @@ class BuscadorDePartida extends StatelessWidget {
   };
 }
 
-class _Error extends StatelessWidget {
-  final String mensaje;
+/// La línea de abajo: una pista, el motivo de por qué se salió, o un error. Con el alto de una línea
+/// aunque no diga nada.
+class _Linea extends StatelessWidget {
+  final String? texto;
+  final String? clave;
+  final Color color;
 
-  const _Error(this.mensaje);
+  /// Si es la pista de siempre: va en una sola línea (con "…" si no cabe), para que el buscador mida
+  /// lo mismo en cualquier pantalla. Los avisos y los errores sí se parten en las líneas que hagan falta.
+  final bool unaLinea;
+
+  const _Linea({required this.texto, required this.clave, required this.color, this.unaLinea = false});
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 8),
-    child: Text(
-      mensaje,
-      key: const ValueKey('error-de-cola'),
+  Widget build(BuildContext context) {
+    final textos = Theme.of(context).textTheme;
+    if (texto == null) return SizedBox(height: textos.bodyMedium!.fontSize! * textos.bodyMedium!.height!);
+    return Text(
+      texto!,
+      // Con el tipo escrito: un `ValueKey<String?>` no es igual a un `ValueKey<String>`.
+      key: clave == null ? null : ValueKey<String>(clave!),
       textAlign: TextAlign.center,
-      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Paleta.peligro),
-    ),
-  );
+      maxLines: unaLinea ? 1 : null,
+      overflow: unaLinea ? TextOverflow.ellipsis : null,
+      style: textos.bodyMedium?.copyWith(color: color),
+    );
+  }
 }

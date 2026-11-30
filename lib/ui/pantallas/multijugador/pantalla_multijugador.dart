@@ -345,6 +345,8 @@ class _Cuerpo extends StatelessWidget {
                         : null,
                     alAparecer: true,
                     child: Scaffold(
+                      // En el inicio en línea la barra de abajo está sobre el cuerpo: así la hoja llega hasta ella.
+                      extendBody: _enElInicio(context, state),
                       appBar: AppBar(
                         // En el inicio en línea no hay pantalla de abajo: dentro de una
                         // sala, la flecha se pone a mano.
@@ -581,13 +583,13 @@ class _FinDeSala extends StatelessWidget {
   }
 }
 
-/// En el inicio en línea, si el servidor no contesta: un enlace para pasar a jugar sin
+/// La pestaña "Jugar" y, si el servidor no contesta, un enlace al pie para pasar a jugar sin
 /// conexión. Nunca se cambia solo: lo decide el jugador.
-class _EnlaceSinConexion extends StatelessWidget {
+class _Jugar extends StatelessWidget {
   /// Si el último pedido de la sala no llegó al servidor.
   final bool sinRespuesta;
 
-  const _EnlaceSinConexion({required this.sinRespuesta});
+  const _Jugar({required this.sinRespuesta});
 
   @override
   Widget build(BuildContext context) {
@@ -595,16 +597,14 @@ class _EnlaceSinConexion extends StatelessWidget {
       (ServidorCubit cubit) => cubit.state.disponibilidad == Disponibilidad.noDisponible,
     );
     final ocupado = context.select((SesionBloc bloc) => bloc.state.ocupado);
-    if (!sinServidor && !sinRespuesta) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(top: 16),
-      child: TextButton(
-        key: const ValueKey('boton-jugar-sin-conexion'),
-        onPressed: ocupado
-            ? null
-            : () => context.read<SesionBloc>().add(const PasoASinConexion()),
-        child: const Text('Jugar sin conexión'),
-      ),
+    return VistaInicioEnLinea(
+      pie: !sinServidor && !sinRespuesta
+          ? null
+          : TextButton(
+              key: const ValueKey('boton-jugar-sin-conexion'),
+              onPressed: ocupado ? null : () => context.read<SesionBloc>().add(const PasoASinConexion()),
+              child: const Text('Jugar sin conexión'),
+            ),
     );
   }
 }
@@ -644,13 +644,7 @@ class _CuerpoDelInicio extends StatelessWidget {
               child: PestanasDelInicio(
                 pestana: pestana,
                 construir: (context, p) => switch (p) {
-                  PestanaDelInicio.jugar => Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const VistaInicioEnLinea(),
-                      _EnlaceSinConexion(sinRespuesta: state.error == SalaBloc.errorSinConexion),
-                    ],
-                  ),
+                  PestanaDelInicio.jugar => _Jugar(sinRespuesta: state.error == SalaBloc.errorSinConexion),
                   PestanaDelInicio.sala => const PestanaSala(),
                   PestanaDelInicio.clasificacion => const ContenidoDeClasificacion(),
                   PestanaDelInicio.ligas => const ContenidoDeLigas(),

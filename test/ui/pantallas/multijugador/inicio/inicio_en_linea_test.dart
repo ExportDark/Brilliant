@@ -234,7 +234,7 @@ void main() {
     testWidgets('sin nadie clasificado lo dice', (tester) async {
       await _abrir(tester, perfil: perfilJson('ana', rangoJson('oro', 2, 45)));
 
-      expect(find.text('Todavía nadie terminó sus 5 partidas de clasificación.'), findsOneWidget);
+      expect(find.text('Aún nadie se clasificó.'), findsOneWidget);
     });
 
     testWidgets('si no carga, lo dice y se puede intentar de nuevo', (tester) async {

@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../multijugador/cola_cubit.dart';
 import '../../tema.dart';
+import '../../widgets/hoja_de_pantalla.dart';
 import '../multijugador/sala_con_codigo.dart';
+import 'barra_del_inicio.dart';
 
 /// La pestaña "Sala": jugar con amigos, creando una sala o entrando con el código que dictó quien
 /// la creó. Esas salas son amistosas: no cuentan para el rango.
@@ -16,18 +18,11 @@ class PestanaSala extends StatelessWidget {
     // Buscando partida no se crea ni se entra a una sala: el servidor tampoco lo deja.
     final buscando = context.select((ColaCubit cola) => cola.state.enLaCola);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return HojaDePantalla(
+      sobresaleLaBarra: BarraDelInicio.sobresale,
+      cuerpo: [
         Text(
-          'Jugar con amigos',
-          textAlign: TextAlign.center,
-          style: textos.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          'Crea una sala y dicta el código, o entra a la de un amigo. Pueden jugar de 2 a 6. '
-          'Las salas con código no cuentan para tu rango.',
+          'Crea una sala o entra con un código. No cuenta para tu rango.',
           textAlign: TextAlign.center,
           style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
         ),

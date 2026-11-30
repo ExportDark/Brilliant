@@ -17,4 +17,8 @@ enum PestanaDelInicio {
   final IconData icono;
 
   const PestanaDelInicio(this.nombre, this.titulo, this.icono);
+
+  /// Si la pestaña arma su propia hoja (`HojaDePantalla`, sin desplazarse). Las que no, se
+  /// siguen envolviendo en una bandeja que se desplaza.
+  bool get conHojaPropia => this == jugar || this == sala;
 }

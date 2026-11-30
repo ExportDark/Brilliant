@@ -41,9 +41,11 @@ const tamanosDePantalla = {
 
 /// Por defecto, una superficie grande: las pantallas son más altas que la
 /// superficie de prueba de Flutter.
-void _superficie(WidgetTester tester, Size tamano) {
+void _superficie(WidgetTester tester, Size tamano, {bool conZonaSegura = false}) {
   tester.view.physicalSize = tamano;
   tester.view.devicePixelRatio = 1;
+  // La barra de estado y la de gestos de un celular de verdad.
+  if (conZonaSegura) tester.view.padding = const FakeViewPadding(top: 24, bottom: 24);
   addTearDown(tester.view.reset);
 }
 
@@ -74,8 +76,9 @@ Future<void> abrirApp(
   ClienteCola? cola,
   ClienteAmigos? amigos,
   bool ambiente = false,
+  bool conZonaSegura = false,
 }) async {
-  _superficie(tester, tamano);
+  _superficie(tester, tamano, conZonaSegura: conZonaSegura);
   final elServidor = servidor ?? ServidorFalso();
   final elAlmacen = almacen ??
       (sinConexion
@@ -366,6 +369,13 @@ const tamanosSinDesplazar = {
   'celular de verdad': Size(360, 800),
   'celular': Size(360, 640),
 };
+
+/// Si [objetivo] se ve entero en la pantalla, sin desplazar nada.
+bool seVeEntero(WidgetTester tester, Finder objetivo) {
+  final rect = tester.getRect(objetivo);
+  final pantalla = tester.view.physicalSize / tester.view.devicePixelRatio;
+  return rect.left >= 0 && rect.top >= 0 && rect.right <= pantalla.width && rect.bottom <= pantalla.height;
+}
 
 /// Que ninguna lista vertical de la pantalla se pueda desplazar: todo se ve de una vez. (Los
 /// campos de texto de una línea tienen un desplazamiento horizontal: no cuentan.)
