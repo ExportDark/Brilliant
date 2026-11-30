@@ -253,14 +253,15 @@ class _Cuerpo extends StatelessWidget {
   }
 
   /// Si la pantalla de la sala arma su propia hoja (`HojaDePantalla`): el lobby, la preparación una vez
-  /// que ya repartí, y la partida. El resultado y los avisos de "sin sala" todavía van en una bandeja.
+  /// que ya repartí, la partida y el resultado. Los avisos de "sin sala" todavía van en una bandeja.
   static bool _conHojaPropia(SalaState state) {
     final vista = state.vista;
     return state.enSala &&
         vista != null &&
         (vista.estado == EstadoDeSala.esperando ||
             vista.estado == EstadoDeSala.preparando ||
-            vista.estado == EstadoDeSala.jugando);
+            vista.estado == EstadoDeSala.jugando ||
+            (vista.estado == EstadoDeSala.terminada && vista.resultado != null));
   }
 
   /// Sale de la sala desde la flecha de atrás: en el lobby, el invitado sale de una vez y
@@ -499,36 +500,39 @@ class _Cuerpo extends StatelessWidget {
       EstadoDeSala.terminada =>
         sala.resultado == null
             ? const _FinDeSala(fin: FinDeSala.saliste)
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  VistaResultado(
-                    sala: sala,
-                    // Solo la partida que armó la cola cuenta para la clasificación. Las salas
-                    // con código del servidor son amistosas; contra bots y en la WiFi, nada.
-                    clasificatoria: SalidaDelMultijugador.deLaCola(context, sala.codigo),
-                    amistosa: (SalidaDelMultijugador.de(context)?.esInicio ?? false) &&
-                        !SalidaDelMultijugador.deLaCola(context, sala.codigo),
-                  ),
-                  const SizedBox(height: 16),
-                  if (SalidaDelMultijugador.de(context)?.jugarOtraVez case final otraVez?) ...[
-                    PiezaPresionable(
-                      child: FilledButton(
-                        key: const ValueKey('boton-jugar-otra-vez'),
-                        onPressed: otraVez,
-                        child: const Text('Jugar otra vez'),
+            : VistaResultado(
+                sala: sala,
+                // Solo la partida que armó la cola cuenta para la clasificación. Las salas
+                // con código del servidor son amistosas; contra bots y en la WiFi, nada.
+                clasificatoria: SalidaDelMultijugador.deLaCola(context, sala.codigo),
+                amistosa: (SalidaDelMultijugador.de(context)?.esInicio ?? false) &&
+                    !SalidaDelMultijugador.deLaCola(context, sala.codigo),
+                // Los botones quedan fijos abajo, siempre a la vista.
+                pie: Row(
+                  children: [
+                    if (SalidaDelMultijugador.de(context)?.jugarOtraVez case final otraVez?) ...[
+                      Expanded(
+                        child: PiezaPresionable(
+                          child: FilledButton(
+                            key: const ValueKey('boton-jugar-otra-vez'),
+                            onPressed: otraVez,
+                            child: const Text('Jugar otra vez'),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                    ],
+                    Expanded(
+                      child: PiezaPresionable(
+                        child: FilledButton(
+                          key: const ValueKey('boton-volver'),
+                          onPressed: () => irseDelMultijugador(context),
+                          child: const Text('Salir'),
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 10),
                   ],
-                  PiezaPresionable(
-                    child: FilledButton(
-                      key: const ValueKey('boton-volver'),
-                      onPressed: () => irseDelMultijugador(context),
-                      child: const Text('Salir'),
-                    ),
-                  ),
-                ],
+                ),
               ),
     };
   }

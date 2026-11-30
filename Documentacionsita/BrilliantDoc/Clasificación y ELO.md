@@ -228,9 +228,28 @@ tu rango (`tarjeta_clasificatoria.dart`):
 - **"¡Subiste a Oro I!"** o **"Bajaste a Plata I"** si cambiaste de división;
 - **"Partida de clasificación 3 de 5"**, y con la quinta, la liga en que entraste.
 
+**Es una escena corta** (desde el 2026-11-30), que empieza cuando ya se cerró el iris del final y
+llegaron los datos (con "Quitar animaciones" se ve directo cómo quedó):
+
+- **Normal**: el "+18 LP" entra con rebote de goma y la barra de LP (con su "27 / 100") se llena o se
+  vacía de donde estaba a donde quedó; al final aparece **"154.º del servidor"** (de `GET clasificacion/yo/`;
+  si no llega, no se muestra).
+- **Subir de división**: la barra llega a 100, el emblema viejo se achica y entra el nuevo **con su
+  "¡ding!"**; la barra vuelve a empezar en la división nueva.
+- **Bajar**: la barra se vacía, el emblema tiembla y cae unos puntos, y la barra se vuelve a llenar hasta
+  donde cae (75). Sin "¡ding!".
+- **Colchón o Bronce V**: el cambio es el que se aplicó ("−5 LP", no los 12 que tocaban) y una ficha dice
+  "Colchón: no bajas de división" o "No se baja de Bronce V".
+- En **Maestro y Retador** no hay barra (los LP no tienen tope): solo el número. Las partidas de
+  clasificación no tienen barra: dicen cuántas lleva. Una partida anulada no tiene escena.
+
+El resultado entero es una hoja sin desplazar: el cartel en una fila, la escena, y el **ranking por
+páginas** (cada fila con su tablero chico de 44, al tocarla se ve en grande), con "Jugar otra vez" y
+"Salir" fijos abajo.
+
 Se pide `clasificacion/partidas/<código>/`. El servidor guarda la partida al contestar el
-pedido que la termina, así que a veces todavía no está: se reintenta dos veces, con unos
-segundos entre cada una, y si nunca aparece la tarjeta se va sin estorbar y el resultado se ve
+pedido que la termina, así que a veces todavía no está: se reintenta (4 intentos en total, con unos
+segundos entre cada uno), y si nunca aparece la tarjeta se va sin estorbar y el resultado se ve
 igual. `PantallaInicioEnLinea` recuerda el código de la sala que armó la cola
 (`SalidaDelMultijugador.codigoDeCola`): **solo esa partida** lleva la tarjeta. En una sala con
 código sale "Partida amistosa: las salas con código no cuentan para tu rango"; contra bots y en

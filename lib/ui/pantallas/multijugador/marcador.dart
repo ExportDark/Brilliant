@@ -267,7 +267,7 @@ class FilaDePuntos extends StatelessWidget {
       ),
     if (meta != null && meta > 0) ...[
       const SizedBox(height: 5),
-      _PistaDePuntos(
+      PistaDePuntos(
         key: ValueKey('pista-$nombre'),
         avance: (puntos / meta).clamp(0.0, 1.0),
         apagada: fuera,
@@ -278,11 +278,11 @@ class FilaDePuntos extends StatelessWidget {
 
 /// La pista de puntos: una barra fina de lo que lleva sobre la meta, como la pista de
 /// puntos de un tablero de juego. Se llena en tinta; la de quien se fue, apagada.
-class _PistaDePuntos extends StatelessWidget {
+class PistaDePuntos extends StatelessWidget {
   final double avance;
   final bool apagada;
 
-  const _PistaDePuntos({
+  const PistaDePuntos({
     super.key,
     required this.avance,
     required this.apagada,
@@ -450,7 +450,7 @@ class Marcador extends StatelessWidget {
 
 /// El tablero chico de [jugador], o `null` si no se sabe el mapa. Con [alTocar], se puede
 /// tocar (para verlo en grande).
-Widget? tableroChicoDe(Mapa? mapa, JugadorEnSala? jugador, {VoidCallback? alTocar}) {
+Widget? tableroChicoDe(Mapa? mapa, JugadorEnSala? jugador, {VoidCallback? alTocar, double lado = TableroChico.ladoNatural}) {
   if (mapa == null || jugador == null) return null;
   final tablero = TableroChico(
     key: ValueKey('tablero-chico-${jugador.usuario}'),
@@ -459,6 +459,7 @@ Widget? tableroChicoDe(Mapa? mapa, JugadorEnSala? jugador, {VoidCallback? alToca
     ocupadas: jugador.ocupadas.toSet(),
     ultima: jugador.ultima,
     apagado: !jugador.activo,
+    lado: lado,
   );
   if (alTocar == null) return tablero;
   return Semantics(

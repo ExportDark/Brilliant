@@ -178,7 +178,7 @@ void main() {
     expect(falsa.llamadas, isNot(contains('partida $_codigo')), reason: 'no se pide cómo le fue');
     expect(tarjeta, findsNothing);
     expect(find.byKey(const ValueKey('tarjeta-amistosa')), findsOneWidget);
-    expect(find.text('Partida amistosa'), findsOneWidget);
+    expect(find.textContaining('Partida amistosa'), findsOneWidget);
     expect(find.text('¡Ganaste!'), findsOneWidget);
   });
 

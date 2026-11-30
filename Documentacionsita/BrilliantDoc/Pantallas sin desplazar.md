@@ -120,7 +120,7 @@ página en 360×800. El **detalle de una partida** es una hoja de abajo con los 
 
 Las pantallas de la sala (lobby, preparación, espera y partida) arman cada una su hoja, con los avisos de
 la sala (`AvisosDeSala`: sin conexión, el error) como primera sección: si aparecen, la parte flexible se
-achica en vez de desbordar. El **resultado** sigue en una bandeja que se desplaza hasta que se rehaga.
+achica en vez de desbordar. El **resultado** también (ver abajo).
 
 - **Lobby**: el código en fichas con copiar (o el nombre de la sala en la WiFi) · "Jugadores (2/6)" con
   **"Invitar amigos"** a la derecha · la meta · los jugadores **en dos columnas** · línea · "Mapa" y **los
@@ -138,3 +138,11 @@ achica en vez de desbordar. El **resultado** sigue en una bandeja que se desplaz
   tablero siempre a la vista.
 - **Las pruebas de "cabe" usan las letras de la app** (`cargarLasFuentes`), no las de prueba (Ahem), que son
   cuadradas y mucho más anchas: con ellas un texto de dos líneas sale en cuatro.
+
+### Resultado (2026-11-30)
+
+El cartel en una fila (la `Insignia` de 48, que sigue siendo la primera: el iris se cierra sobre ella, y el
+título y el motivo al lado) · la **escena de LP** (o una línea si la sala es amistosa) · línea · el **ranking
+por páginas** (filas de 56 dp con el puesto, el tablero chico de 44, el nombre, la raya de la meta y los
+puntos). **Fijos abajo**: Jugar otra vez (contra bots) y Salir. Con 6 jugadores y la escena, antes sumaba unos
+1160 dp; ahora cabe en 360×800 sin desplazar nada.
