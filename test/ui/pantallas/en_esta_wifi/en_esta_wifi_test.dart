@@ -124,7 +124,7 @@ void main() {
 
     beto.motor.empezar(beto.codigo, 'beto');
     await pasarSegundos(tester, 2);
-    expect(find.text('Prepara tu tablero'), findsOneWidget);
+    expect(find.text('Toca una casilla con estrella y elige su número.'), findsOneWidget);
   });
 
   testWidgets('Si el nombre ya está en la sala, lo dice y no entra', (tester) async {

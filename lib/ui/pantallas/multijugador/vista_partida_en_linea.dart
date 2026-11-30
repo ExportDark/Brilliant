@@ -14,8 +14,9 @@ import '../../tema.dart';
 import '../../widgets/celda_widget.dart';
 import '../../widgets/dado_widget.dart';
 import '../../widgets/explicacion_de_jugada.dart';
+import '../../widgets/hoja_de_pantalla.dart';
 import '../../widgets/tablero_widget.dart';
-import 'confirmar_salida.dart';
+import 'avisos_de_sala.dart';
 import 'avisos_de_zona.dart';
 import 'tableros_de_los_demas.dart';
 import 'salida_del_multijugador.dart';
@@ -92,16 +93,6 @@ class _VistaPartidaEnLineaState extends State<VistaPartidaEnLinea>
     });
   }
 
-  Future<void> _confirmarRendirse() async {
-    final bloc = context.read<SalaBloc>();
-    // El estado que se veía al tocar: si la partida termina con el diálogo abierto, el
-    // "sí" ya no rinde a nadie.
-    final desde = _sala.estado;
-    if (await confirmarRendirse(context, clasificatoria: SalidaDelMultijugador.deLaCola(context, _sala.codigo))) {
-      bloc.add(Rendirse(desde: desde));
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
@@ -121,145 +112,158 @@ class _VistaPartidaEnLineaState extends State<VistaPartidaEnLinea>
       for (final jugador in sala.jugadores)
         if (jugador.usuario != yo.usuario) jugador,
     ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return HojaDePantalla(
+      cuerpo: [
+        const AvisosDeSala(),
         _RondaYTiempo(
           ronda: sala.ronda,
-
           misPuntos: sala.jugadores.where((j) => j.usuario == yo.usuario).firstOrNull?.puntos,
           meta: sala.meta,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         if (otros.isNotEmpty) ...[
           TablerosDeLosDemas(jugadores: otros, mapa: mapa),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
         ],
         // El aviso de zona, un popup rápido encima de la indicación: no tapa los puntos,
-        // el reloj, los tableros de los demás ni el mío.
-        Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.center,
-          children: [
-            LineaDeIndicacion(
-              indicacion: _indicacion(yo, jugada, puedeJugar),
-              explicacion: explicacion,
-              estilo: textos.bodyMedium,
-            ),
-            Positioned.fill(
-              child: OverflowBox(
-                maxHeight: double.infinity,
-                child: Center(child: PildoraDeAviso(yo: yo.usuario)),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        TableroWidget(
-          tablero: tablero,
-          // Con un ancla elegida, se puede tocar cualquier casilla vacía: las legales
-          // anotan; las demás explican por qué no. Mientras va un pedido, ninguna: así
-          // un doble toque no manda dos jugadas.
-          esTocable: (posicion) =>
-              puedeJugar &&
-              !ocupado &&
-              jugada != null &&
-              tablero.celdaEn(posicion)!.estaVacia,
-          // Se ilumina donde se puede anotar, y nada más: ni a medias.
-          iluminacionDe: (posicion) => legales.contains(posicion.notacion)
-              ? Iluminacion.posible
-              : Iluminacion.normal,
-          numeroResaltadoEn: (posicion) =>
-              jugada != null &&
-              tablero.celdaEn(posicion)?.valor == jugada.ancla,
-          marcada: explicada,
-          alTocar: (posicion) {
-            final elegida = jugada;
-            if (elegida == null) return;
-            if (legales.contains(posicion.notacion)) {
-              borrarExplicacion();
-              context.read<SalaBloc>().add(
-                JugadaEnviada(
-                  ronda: sala.ronda,
-                  dadoAncla: elegida.ancla,
-                  casilla: posicion.notacion,
+        // el reloj, los tableros de los demás ni el mío. La indicación mide siempre lo mismo
+        // (dos líneas), así el tablero no se mueve con cada mensaje.
+        SizedBox(
+          height: 42,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              Center(
+                child: LineaDeIndicacion(
+                  indicacion: _indicacion(yo, jugada, puedeJugar),
+                  explicacion: explicacion,
+                  estilo: textos.bodyMedium,
                 ),
-              );
-              return;
-            }
-            // El servidor dice que ahí no: se explica por qué con las reglas de la app.
-            final porQue = explicarJugada(
-              evaluarJugada(
-                tablero,
-                posicion,
-                ancla: elegida.ancla,
-                valor: elegida.valor,
               ),
-              valor: elegida.valor,
-            );
-            if (porQue != null) explicar(porQue, posicion);
-          },
-        ),
-        const SizedBox(height: 14),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (final (indice, valor) in dados.indexed) ...[
-              if (indice > 0) const SizedBox(width: 16),
-              // Un dado sin jugadas se ve apagado: tocarlo no hace nada. Siempre dentro
-              // del mismo Opacity, para que el dado no pierda su salto al cambiar.
-              Opacity(
-                opacity: puedeJugar && !_opciones.any((o) => o.ancla == valor)
-                    ? 0.45
-                    : 1,
-                child: DadoWidget(
-                  key: ValueKey('dado-$indice'),
-                  valor: valor,
-                  // Con cada ronda, los dados saltan; el segundo, un poquito después.
-                  tirada: sala.ronda,
-                  saltaAlAparecer: true,
-                  demora: indice == 0
-                      ? Duration.zero
-                      : Cartoon.desfaseDelSegundoDado,
-                  anclado: jugada != null && jugada.ancla == valor,
-                  alTocar: puedeJugar && _opciones.any((o) => o.ancla == valor)
-                      ? () => _elegirAncla(valor)
-                      : null,
+              Positioned.fill(
+                child: OverflowBox(
+                  maxHeight: double.infinity,
+                  child: Center(child: PildoraDeAviso(yo: yo.usuario)),
                 ),
               ),
             ],
-          ],
+          ),
         ),
-        if (yo.puedePasar && yo.activo && yo.accion == 'pendiente')
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: OutlinedButton(
-              key: const ValueKey('boton-pasar'),
-              onPressed: ocupado
-                  ? null
-                  : () => context.read<SalaBloc>().add(RondaPasada(ronda: sala.ronda)),
-              child: const Text('Pasar turno'),
+        const SizedBox(height: 8),
+        // El tablero se queda con el alto que sobra: sus fichas se achican hasta que quepa.
+        ParteFlexible(
+          minimo: _alturaMinimaDelTablero,
+          child: Center(
+            child: TableroWidget(
+              tablero: tablero,
+              cabeEnElAlto: true,
+              // Con un ancla elegida, se puede tocar cualquier casilla vacía: las legales
+              // anotan; las demás explican por qué no. Mientras va un pedido, ninguna: así
+              // un doble toque no manda dos jugadas.
+              esTocable: (posicion) =>
+                  puedeJugar &&
+                  !ocupado &&
+                  jugada != null &&
+                  tablero.celdaEn(posicion)!.estaVacia,
+              // Se ilumina donde se puede anotar, y nada más: ni a medias.
+              iluminacionDe: (posicion) => legales.contains(posicion.notacion)
+                  ? Iluminacion.posible
+                  : Iluminacion.normal,
+              numeroResaltadoEn: (posicion) =>
+                  jugada != null &&
+                  tablero.celdaEn(posicion)?.valor == jugada.ancla,
+              marcada: explicada,
+              alTocar: (posicion) {
+                final elegida = jugada;
+                if (elegida == null) return;
+                if (legales.contains(posicion.notacion)) {
+                  borrarExplicacion();
+                  context.read<SalaBloc>().add(
+                    JugadaEnviada(
+                      ronda: sala.ronda,
+                      dadoAncla: elegida.ancla,
+                      casilla: posicion.notacion,
+                    ),
+                  );
+                  return;
+                }
+                // El servidor dice que ahí no: se explica por qué con las reglas de la app.
+                final porQue = explicarJugada(
+                  evaluarJugada(
+                    tablero,
+                    posicion,
+                    ancla: elegida.ancla,
+                    valor: elegida.valor,
+                  ),
+                  valor: elegida.valor,
+                );
+                if (porQue != null) explicar(porQue, posicion);
+              },
             ),
           ),
-        const SizedBox(height: 16),
-        if (yo.activo)
-          TextButton(
-            key: const ValueKey('boton-rendirse'),
-            style: TextButton.styleFrom(foregroundColor: Paleta.peligro),
-            // Mientras va un pedido no se puede: así no se manda dos veces.
-            onPressed: ocupado ? null : _confirmarRendirse,
-            child: const Text('Rendirme'),
-          )
-        else
-          // Quien quedó fuera sale sin más (la flecha también).
-          TextButton(
-            key: const ValueKey('boton-salir-de-la-partida'),
-            onPressed: () => irseDelMultijugador(context),
-            child: const Text('Salir'),
-          ),
+        ),
+        const SizedBox(height: 8),
+        // Los dados, y "Pasar turno" al lado si hace falta (en una pantalla angosta pasa abajo).
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 16,
+          runSpacing: 8,
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final (indice, valor) in dados.indexed) ...[
+                  if (indice > 0) const SizedBox(width: 16),
+                  // Un dado sin jugadas se ve apagado: tocarlo no hace nada. Siempre dentro
+                  // del mismo Opacity, para que el dado no pierda su salto al cambiar.
+                  Opacity(
+                    opacity: puedeJugar && !_opciones.any((o) => o.ancla == valor)
+                        ? 0.45
+                        : 1,
+                    child: DadoWidget(
+                      key: ValueKey('dado-$indice'),
+                      valor: valor,
+                      // Con cada ronda, los dados saltan; el segundo, un poquito después.
+                      tirada: sala.ronda,
+                      saltaAlAparecer: true,
+                      demora: indice == 0
+                          ? Duration.zero
+                          : Cartoon.desfaseDelSegundoDado,
+                      anclado: jugada != null && jugada.ancla == valor,
+                      alTocar: puedeJugar && _opciones.any((o) => o.ancla == valor)
+                          ? () => _elegirAncla(valor)
+                          : null,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            if (yo.puedePasar && yo.activo && yo.accion == 'pendiente')
+              OutlinedButton(
+                key: const ValueKey('boton-pasar'),
+                onPressed: ocupado
+                    ? null
+                    : () => context.read<SalaBloc>().add(RondaPasada(ronda: sala.ronda)),
+                child: const Text('Pasar turno'),
+              ),
+          ],
+        ),
       ],
+      // "Rendirme" está en la barra de arriba. Quien quedó fuera sale sin más (la flecha también).
+      pie: yo.activo
+          ? null
+          : TextButton(
+              key: const ValueKey('boton-salir-de-la-partida'),
+              onPressed: () => irseDelMultijugador(context),
+              child: const Text('Salir'),
+            ),
     );
   }
+
+  /// Lo menos que mide el tablero: fichas de 24 dp (si no cabe, la hoja se desliza por dentro).
+  static const _alturaMinimaDelTablero = 7 * (24.0 + TableroWidget.separacion) + 2 * TableroWidget.relleno + 5;
 
   String _indicacion(MiVista yo, JugadaLegal? jugada, bool puedeJugar) {
     if (!yo.activo) return textoDeFuera(yo);
@@ -269,7 +273,7 @@ class _VistaPartidaEnLineaState extends State<VistaPartidaEnLinea>
     }
     if (!puedeJugar) return 'Esperando…';
     if (jugada == null) {
-      return 'Toca un dado: es el ancla, el número que se busca en tu tablero.';
+      return 'Toca un dado: es el ancla.';
     }
     return 'Anota el ${jugada.valor} en una casilla iluminada.';
   }

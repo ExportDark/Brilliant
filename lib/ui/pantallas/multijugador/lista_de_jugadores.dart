@@ -19,6 +19,9 @@ class ListaDeJugadores extends StatelessWidget {
   /// Si se marca al anfitrión. En una partida que armó la cola nadie lo es.
   final bool conAnfitrion;
 
+  /// En cuántas columnas se reparten (2 para que quepan más en poco alto).
+  final int columnas;
+
   const ListaDeJugadores({
     super.key,
     required this.jugadores,
@@ -26,16 +29,38 @@ class ListaDeJugadores extends StatelessWidget {
     this.conPuntos = false,
     this.conListo = false,
     this.conAnfitrion = true,
+    this.columnas = 1,
   });
 
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
 
+    if (columnas > 1) {
+      return LayoutBuilder(
+        builder: (context, restricciones) {
+          const separacion = 12.0;
+          final ancho = (restricciones.maxWidth - separacion * (columnas - 1)) / columnas;
+          return Wrap(
+            spacing: separacion,
+            children: [
+              for (final jugador in jugadores)
+                SizedBox(width: ancho, child: _fila(textos, jugador)),
+            ],
+          );
+        },
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final jugador in jugadores)
+        for (final jugador in jugadores) _fila(textos, jugador),
+      ],
+    );
+  }
+
+  Widget _fila(TextTheme textos, JugadorEnSala jugador) {
+    return
           Padding(
             key: ValueKey('jugador-${jugador.usuario}'),
             padding: const EdgeInsets.symmetric(vertical: 4),
@@ -54,7 +79,8 @@ class ListaDeJugadores extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
+                  child: _conUnaLinea(
+                    Text(
                     _nombre(jugador),
                     style: textos.bodyLarge?.copyWith(
                       color: jugador.activo ? Paleta.tinta : Paleta.tintaSuave,
@@ -62,6 +88,7 @@ class ListaDeJugadores extends StatelessWidget {
                           ? null
                           : TextDecoration.lineThrough,
                     ),
+                  ),
                   ),
                 ),
                 if (conPuntos)
@@ -87,10 +114,13 @@ class ListaDeJugadores extends StatelessWidget {
                 ],
               ],
             ),
-          ),
-      ],
-    );
+          );
   }
+
+  /// Con varias columnas, el nombre se achica en vez de partirse en dos líneas ("ana (tú, anfitrión)").
+  Widget _conUnaLinea(Widget nombre) => columnas > 1
+      ? FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: nombre)
+      : nombre;
 
   String _nombre(JugadorEnSala jugador) {
     final etiquetas = [

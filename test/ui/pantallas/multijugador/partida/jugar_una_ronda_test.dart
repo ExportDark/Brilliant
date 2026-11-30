@@ -37,7 +37,7 @@ void main() {
   testWidgets('Sin elegir dado ancla, nada está iluminado y se pide elegir uno', (tester) async {
     await _enPartida(tester);
 
-    expect(find.text('Toca un dado: es el ancla, el número que se busca en tu tablero.'), findsOneWidget);
+    expect(find.text('Toca un dado: es el ancla.'), findsOneWidget);
     expect(celdasDibujadasDonde(tester, (c) => c.iluminacion == Iluminacion.posible), isEmpty);
   });
 
@@ -179,7 +179,7 @@ void main() {
     await pasarSegundos(tester, 1);
 
     expect(rondaYTiempo(tester), 'Ronda 2 · 60 s');
-    expect(find.text('Toca un dado: es el ancla, el número que se busca en tu tablero.'), findsOneWidget);
+    expect(find.text('Toca un dado: es el ancla.'), findsOneWidget);
     expect(celdasDibujadasDonde(tester, (c) => c.iluminacion == Iluminacion.posible), isEmpty);
   });
 }

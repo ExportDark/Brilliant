@@ -92,9 +92,13 @@ regresiva (o, sin reloj, el nombre del mapa), y su flecha de atrás sale de la s
 preguntando antes.
 De arriba abajo:
 
-- **"Prepara tu tablero"** y una indicación corta: "Toca una casilla con estrella y elige
-  su número." y, en otra línea y en color de acento, cuántos faltan ("Faltan 3", "Falta
-  1"). Con todo repartido dice "¡Listo! Toca Inicio para empezar."
+- **Todo en una hoja que no se desplaza** (2026-11-30, ver [[Pantallas sin desplazar]]), sin el
+  título "Prepara tu tablero" (la barra de arriba ya dice dónde estás): una indicación corta, "Toca
+  una casilla con estrella y elige su número.", y a su derecha una ficha con cuántos faltan
+  ("Faltan 3", "Falta 1"). Con todo repartido dice "¡Listo! Toca Inicio para empezar." El tablero
+  **se queda con el alto que sobra** (sus fichas se achican hasta caber, nunca menos de 24 dp), y
+  debajo los 6 números, **Aleatorio, Quitar y Reiniciar en una sola fila** (el ícono arriba y el
+  nombre abajo) y **"Inicio" fijo abajo**, siempre a la vista.
 - **La regla de la casilla elegida**, si su zona no acepta los 6 números: "Esta zona
   naranja solo acepta del 4 al 6." (desde el 2026-11-21). Antes los números se apagaban
   sin decir por qué. Sale de la regla (`admite`), no de una lista: hoy solo pasa con E1 y

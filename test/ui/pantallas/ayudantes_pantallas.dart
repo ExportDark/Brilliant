@@ -4,6 +4,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:brilliant/clasificacion/cliente_clasificacion.dart';
 import 'package:brilliant/cuenta/buscador_de_servidores.dart';
@@ -277,8 +278,9 @@ Future<void> abrirMultijugador(
   WidgetTester tester,
   SalasFalsas salas, {
   Size tamano = const Size(1000, 1400),
+  bool conZonaSegura = false,
 }) async {
-  await abrirApp(tester, salas: salas, tamano: tamano);
+  await abrirApp(tester, salas: salas, tamano: tamano, conZonaSegura: conZonaSegura);
   // Las salas con código están en la pestaña "Sala".
   await irALaSala(tester);
 }
@@ -393,4 +395,22 @@ Future<void> irALaPaginaCon(WidgetTester tester, Finder objetivo, String clave) 
     if (siguiente.evaluate().isEmpty) break;
     await tocar(tester, siguiente);
   }
+}
+
+/// Carga las letras de la app (Archivo y Archivo Black) en vez de la "Ahem" de las pruebas, que
+/// pone todas las letras cuadradas y mucho más anchas: con ella, un texto que en un celular cabe
+/// en dos líneas sale en cuatro. Para las pruebas de "cabe sin desplazar", que dependen de cuánto
+/// miden los textos de verdad. Se llama en `setUpAll`.
+Future<void> cargarLasFuentes() async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  Future<void> cargar(String familia, List<String> archivos) async {
+    final cargador = FontLoader(familia);
+    for (final archivo in archivos) {
+      cargador.addFont(rootBundle.load('assets/fuentes/$archivo'));
+    }
+    await cargador.load();
+  }
+
+  await cargar('Archivo', ['Archivo-400.ttf', 'Archivo-600.ttf', 'Archivo-700.ttf', 'Archivo-800.ttf']);
+  await cargar('ArchivoBlack', ['ArchivoBlack-Regular.ttf']);
 }

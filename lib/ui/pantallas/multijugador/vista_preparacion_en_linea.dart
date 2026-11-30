@@ -6,7 +6,9 @@ import '../../../multijugador/modelos.dart';
 import '../../../multijugador/sala_bloc.dart';
 import '../../../multijugador/sala_event.dart';
 import '../../../multijugador/sala_state.dart';
+import '../../widgets/hoja_de_pantalla.dart';
 import '../pantalla_preparacion.dart';
+import 'avisos_de_sala.dart';
 import 'lista_de_jugadores.dart';
 import 'salida_del_multijugador.dart';
 import 'textos_multijugador.dart';
@@ -26,6 +28,7 @@ class PreparacionEnLinea extends StatelessWidget {
 
     return PantallaPreparacion(
       enviando: enviando,
+      avisos: const AvisosDeSala(),
       mapa: mapa,
       // Corto, para que quepa en la barra de arriba con la flecha y las reglas: la cuenta
       // regresiva, o sin reloj (contra bots) el nombre del mapa. Solo el título escucha
@@ -58,9 +61,9 @@ class VistaPreparacionEnLinea extends StatelessWidget {
     final segundos = context.select((SalaBloc bloc) => bloc.state.segundosQueQuedan?.ceil());
     final cuenta = segundos == null ? '' : ' ($segundos s)';
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return HojaDePantalla(
+      cuerpo: [
+        const AvisosDeSala(),
         Text(
           sala.yo.activo
               ? 'Listo. Esperando a los demás$cuenta.'
@@ -76,16 +79,15 @@ class VistaPreparacionEnLinea extends StatelessWidget {
           conListo: true,
           conAnfitrion: !SalidaDelMultijugador.deLaCola(context, sala.codigo),
         ),
-        // Quien quedó fuera sale sin más (la flecha también).
-        if (!sala.yo.activo) ...[
-          const SizedBox(height: 12),
-          TextButton(
-            key: const ValueKey('boton-salir-de-la-partida'),
-            onPressed: () => irseDelMultijugador(context),
-            child: const Text('Salir'),
-          ),
-        ],
       ],
+      // Quien quedó fuera sale sin más (la flecha también).
+      pie: sala.yo.activo
+          ? null
+          : TextButton(
+              key: const ValueKey('boton-salir-de-la-partida'),
+              onPressed: () => irseDelMultijugador(context),
+              child: const Text('Salir'),
+            ),
     );
   }
 }

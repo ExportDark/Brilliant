@@ -17,7 +17,9 @@ import 'salida_del_multijugador.dart';
 import 'textos_multijugador.dart';
 import '../../widgets/ficha_de_letra.dart';
 import '../inicio/hoja_de_invitar.dart';
+import '../../widgets/hoja_de_pantalla.dart';
 import '../../widgets/piezas.dart';
+import 'avisos_de_sala.dart';
 
 /// El lobby: el código para invitar, quiénes ya entraron, el mapa y "Empezar" (solo el
 /// anfitrión, con 2 o más jugadores).
@@ -49,18 +51,20 @@ class VistaLobby extends StatelessWidget {
 
         final enLaWifi = SalidaDelMultijugador.de(context)?.enLaWifi ?? false;
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+        final activos = sala.jugadores.where((j) => j.activo).length;
+
+        return HojaDePantalla(
+          cuerpo: [
+            const AvisosDeSala(),
             // En la WiFi no se dicta un código: los demás ven la sala en su lista.
             if (enLaWifi) ...[
               Text(
                 'Sala de ${sala.anfitrion}',
                 key: const ValueKey('nombre-de-la-sala'),
                 textAlign: TextAlign.center,
-                style: textos.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+                style: textos.titleLarge,
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
               Text(
                 sala.soyElAnfitrion
                     ? 'Los demás la encuentran en "En esta WiFi". Deja la app abierta '
@@ -68,79 +72,83 @@ class VistaLobby extends StatelessWidget {
                     : 'Pueden entrar hasta 6.',
                 key: const ValueKey('como-se-encuentra'),
                 textAlign: TextAlign.center,
-                style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
+                style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
               ),
             ] else ...[
-            Text(
-              'Código de la sala',
-              textAlign: TextAlign.center,
-              style: textos.titleMedium?.copyWith(color: Paleta.tintaSuave),
-            ),
-            const SizedBox(height: 4),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // Cada letra en su ficha, como las letras de un juego de mesa: así se
-                // dicta de a una sin perderse.
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Semantics(
-                      label: 'Código de la sala: ${sala.codigo.split('').join(' ')}',
-                      child: ExcludeSemantics(
-                        child: Row(
-                          key: const ValueKey('codigo-de-sala'),
-                          mainAxisSize: MainAxisSize.min,
-                          spacing: 6,
-                          children: [
-                            for (final letra in sala.codigo.split(''))
-                              FichaDeLetra(letra),
-                          ],
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // Cada letra en su ficha, como las letras de un juego de mesa: así se
+                  // dicta de a una sin perderse.
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Semantics(
+                        label: 'Código de la sala: ${sala.codigo.split('').join(' ')}',
+                        child: ExcludeSemantics(
+                          child: Row(
+                            key: const ValueKey('codigo-de-sala'),
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: 6,
+                            children: [
+                              for (final letra in sala.codigo.split(''))
+                                FichaDeLetra(letra),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                _BotonDeCopiar(codigo: sala.codigo),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Text(
-              'Dicta este código a quien quieras invitar. Pueden entrar hasta 6.',
-              textAlign: TextAlign.center,
-              style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
-            ),
+                  _BotonDeCopiar(codigo: sala.codigo),
+                ],
+              ),
+              Text(
+                'Dicta este código a quien quieras invitar.',
+                textAlign: TextAlign.center,
+                style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
+              ),
             ],
-            const SizedBox(height: 24),
-            Text(
-              'Jugadores (${sala.jugadores.where((j) => j.activo).length}/6)',
-              style: textos.titleMedium,
+            const LineaDeTinta(),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Jugadores ($activos/6)',
+                    style: textos.titleMedium,
+                  ),
+                ),
+                // En el inicio en línea, los amigos se invitan desde aquí.
+                if (SalidaDelMultijugador.de(context)?.esInicio ?? false)
+                  TextButton.icon(
+                    key: const ValueKey('boton-invitar-amigos'),
+                    onPressed: () => mostrarHojaDeInvitar(context, sala.codigo),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(0, 36),
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    icon: const Icon(Icons.person_add_alt_1_rounded, size: 20),
+                    label: const Text('Invitar amigos'),
+                  ),
+              ],
             ),
             if (sala.meta case final meta?)
               Text(
                 '${ganaQuienLlegaA(meta)} Con más jugadores, la meta baja.',
                 key: const ValueKey('meta-de-la-sala'),
-                style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
+                style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
               ),
-            const SizedBox(height: 6),
-            ListaDeJugadores(jugadores: sala.jugadores, yo: sala.yo.usuario),
-            // En el inicio en línea, los amigos se invitan desde aquí.
-            if (SalidaDelMultijugador.de(context)?.esInicio ?? false) ...[
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                key: const ValueKey('boton-invitar-amigos'),
-                onPressed: () => mostrarHojaDeInvitar(context, sala.codigo),
-                icon: const Icon(Icons.person_add_alt_1_rounded),
-                label: const Text('Invitar amigos'),
-              ),
-            ],
-            const SizedBox(height: 20),
+            const SizedBox(height: 4),
+            ListaDeJugadores(jugadores: sala.jugadores, yo: sala.yo.usuario, columnas: 2),
+            const LineaDeTinta(),
             Text('Mapa', style: textos.titleMedium),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             if (sala.soyElAnfitrion)
-              TarjetaDeMapa.rejilla(
+              // Los cuatro, en una fila.
+              TarjetaDeMapa.fila(
                 tarjeta: (mapa) => TarjetaDeMapa(
                   mapa: mapa,
+                  compacta: true,
                   seleccionada: sala.nivel == mapa.nivel,
                   // El que ya está elegido no manda nada.
                   alElegir: libre && sala.nivel != mapa.nivel
@@ -148,60 +156,67 @@ class VistaLobby extends StatelessWidget {
                       : null,
                 ),
               )
-            else ...[
-              Text(
-                'Lo elige el anfitrión.',
-                key: const ValueKey('mapa-elegido'),
-                style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
-              ),
-              const SizedBox(height: 8),
-              Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 220),
-                  child: TarjetaDeMapa(
-                    mapa: mapas.firstWhere((m) => m.nivel == sala.nivel),
-                    seleccionada: true,
-                  ),
-                ),
-              ),
-            ],
-            const SizedBox(height: 24),
-            if (sala.soyElAnfitrion) ...[
-              PiezaPresionable(child: FilledButton(
-                key: const ValueKey('boton-empezar'),
-                onPressed: libre && suficientes
-                    ? () => bloc.add(const PartidaEmpezada())
-                    : null,
-                child: const Text('Empezar'),
-              )),
-              if (!suficientes)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(
-                    'Hacen falta al menos $minimo jugadores.',
-                    key: const ValueKey('faltan-jugadores'),
-                    textAlign: TextAlign.center,
-                    style: textos.bodyMedium?.copyWith(
-                      color: Paleta.tintaSuave,
+            else
+              Row(
+                children: [
+                  SizedBox(
+                    width: 100,
+                    child: TarjetaDeMapa(
+                      mapa: mapas.firstWhere((m) => m.nivel == sala.nivel),
+                      seleccionada: true,
+                      compacta: true,
                     ),
                   ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Lo elige el anfitrión.',
+                      key: const ValueKey('mapa-elegido'),
+                      style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
+                    ),
+                  ),
+                ],
+              ),
+            if (sala.soyElAnfitrion && !suficientes)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  'Hacen falta al menos $minimo jugadores.',
+                  key: const ValueKey('faltan-jugadores'),
+                  textAlign: TextAlign.center,
+                  style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
                 ),
-            ] else
-              Text(
-                'Esperando a que el anfitrión empiece…',
-                key: const ValueKey('esperando-al-anfitrion'),
-                textAlign: TextAlign.center,
-                style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
               ),
-            const SizedBox(height: 8),
-            TextButton(
-              key: const ValueKey('boton-salir'),
-              onPressed: libre ? () => _salir(context, sala) : null,
-              child: Text(
-                sala.soyElAnfitrion ? 'Cerrar la sala' : 'Salir de la sala',
-              ),
-            ),
           ],
+          // Siempre a la vista, abajo: empezar (o esperar) y salir.
+          pie: Row(
+            children: [
+              Expanded(
+                child: sala.soyElAnfitrion
+                    ? PiezaPresionable(
+                        child: FilledButton(
+                          key: const ValueKey('boton-empezar'),
+                          onPressed: libre && suficientes ? () => bloc.add(const PartidaEmpezada()) : null,
+                          child: const Text('Empezar'),
+                        ),
+                      )
+                    : Text(
+                        'Esperando a que el anfitrión empiece…',
+                        key: const ValueKey('esperando-al-anfitrion'),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
+                      ),
+              ),
+              const SizedBox(width: 8),
+              TextButton(
+                key: const ValueKey('boton-salir'),
+                onPressed: libre ? () => _salir(context, sala) : null,
+                child: Text(sala.soyElAnfitrion ? 'Cerrar la sala' : 'Salir de la sala'),
+              ),
+            ],
+          ),
         );
       },
     );

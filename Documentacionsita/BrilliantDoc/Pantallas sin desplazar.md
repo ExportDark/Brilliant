@@ -115,3 +115,26 @@ Cabecera horizontal (el emblema de 72 y al lado el nombre, el rango, la barra de
 cifras · una línea con la temporada y la mejor liga · línea · las fichas Partidas/Temporadas · **la lista
 por páginas**. Con 20 partidas, antes sumaba unos 800 dp de más y se desplazaba; ahora son unas 6 filas por
 página en 360×800. El **detalle de una partida** es una hoja de abajo con los jugadores por páginas.
+
+### Lobby, preparación y partida (2026-11-30)
+
+Las pantallas de la sala (lobby, preparación, espera y partida) arman cada una su hoja, con los avisos de
+la sala (`AvisosDeSala`: sin conexión, el error) como primera sección: si aparecen, la parte flexible se
+achica en vez de desbordar. El **resultado** sigue en una bandeja que se desplaza hasta que se rehaga.
+
+- **Lobby**: el código en fichas con copiar (o el nombre de la sala en la WiFi) · "Jugadores (2/6)" con
+  **"Invitar amigos"** a la derecha · la meta · los jugadores **en dos columnas** · línea · "Mapa" y **los
+  cuatro mapas en una sola fila** (compactos; el invitado ve el elegido y "Lo elige el anfitrión") · el
+  aviso "Hacen falta al menos 2 jugadores". **Abajo, fijos**: Empezar y Cerrar la sala (o la espera y
+  Salir de la sala). Antes el anfitrión sumaba unos 970 dp.
+- **Partida**: la ronda y el reloj · los tableros chicos de los demás · una indicación de **dos líneas fijas**
+  (así el tablero no se mueve con cada mensaje; el texto largo "Toca un dado: es el ancla, el número que
+  se busca…" quedó en "Toca un dado: es el ancla.") · **mi tablero, que se queda con el alto que sobra** ·
+  los dados, y "Pasar turno" al lado (debajo si no entra). **"Rendirme" pasó a la barra de arriba.**
+- **`TableroWidget(cabeEnElAlto: true)`** achica las fichas para caber también en el alto (solo la partida y
+  la preparación lo piden: el juego sin conexión y las tarjetas siguen igual).
+- A **360×800 todo cabe sin desplazar**; a 360×640 (con las dos barras del sistema) el lobby y la partida
+  llevan un poco más de lo que entra y se deslizan por dentro de la hoja, con los botones, los dados y mi
+  tablero siempre a la vista.
+- **Las pruebas de "cabe" usan las letras de la app** (`cargarLasFuentes`), no las de prueba (Ahem), que son
+  cuadradas y mucho más anchas: con ellas un texto de dos líneas sale en cuatro.

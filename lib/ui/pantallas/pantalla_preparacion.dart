@@ -9,6 +9,7 @@ import '../../modelo/posicion.dart';
 import '../../modelo/tablero.dart';
 import '../tema.dart';
 import '../widgets/explicacion_de_jugada.dart';
+import '../widgets/hoja_de_pantalla.dart';
 import '../widgets/hoja_de_reglas.dart';
 import '../widgets/tablero_widget.dart';
 import '../widgets/piezas.dart';
@@ -36,6 +37,9 @@ class PantallaPreparacion extends StatelessWidget {
   /// toque no lo manda dos veces.
   final bool enviando;
 
+  /// Los avisos de la sala (se perdió la conexión, un error), arriba de la hoja.
+  final Widget? avisos;
+
   const PantallaPreparacion({
     super.key,
     this.mapa = nivel1,
@@ -43,6 +47,7 @@ class PantallaPreparacion extends StatelessWidget {
     this.titulo,
     this.meta,
     this.enviando = false,
+    this.avisos,
   });
 
   @override
@@ -60,6 +65,7 @@ class PantallaPreparacion extends StatelessWidget {
         titulo: titulo,
         meta: meta,
         enviando: enviando,
+        avisos: avisos,
       ),
     );
   }
@@ -71,6 +77,7 @@ class _VistaPreparacion extends StatefulWidget {
   final Widget? titulo;
   final int? meta;
   final bool enviando;
+  final Widget? avisos;
 
   const _VistaPreparacion({
     required this.mapa,
@@ -78,6 +85,7 @@ class _VistaPreparacion extends StatefulWidget {
     required this.titulo,
     required this.meta,
     required this.enviando,
+    required this.avisos,
   });
 
   @override
@@ -86,6 +94,9 @@ class _VistaPreparacion extends StatefulWidget {
 
 class _VistaPreparacionState extends State<_VistaPreparacion> {
   late final _tableroBase = Tablero.desdeMapa(widget.mapa);
+
+  /// Lo menos que mide el tablero: fichas de 24 dp (si no cabe, la hoja se desliza por dentro).
+  static const _alturaMinimaDelTablero = 7 * (24.0 + TableroWidget.separacion) + 2 * TableroWidget.relleno + 5;
 
   /// La casilla donde va a caer el próximo número. Es estado de la pantalla,
   /// no del reparto: el bloc no necesita saber qué casilla se está mirando.
@@ -205,135 +216,115 @@ class _VistaPreparacionState extends State<_VistaPreparacion> {
               BotonDeReglas(mapa: widget.mapa, meta: widget.meta),
             ],
           ),
-          body: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
-              child: Center(
-                child: Bandeja(
-                  anchoMaximo: 480,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Prepara tu tablero',
-                        style: textos.headlineSmall?.copyWith(
-                          color: Paleta.tinta,
-                          fontWeight: FontWeight.w700,
-                        ),
+          body: HojaDePantalla(
+            cuerpo: [
+              ?widget.avisos,
+              // La indicación y cuántos faltan, en una fila. Sin título: la barra de arriba ya dice
+              // dónde se está.
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      _indicacion(state),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
+                    ),
+                  ),
+                  if (_cuantosFaltan(state) case final cuantos?) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                      decoration: decoracionDePieza(color: Paleta.aviso, radio: 12, alto: 0, borde: 2),
+                      child: Text(
+                        cuantos,
+                        style: textos.bodyMedium?.copyWith(color: Paleta.tinta, fontWeight: FontWeight.w800),
                       ),
-                      const SizedBox(height: 6),
-                      Text(
-                        _indicacion(state),
-                        textAlign: TextAlign.center,
-                        style: textos.bodyLarge?.copyWith(
-                          color: Paleta.tintaSuave,
-                        ),
-                      ),
-                      if (_reglaDeLaSeleccionada() case final regla?) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          regla,
-                          key: const ValueKey('regla-de-la-casilla'),
-                          textAlign: TextAlign.center,
-                          style: textos.bodyMedium?.copyWith(
-                            color: Paleta.tinta,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                      if (_cuantosFaltan(state) case final cuantos?) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          cuantos,
-                          style: textos.bodyMedium?.copyWith(
-                            color: Paleta.acento,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 16),
-                      TableroWidget(
-                        tablero: _tableroBase.conValores(state.valores),
-                        seleccionada: seleccionada,
-                        esTocable: state.casillas.contains,
-                        alTocar: _seleccionar,
-                      ),
-                      const SizedBox(height: 20),
-                      // Los 6 números siempre en una fila: en un celular angosto
-                      // las fichas se achican para caber.
-                      LayoutBuilder(
-                        builder: (context, restricciones) {
-                          const separacion = 10.0;
-                          final queCabe =
-                              (restricciones.maxWidth - separacion * 5) /
-                              valoresPosibles.length;
-                          final tamano = queCabe < 52
-                              ? queCabe.floorToDouble()
-                              : 52.0;
-
-                          return Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            spacing: separacion,
-                            children: [
-                              for (final valor in valoresPosibles)
-                                _FichaDeNumero(
-                                  valor: valor,
-                                  tamano: tamano,
-                                  alElegir: _puedeElegir(state, valor)
-                                      ? () => _asignar(state, valor)
-                                      : null,
-                                ),
-                            ],
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 12),
-                      Wrap(
-                        alignment: WrapAlignment.center,
-                        children: [
-                          _Accion(
-                            icono: Icons.casino_outlined,
-                            texto: 'Aleatorio',
-                            alTocar: () => _bloc.add(const RepartoAleatorio()),
-                          ),
-                          _Accion(
-                            icono: Icons.backspace_outlined,
-                            texto: 'Quitar',
-                            alTocar:
-                                seleccionada != null &&
-                                    state.valorDe(seleccionada) != null
-                                ? _quitar
-                                : null,
-                          ),
-                          _Accion(
-                            icono: Icons.refresh_rounded,
-                            texto: 'Reiniciar',
-                            alTocar: state.valores.isNotEmpty
-                                ? () => _reiniciar(state)
-                                : null,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      PiezaPresionable(
-                        child: FilledButton(
-                          // Sin todas las casillas llenas no se puede empezar. El bloc
-                          // tampoco confirmaría, pero así el jugador lo ve de entrada.
-                          onPressed: state.completa && !widget.enviando
-                              ? () => _bloc.add(const PreparacionConfirmada())
-                              : null,
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size(220, 56),
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [Text('Inicio')],
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
+                  ],
+                ],
+              ),
+              if (_reglaDeLaSeleccionada() case final regla?) ...[
+                const SizedBox(height: 2),
+                Text(
+                  regla,
+                  key: const ValueKey('regla-de-la-casilla'),
+                  style: textos.bodySmall?.copyWith(color: Paleta.tinta, fontWeight: FontWeight.w600),
+                ),
+              ],
+              const SizedBox(height: 8),
+              // El tablero se queda con el alto que sobra.
+              ParteFlexible(
+                minimo: _alturaMinimaDelTablero,
+                child: Center(
+                  child: TableroWidget(
+                    tablero: _tableroBase.conValores(state.valores),
+                    seleccionada: seleccionada,
+                    esTocable: state.casillas.contains,
+                    alTocar: _seleccionar,
+                    cabeEnElAlto: true,
                   ),
                 ),
+              ),
+              const SizedBox(height: 10),
+              // Los 6 números siempre en una fila: en un celular angosto las fichas se achican.
+              LayoutBuilder(
+                builder: (context, restricciones) {
+                  const separacion = 10.0;
+                  final queCabe = (restricciones.maxWidth - separacion * 5) / valoresPosibles.length;
+                  final tamano = queCabe < 52 ? queCabe.floorToDouble() : 52.0;
+
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    spacing: separacion,
+                    children: [
+                      for (final valor in valoresPosibles)
+                        _FichaDeNumero(
+                          valor: valor,
+                          tamano: tamano,
+                          alElegir: _puedeElegir(state, valor) ? () => _asignar(state, valor) : null,
+                        ),
+                    ],
+                  );
+                },
+              ),
+              const SizedBox(height: 4),
+              // Las tres acciones, en una sola fila.
+              Row(
+                children: [
+                  Expanded(
+                    child: _Accion(
+                      icono: Icons.casino_outlined,
+                      texto: 'Aleatorio',
+                      alTocar: () => _bloc.add(const RepartoAleatorio()),
+                    ),
+                  ),
+                  Expanded(
+                    child: _Accion(
+                      icono: Icons.backspace_outlined,
+                      texto: 'Quitar',
+                      alTocar: seleccionada != null && state.valorDe(seleccionada) != null ? _quitar : null,
+                    ),
+                  ),
+                  Expanded(
+                    child: _Accion(
+                      icono: Icons.refresh_rounded,
+                      texto: 'Reiniciar',
+                      alTocar: state.valores.isNotEmpty ? () => _reiniciar(state) : null,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            // "Inicio", siempre a la vista, abajo.
+            pie: PiezaPresionable(
+              child: FilledButton(
+                // Sin todas las casillas llenas no se puede empezar. El bloc
+                // tampoco confirmaría, pero así el jugador lo ve de entrada.
+                onPressed: state.completa && !widget.enviando
+                    ? () => _bloc.add(const PreparacionConfirmada())
+                    : null,
+                child: const Text('Inicio'),
               ),
             ),
           ),
@@ -405,12 +396,16 @@ class _Accion extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextButton(
       onPressed: alTocar,
-      child: Row(
+      style: TextButton.styleFrom(
+        minimumSize: const Size(0, 48),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+      ),
+      // El ícono arriba y el nombre abajo: así las tres caben en una fila aunque la pantalla sea angosta.
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icono, size: 20),
-          const SizedBox(width: 6),
-          Text(texto),
+          Text(texto, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13)),
         ],
       ),
     );

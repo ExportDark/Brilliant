@@ -26,6 +26,7 @@ import '../inicio/pestanas_del_inicio.dart';
 import '../clasificacion/pantalla_clasificacion.dart';
 import '../clasificacion/pantalla_ligas.dart';
 import 'avisos_de_zona.dart';
+import 'rendirse.dart';
 import 'hoja_como_va.dart';
 import 'confirmar_salida.dart';
 import 'salida_del_multijugador.dart';
@@ -251,6 +252,17 @@ class _Cuerpo extends StatelessWidget {
         vista.yo.activo;
   }
 
+  /// Si la pantalla de la sala arma su propia hoja (`HojaDePantalla`): el lobby, la preparación una vez
+  /// que ya repartí, y la partida. El resultado y los avisos de "sin sala" todavía van en una bandeja.
+  static bool _conHojaPropia(SalaState state) {
+    final vista = state.vista;
+    return state.enSala &&
+        vista != null &&
+        (vista.estado == EstadoDeSala.esperando ||
+            vista.estado == EstadoDeSala.preparando ||
+            vista.estado == EstadoDeSala.jugando);
+  }
+
   /// Sale de la sala desde la flecha de atrás: en el lobby, el invitado sale de una vez y
   /// el anfitrión confirma (cierra la sala para todos); en el reparto o la partida, se
   /// pregunta si rendirse. Cada pedido lleva el estado que se estaba viendo.
@@ -299,40 +311,10 @@ class _Cuerpo extends StatelessWidget {
             }
           },
           child: _repartiendo(state)
-              ? Stack(
+              // El reparto de mis números: su pantalla ya lleva los avisos de la sala arriba.
+              ? KeyedSubtree(
                   key: const ValueKey('preparacion-en-linea'),
-                  children: [
-                    PreparacionEnLinea(sala: state.vista!),
-                    Positioned(
-                      left: 16,
-                      right: 16,
-                      bottom: 16,
-                      child: SafeArea(
-                        child: Material(
-                          type: MaterialType.transparency,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (state.conexion != Conexion.conectada)
-                                RecuadroDeAviso(
-                                  state.conexion == Conexion.reconectando
-                                      ? 'Reconectando con el servidor…'
-                                      : 'Se perdió la conexión.',
-                                  key: const ValueKey('aviso-de-conexion'),
-                                  icono: Icons.wifi_off_rounded,
-                                ),
-                              if (state.error != null)
-                                RecuadroDeAviso(
-                                  state.error!,
-                                  key: const ValueKey('error-de-sala'),
-                                  icono: Icons.error_outline_rounded,
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                  child: PreparacionEnLinea(sala: state.vista!),
                 )
               // Los momentos clave, con el iris, sobre toda la pantalla (también la
               // barra de arriba): se abre al empezar la partida (aunque llegue de golpe,
@@ -372,6 +354,10 @@ class _Cuerpo extends StatelessWidget {
                             BotonComoVa(
                               terminada: state.vista!.estado == EstadoDeSala.terminada,
                             ),
+                          // En la partida, "Rendirme" (antes estaba abajo, siempre fuera de la vista).
+                          if (state.enSala &&
+                              state.vista!.estado == EstadoDeSala.jugando)
+                            const BotonDeRendirse(),
                           // En la partida, las reglas del mapa que se está jugando.
                           if (state.enSala &&
                               state.vista!.estado == EstadoDeSala.jugando)
@@ -390,6 +376,10 @@ class _Cuerpo extends StatelessWidget {
                       // Los avisos de zona van encima, sin mover nada.
                       body: _enElInicio(context, state)
                           ? _CuerpoDelInicio(state: state)
+                          : _conHojaPropia(state)
+                          // El lobby, el reparto que ya mandé y la partida arman su propia hoja,
+                          // que no se desplaza (con los avisos de la sala arriba).
+                          ? AvisosDeZona(child: _contenido(context, state))
                           : AvisosDeZona(
                         child: SafeArea(
                         child: SingleChildScrollView(

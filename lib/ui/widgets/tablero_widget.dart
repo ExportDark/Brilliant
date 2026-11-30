@@ -37,6 +37,10 @@ class TableroWidget extends StatefulWidget {
   final Posicion? marcada;
   final double tamanoMaximoCelda;
 
+  /// Si, además del ancho, se achica para caber en el alto que le toca (la partida y la preparación,
+  /// donde el tablero se queda con el alto que sobra). Sin esto solo cuenta el ancho.
+  final bool cabeEnElAlto;
+
   const TableroWidget({
     super.key,
     required this.tablero,
@@ -47,6 +51,7 @@ class TableroWidget extends StatefulWidget {
     this.numeroResaltadoEn,
     this.marcada,
     this.tamanoMaximoCelda = 48,
+    this.cabeEnElAlto = false,
   });
 
   /// El espacio entre ficha y ficha.
@@ -135,15 +140,23 @@ class _TableroWidgetState extends State<TableroWidget>
   /// El tamaño de ficha que cabe en [anchoDisponible], sin pasar del máximo:
   /// el tablero ocupa 7 fichas, sus separaciones y el relleno de la base. Se
   /// redondea hacia abajo para que no sobre ni medio píxel.
-  double _tamanoQueCabe(double anchoDisponible) {
-    if (!anchoDisponible.isFinite) return widget.tamanoMaximoCelda;
-    final queCabe =
-        ((anchoDisponible - 2 * TableroWidget.relleno) / Tablero.columnas -
-                TableroWidget.separacion)
-            .floorToDouble();
-    return queCabe < widget.tamanoMaximoCelda
-        ? queCabe
-        : widget.tamanoMaximoCelda;
+  double _tamanoQueCabe(double anchoDisponible, [double altoDisponible = double.infinity]) {
+    var tamano = widget.tamanoMaximoCelda;
+    if (anchoDisponible.isFinite) {
+      final queCabe =
+          ((anchoDisponible - 2 * TableroWidget.relleno) / Tablero.columnas -
+                  TableroWidget.separacion)
+              .floorToDouble();
+      if (queCabe < tamano) tamano = queCabe;
+    }
+    if (widget.cabeEnElAlto && altoDisponible.isFinite) {
+      // El alto: el relleno de la base arriba y abajo, la sombra de 5 y las 7 filas de fichas.
+      final queCabe =
+          ((altoDisponible - 2 * TableroWidget.relleno - 5) / Tablero.filas - TableroWidget.separacion)
+              .floorToDouble();
+      if (queCabe < tamano) tamano = queCabe;
+    }
+    return tamano < 1 ? 1 : tamano;
   }
 
   /// El centro de la casilla [posicion] dentro de la base, con fichas de [tamano].
@@ -160,7 +173,7 @@ class _TableroWidgetState extends State<TableroWidget>
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, restricciones) {
-        final tamano = _tamanoQueCabe(restricciones.maxWidth);
+        final tamano = _tamanoQueCabe(restricciones.maxWidth, restricciones.maxHeight);
 
         final base = Container(
           // Con otro mapa, las casillas empiezan de nuevo: como al dibujarse por primera

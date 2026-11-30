@@ -58,7 +58,9 @@ Ver también: [[Puntuación]] · [[Servidor de cuentas]] · [[Cuentas en la app]
 **Gana el primero que llega a la meta**: 26 puntos con 2 jugadores, 24 con 3, 22 con 4 y
 20 con 5 o 6. Se fija al empezar. Ver [[Puntuación#La meta (2026-11-17)]].
 
-"Rendirme" y la flecha de atrás, durante el reparto o la partida, preguntan lo mismo:
+**"Rendirme" es una banderita en la barra de arriba durante la partida** (desde el 2026-11-30; antes era
+un botón al fondo que siempre quedaba fuera de la vista; tiene su texto de ayuda "Rendirme"). Ella y
+la flecha de atrás, durante el reparto o la partida, preguntan lo mismo:
 "¿Rendirte? Quedarás fuera de la partida.". **Quien se rinde vuelve directo al inicio** (desde el 2026-11-18), con 2 o con más jugadores: no ve el resultado, y la
 partida de los demás sigue. Si la partida termina con el diálogo abierto, el "sí" ya no
 rinde a nadie. Quien quedó fuera por desconexión ve "Te desconectaste de la partida." y
