@@ -20,10 +20,11 @@ simples, sin costar tanto en procesamiento". Todo vive en `lib/ui/animacion/`.
      Clasificación y los amigos entran una tras otra.
    - **El código de la sala**: cada casilla da un saltito cuando se le escribe una letra.
 2. **Algo vivo en reposo** (**`Ambiente`**), en ráfagas cortas:
-   - el botón de **Jugar** da un brinco cada ~10 s; **buscando partida**, late y su reloj de arena se
-     da vuelta cada ~2,5 s (así se ve que busca desde cualquier pestaña);
-   - el emblema de tu rango brilla cada ~12 s;
-   - el punto de "en línea" de cada amigo late cada ~4 s, cada uno un poco después del anterior.
+   - el botón de **Jugar** da un brinco cada ~15 s; **buscando partida**, late y su reloj de arena se
+     da vuelta cada ~3 s (así se ve que busca desde cualquier pestaña);
+   - el emblema de tu rango brilla cada ~20 s;
+   - el punto de "en línea" de cada amigo late cada ~6 s, cada uno un poco después del anterior;
+   - el logo da una ola de saltitos cada ~12 s.
 
 ## Fuera del menú en línea
 
@@ -39,8 +40,10 @@ simples, sin costar tanto en procesamiento". Todo vive en `lib/ui/animacion/`.
 ## Por qué cuesta poco
 
 - **En reposo no se dibuja ningún cuadro**: `Ambiente` es un `Timer` que cada tanto lanza una
-  ráfaga de 0,4 a 0,6 s en un `AnimationController`, y entre ráfagas no hay nada animándose. No es
-  una animación sin fin.
+  ráfaga de 0,4 a 0,6 s, y entre ráfagas no hay nada animándose. No es una animación sin fin.
+- **Y la ráfaga va a 12 cuadros por segundo** ("animar en dos", como las caricaturas): otro `Timer` cambia
+  el valor cada 83 ms, en vez de redibujar en cada refresco de la pantalla (60 por segundo). Esto
+  salió de medir (ver abajo): con un `AnimationController` el menú gastaba 5 veces más.
 - **Solo lo que se ve**: las pestañas que no están a la vista tienen el `TickerMode` apagado, y
   `Ambiente` tampoco lanza nada si está apagado o fuera de pantalla.
 - **Con "Quitar animaciones"** del sistema, nada se mueve: todo aparece en su estado final y lo
@@ -60,5 +63,16 @@ su sitio solo si el ambiente está encendido. Ver [[Pruebas]].
 
 ## Medir el costo
 
-En el emulador: `adb shell dumpsys gfxinfo com.exportdark.brilliant` (los cuadros dibujados) antes y
-después de un minuto en el inicio.
+`gfxinfo` no ve los cuadros de Flutter (da 0 siempre). Se mide el tiempo de CPU del proceso
+(`/proc/<pid>/stat`, utime + stime en ticks de 10 ms) durante 60 s quieto en cada pantalla, en el
+emulador (que dibuja por software: en un celular real gasta menos). **2026-11-29:**
+
+| 60 s en… | Con `AnimationController` (primera versión) | Con ráfagas a 12 cuadros |
+|---|---|---|
+| Jugar (todo el ambiente) | 413 ticks | **79** |
+| Sala (solo el brinco de la barra) | 262 | **49** |
+| Amigos | — | **54** |
+| Mi cuenta (sin barra ni ambiente) | 28 | **24** |
+
+Es decir, de ~7 % de un núcleo a ~1,3 % (y ~0,4 % sin nada ambiental). Por eso la frecuencia bajó
+(brinco cada 15 s, brillo cada 20 s) y todo va a 12 cuadros.

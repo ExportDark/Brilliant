@@ -167,7 +167,7 @@ class _TarjetaDeRango extends StatelessWidget {
                   EmblemaConDing(
                     rango: rango,
                     tamano: 64,
-                    brilloCada: const Duration(seconds: 12),
+                    brilloCada: const Duration(seconds: 20),
                   ),
                   const SizedBox(width: 14),
                   Expanded(

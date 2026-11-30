@@ -194,7 +194,7 @@ class _PestanaAmigosState extends State<PestanaAmigos> {
           textInputAction: TextInputAction.send,
           onSubmitted: (_) => _mandar(),
           decoration: const InputDecoration(
-            labelText: 'Nombre de usuario de tu amigo',
+            labelText: 'Usuario de tu amigo',
             prefixIcon: Icon(Icons.person_add_alt_1_rounded),
           ),
         ),
@@ -453,7 +453,7 @@ class _FilaDeAmigo extends StatelessWidget {
                     children: [
                       // El punto de "en línea" late de vez en cuando (cada ~4 s).
                       Ambiente(
-                        cada: const Duration(seconds: 4),
+                        cada: const Duration(seconds: 6),
                         duracion: const Duration(milliseconds: 500),
                         desfase: Duration(milliseconds: 600 * indice),
                         activa: amigo.estado == EstadoDeAmigo.enLinea,
@@ -477,7 +477,7 @@ class _FilaDeAmigo extends StatelessWidget {
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          '${amigo.estado.texto} · ${amigo.rango.detalle}',
+                          '${amigo.estado.texto} · ${amigo.rango.clasificado ? amigo.rango.detalle : 'En clasificación'}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: textos.bodySmall?.copyWith(

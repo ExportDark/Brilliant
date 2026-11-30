@@ -36,7 +36,7 @@ class BarraDelInicio extends StatelessWidget {
   /// El alto de la tira de cartón, y lo que sobresale la ficha de Jugar por arriba.
   static const alto = 62.0;
   static const sobresale = 22.0;
-  static const diametroDeJugar = 64.0;
+  static const diametroDeJugar = 58.0;
 
   @override
   Widget build(BuildContext context) {
@@ -279,7 +279,7 @@ class _EtiquetaDeJugar extends StatelessWidget {
     return Align(
       alignment: Alignment.bottomCenter,
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 5),
+        padding: const EdgeInsets.only(bottom: 4),
         child: ExcludeSemantics(
           child: Text(
             PestanaDelInicio.jugar.nombre,
@@ -295,8 +295,8 @@ class _EtiquetaDeJugar extends StatelessWidget {
 }
 
 /// La ficha redonda y amarilla del centro: un dado, o un reloj de arena mientras se busca
-/// partida. Al tocarla se hunde como todas las piezas. De vez en cuando da un brinco (cada ~10 s) y,
-/// mientras se busca, late y el reloj de arena se da vuelta (cada ~2,5 s): así se nota que busca,
+/// partida. Al tocarla se hunde como todas las piezas. De vez en cuando da un brinco (cada ~15 s) y,
+/// mientras se busca, late y el reloj de arena se da vuelta (cada ~3 s): así se nota que busca,
 /// desde cualquier pestaña.
 class _FichaDeJugar extends StatelessWidget {
   final bool elegida;
@@ -308,7 +308,7 @@ class _FichaDeJugar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Ambiente(
-      cada: buscando ? const Duration(milliseconds: 2500) : const Duration(seconds: 10),
+      cada: buscando ? const Duration(milliseconds: 3000) : const Duration(seconds: 15),
       duracion: const Duration(milliseconds: 520),
       desfase: const Duration(seconds: 3),
       builder: (context, t) {
@@ -317,7 +317,7 @@ class _FichaDeJugar extends StatelessWidget {
         final aplastado = buscando || t < 0.8 ? 0.0 : 0.14 * math.sin(math.pi * (t - 0.8) / 0.2);
         final latido = buscando ? 1 + 0.06 * math.sin(math.pi * t) : 1.0;
         // El reloj de arena se da vuelta "en dos".
-        final giro = buscando ? math.pi * EnDos(Curves.easeInOut, const Duration(milliseconds: 520)).transform(t) : 0.0;
+        final giro = buscando ? math.pi * Curves.easeInOut.transform(t) : 0.0;
         return Transform.translate(
           offset: Offset(0, salto),
           child: Transform.scale(

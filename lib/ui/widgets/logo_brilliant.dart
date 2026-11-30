@@ -86,7 +86,7 @@ class _LogoBrilliantState extends State<LogoBrilliant>
       children: [
         // De vez en cuando (cada ~8 s), una ola de saltitos de izquierda a derecha.
         Ambiente(
-          cada: const Duration(seconds: 8),
+          cada: const Duration(seconds: 12),
           duracion: const Duration(milliseconds: 900),
           desfase: const Duration(seconds: 2),
           builder: (context, ola) => AnimatedBuilder(

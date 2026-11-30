@@ -264,7 +264,7 @@ void main() {
       await abrir(tester, ambiente: true);
       final quieto = tester.getCenter(pestana('jugar'));
 
-      await tester.pump(const Duration(seconds: 12));
+      await tester.pump(const Duration(seconds: 17));
       var subio = false;
       for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 40));

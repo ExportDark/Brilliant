@@ -114,7 +114,8 @@ class FraccionQueSeLlena extends StatelessWidget {
 
 /// El emblema de un rango con su "¡ding!": entra de golpe con el rebote de goma y suelta rayitas de
 /// brillo. Con [brilloCada], además lo repite de vez en cuando, solo las rayitas (si el ambiente
-/// está encendido). El brillo va a un lado, sin cambiar el tamaño.
+/// está encendido, a 12 cuadros por segundo: ver [Ambiente]). El brillo va a un lado, sin cambiar el
+/// tamaño.
 class EmblemaConDing extends StatefulWidget {
   final RangoDeJugador? rango;
   final double tamano;
@@ -146,20 +147,7 @@ class _EmblemaConDingState extends State<EmblemaConDing> with TickerProviderStat
           if (mounted) _brillo.forward(from: 0);
         });
       }
-      final cada = widget.brilloCada;
-      if (cada != null) _programarBrillo(cada, primera: true);
     }
-  }
-
-  void _programarBrillo(Duration cada, {bool primera = false}) {
-    _reloj?.cancel();
-    _reloj = Timer(primera ? cada + const Duration(seconds: 2) : cada, () {
-      if (!mounted) return;
-      if (AjustesDeAnimacion.ambienteEn(context) && !Cartoon.quieto(context) && TickerMode.valuesOf(context).enabled) {
-        _brillo.forward(from: 0);
-      }
-      _programarBrillo(cada);
-    });
   }
 
   @override
@@ -173,23 +161,33 @@ class _EmblemaConDingState extends State<EmblemaConDing> with TickerProviderStat
   @override
   Widget build(BuildContext context) {
     final tamano = widget.tamano;
-    return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: Listenable.merge([_entrada, _brillo]),
-        builder: (context, _) {
-          final t = _brillo.value;
-          return CustomPaint(
-            foregroundPainter: RayitasDeBrillo(
-              progreso: t >= 1 ? 1 : EnDos(Curves.linear, _brillo.duration!).transform(t),
-              centro: Offset(tamano / 2, tamano * 0.55),
-              radio: tamano * 0.5,
-            ),
-            child: Transform.scale(
-              scale: _entrada.value >= 1 ? 1 : curvaDeGoma.transform(_entrada.value),
-              child: EmblemaDeRango(rango: widget.rango, tamano: tamano),
-            ),
-          );
-        },
+    final centro = Offset(tamano / 2, tamano * 0.55);
+
+    // El brillo de vez en cuando (ambiente, a 12 cuadros por segundo) va por fuera del "¡ding!".
+    return Ambiente(
+      cada: widget.brilloCada ?? const Duration(hours: 1),
+      activa: widget.brilloCada != null,
+      desfase: const Duration(seconds: 2),
+      duracion: const Duration(milliseconds: 450),
+      builder: (context, ambiente) => CustomPaint(
+        foregroundPainter: RayitasDeBrillo(progreso: ambiente, centro: centro, radio: tamano * 0.5),
+        child: AnimatedBuilder(
+          animation: Listenable.merge([_entrada, _brillo]),
+          builder: (context, _) {
+            final t = _brillo.value;
+            return CustomPaint(
+              foregroundPainter: RayitasDeBrillo(
+                progreso: t >= 1 ? 1 : EnDos(Curves.linear, _brillo.duration!).transform(t),
+                centro: centro,
+                radio: tamano * 0.5,
+              ),
+              child: Transform.scale(
+                scale: _entrada.value >= 1 ? 1 : curvaDeGoma.transform(_entrada.value),
+                child: EmblemaDeRango(rango: widget.rango, tamano: tamano),
+              ),
+            );
+          },
+        ),
       ),
     );
   }

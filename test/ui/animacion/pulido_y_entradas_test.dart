@@ -26,7 +26,7 @@ void main() {
       Finder ficha(int i) => find.descendant(of: find.byKey(ValueKey('ficha-del-logo-$i')), matching: find.byType(Container));
       final quieto = [for (var i = 0; i < 5; i++) tester.getCenter(ficha(i)).dy];
 
-      await tester.pump(const Duration(seconds: 10));
+      await tester.pump(const Duration(seconds: 14));
       var subio = false;
       for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 45));

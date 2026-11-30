@@ -25,13 +25,21 @@ class AjustesDeAnimacion extends InheritedWidget {
 /// cada [cada] (con un [desfase] al empezar, para que varios no se muevan a la vez) lanza una
 /// ráfaga de [duracion], y [builder] recibe cuánto va de 0 a 1.
 ///
-/// Es barato a propósito: en reposo no dibuja nada (solo hay un temporizador), y la ráfaga es
-/// corta. No se mueve si el ambiente está apagado ([AjustesDeAnimacion]), si el sistema pide reducir
-/// el movimiento, ni si no está a la vista (una pestaña de abajo, otra pantalla encima).
+/// Es barato a propósito:
+/// - en reposo no dibuja nada (solo hay un temporizador);
+/// - la ráfaga es corta y **va a 12 cuadros por segundo** ("animar en dos", como las caricaturas
+///   viejas): un temporizador cambia el valor cada [cuadro], en vez de redibujar en cada
+///   refresco de la pantalla (60 por segundo). Medido en el emulador, eso es lo que más gastaba;
+/// - no se mueve si el ambiente está apagado ([AjustesDeAnimacion]), si el sistema pide reducir el
+///   movimiento, ni si no está a la vista (una pestaña de abajo, otra pantalla encima).
 class Ambiente extends StatefulWidget {
+  /// Cada cuánto da una ráfaga.
   final Duration cada;
   final Duration duracion;
   final Duration desfase;
+
+  /// Cada cuánto cambia el valor durante la ráfaga: 12 cuadros por segundo.
+  static const cuadro = Duration(milliseconds: 83);
 
   /// Si se apaga, no lanza más ráfagas (por ejemplo, mientras no se busca partida).
   final bool activa;
@@ -50,9 +58,11 @@ class Ambiente extends StatefulWidget {
   State<Ambiente> createState() => _AmbienteState();
 }
 
-class _AmbienteState extends State<Ambiente> with SingleTickerProviderStateMixin {
-  late final _controlador = AnimationController(vsync: this, duration: widget.duracion);
+class _AmbienteState extends State<Ambiente> {
+  /// Cuánto va de la ráfaga, de 0 a 1 (0 en reposo).
+  final _progreso = ValueNotifier<double>(0);
   Timer? _reloj;
+  Timer? _cuadros;
   var _primera = true;
 
   @override
@@ -82,24 +92,37 @@ class _AmbienteState extends State<Ambiente> with SingleTickerProviderStateMixin
   void _lanzar() {
     if (!mounted) return;
     if (AjustesDeAnimacion.ambienteEn(context) && !Cartoon.quieto(context) && TickerMode.valuesOf(context).enabled) {
-      _controlador.forward(from: 0);
+      _cuadros?.cancel();
+      _cuadros = Timer.periodic(Ambiente.cuadro, _avanzar);
     }
     if (widget.activa) _programar();
+  }
+
+  void _avanzar(Timer t) {
+    // Por cuántos cuadros van (no por el reloj): así no depende de cuánto tardó cada uno.
+    final u = t.tick * Ambiente.cuadro.inMilliseconds / widget.duracion.inMilliseconds;
+    if (u >= 1) {
+      t.cancel();
+      _progreso.value = 0;
+    } else {
+      _progreso.value = u;
+    }
   }
 
   @override
   void dispose() {
     _reloj?.cancel();
-    _controlador.dispose();
+    _cuadros?.cancel();
+    _progreso.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: _controlador,
-        builder: (context, _) => widget.builder(context, _controlador.isAnimating ? _controlador.value : 0),
+      child: ValueListenableBuilder<double>(
+        valueListenable: _progreso,
+        builder: (context, progreso, _) => widget.builder(context, progreso),
       ),
     );
   }
