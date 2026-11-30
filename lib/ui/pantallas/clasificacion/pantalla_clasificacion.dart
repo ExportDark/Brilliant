@@ -1,20 +1,28 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../clasificacion/cliente_clasificacion.dart';
 import '../../../clasificacion/modelos.dart';
+import '../../../clasificacion/tabla_por_trozos.dart';
 import '../../../cuenta/sesion_bloc.dart';
-import '../../animacion/entradas.dart';
 import '../../tema.dart';
 import '../../widgets/emblema_de_rango.dart';
-import '../../widgets/piezas.dart';
+import '../../widgets/hoja_de_pantalla.dart';
+import '../../widgets/lista_por_paginas.dart';
 import '../../widgets/recuadro_de_aviso.dart';
+import '../inicio/barra_del_inicio.dart';
 import 'pantalla_perfil_de_jugador.dart';
 import 'textos_clasificacion.dart';
 
-/// La clasificación del servidor: todos los que ya terminaron sus partidas de clasificación,
-/// del rango más alto al más bajo. Al tocar a uno se ve su perfil. Solo en línea. Es el
-/// contenido de la pestaña "Clasificación" del inicio.
+/// La clasificación del servidor, en una hoja que no se desplaza: todos los que ya terminaron sus
+/// partidas de clasificación, del rango más alto al más bajo, **por páginas que caben**, y al final
+/// los que siguen clasificándose. Tu puesto queda fijo abajo (aunque estés lejos, en otra página),
+/// con un botón para ir a tu página. Se puede buscar a alguien por su nombre. Al tocar a uno se ve
+/// su perfil. Solo en línea. Es el contenido de la pestaña "Clasificación" del inicio.
+///
+/// La tabla se pide por trozos de 50: solo se trae lo que se va a ver.
 class ContenidoDeClasificacion extends StatefulWidget {
   const ContenidoDeClasificacion({super.key});
 
@@ -23,117 +31,379 @@ class ContenidoDeClasificacion extends StatefulWidget {
 }
 
 class _ContenidoDeClasificacionState extends State<ContenidoDeClasificacion> {
-  TablaDeClasificacion? _tabla;
-  String? _error;
-  var _cargando = true;
+  /// Lo más corto que puede ser la lista: dos filas, las flechas y mi fila fija.
+  static const _altoMinimoDeLaLista = 2 * _altoDeFila + ListaPorPaginas.altoDelPaginador + _altoDeFila + LineaDeTinta.alto;
+
+  late final TablaPorTrozos<FilaDeClasificacion> _trozos;
+  final _controlador = ControladorDePaginas();
+  final _campo = TextEditingController();
+  Timer? _espera;
+  TemporadaActual? _temporada;
+  MiPuestoEnLaTabla? _yo;
+
+  /// Si se está buscando a alguien por su nombre, y lo que se encontró.
+  var _buscando = false;
+  List<FilaDeClasificacion>? _encontrados;
+  var _pedidoDeBusqueda = 0;
+  String? _errorDeBusqueda;
 
   @override
   void initState() {
     super.initState();
-    _cargar();
+    _trozos = TablaPorTrozos<FilaDeClasificacion>(pedir: _pedirTrozo)..addListener(_alCambiar);
+    _trozos.necesita(0, 1);
   }
 
-  Future<void> _cargar() async {
+  @override
+  void dispose() {
+    _espera?.cancel();
+    _campo.dispose();
+    _controlador.dispose();
+    _trozos.dispose();
+    super.dispose();
+  }
+
+  void _alCambiar() {
+    if (mounted) setState(() {});
+  }
+
+  Future<({int total, List<FilaDeClasificacion> filas})> _pedirTrozo(int desde, int cuantos) async {
+    final tabla = await context.read<ClienteClasificacion>().tabla(
+      desde: desde,
+      cuantos: cuantos,
+      conClasificandose: true,
+    );
+    // Lo de la cabecera y mi puesto llegan con cada trozo: el más nuevo manda. (El aviso de que
+    // llegó algo lo da `_trozos`, después de esto.)
+    _temporada = tabla.temporada;
+    _yo = tabla.yo;
+    return (total: tabla.total, filas: tabla.jugadores);
+  }
+
+  void _actualizar() {
+    _trozos.reiniciar();
+    _trozos.necesita(0, 1);
+  }
+
+  void _reintentar() {
+    _trozos.reintentar();
+    _trozos.necesita(0, 1);
+  }
+
+  void _abrirLaBusqueda() => setState(() => _buscando = true);
+
+  void _cerrarLaBusqueda() {
+    _espera?.cancel();
+    _campo.clear();
+    _pedidoDeBusqueda++;
     setState(() {
-      _cargando = true;
-      _error = null;
+      _buscando = false;
+      _encontrados = null;
+      _errorDeBusqueda = null;
     });
-    try {
-      final tabla = await context.read<ClienteClasificacion>().tabla();
-      if (!mounted) return;
+  }
+
+  void _alEscribir(String texto) {
+    _espera?.cancel();
+    final buscado = texto.trim();
+    if (buscado.isEmpty) {
+      _pedidoDeBusqueda++;
       setState(() {
-        _tabla = tabla;
-        _cargando = false;
+        _encontrados = null;
+        _errorDeBusqueda = null;
+      });
+      return;
+    }
+    // Se espera a que deje de escribir: no se pide con cada letra.
+    _espera = Timer(const Duration(milliseconds: 350), () => _buscar(buscado));
+  }
+
+  Future<void> _buscar(String buscado) async {
+    final pedido = ++_pedidoDeBusqueda;
+    setState(() => _errorDeBusqueda = null);
+    try {
+      final tabla = await context.read<ClienteClasificacion>().tabla(cuantos: 50, buscar: buscado);
+      if (!mounted || pedido != _pedidoDeBusqueda) return;
+      setState(() {
+        // Los que ya se clasificaron, y después los que siguen en sus partidas de clasificación.
+        _encontrados = [
+          ...tabla.jugadores,
+          for (final c in tabla.clasificandose) _filaEnClasificacion(c),
+        ];
       });
     } on Object catch (error) {
-      if (!mounted) return;
+      if (!mounted || pedido != _pedidoDeBusqueda) return;
       setState(() {
-        _error = textoDelError(error);
-        _cargando = false;
+        _encontrados = null;
+        _errorDeBusqueda = textoDelError(error);
       });
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final textos = Theme.of(context).textTheme;
-    final yo = context.read<SesionBloc>().state.usuario;
-    final tabla = _tabla;
-    final error = _error;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                tabla?.temporada == null ? 'Clasificación' : 'Clasificación · Temporada ${tabla!.temporada!.numero}',
-                key: const ValueKey('titulo-de-la-clasificacion'),
-                style: textos.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+    final usuario = context.read<SesionBloc>().state.usuario;
+    return HojaDePantalla(
+      sobresaleLaBarra: BarraDelInicio.sobresale,
+      cuerpo: [
+        _buscando
+            ? _CampoDeBusqueda(controlador: _campo, alEscribir: _alEscribir, alCerrar: _cerrarLaBusqueda)
+            : _Cabecera(
+                temporada: _temporada,
+                alBuscar: _trozos.total == null ? null : _abrirLaBusqueda,
+                alActualizar: _trozos.cargando ? null : _actualizar,
               ),
+        const LineaDeTinta(),
+        ParteFlexible(minimo: _altoMinimoDeLaLista, child: _cuerpo(usuario)),
+      ],
+    );
+  }
+
+  /// Dónde estoy: lo que dijo el servidor, o (con un servidor de antes, que no lo dice) mi fila entre
+  /// las que ya se trajeron.
+  MiPuestoEnLaTabla? _miLugar(String? usuario) {
+    final dicho = _yo;
+    if (dicho != null) return dicho;
+    for (var i = 0; i < (_trozos.total ?? 0); i++) {
+      final fila = _trozos[i];
+      if (fila != null && fila.usuario == usuario && fila.puesto != null) {
+        return MiPuestoEnLaTabla(puesto: fila.puesto, fila: fila, rango: fila.rango);
+      }
+    }
+    return null;
+  }
+
+  Widget _cuerpo(String? usuario) {
+    final textos = Theme.of(context).textTheme;
+    if (_buscando && (_encontrados != null || _errorDeBusqueda != null || _campo.text.trim().isNotEmpty)) {
+      return _Resultados(
+        encontrados: _encontrados,
+        error: _errorDeBusqueda,
+        usuario: usuario,
+      );
+    }
+    if (_buscando) {
+      return Text(
+        'Escribe un nombre para buscar.',
+        textAlign: TextAlign.center,
+        style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
+      );
+    }
+    final error = _trozos.error;
+    if (_trozos.total == null) {
+      if (error != null) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            RecuadroDeAviso(
+              textoDelError(error) ?? 'No se pudo leer la clasificación. Intenta de nuevo.',
+              key: const ValueKey('error-de-la-clasificacion'),
+              icono: Icons.error_outline_rounded,
             ),
-            IconButton(
-              key: const ValueKey('boton-actualizar-clasificacion'),
-              tooltip: 'Actualizar',
-              icon: const Icon(Icons.refresh_rounded),
-              onPressed: _cargando ? null : _cargar,
+            const SizedBox(height: 8),
+            TextButton(
+              key: const ValueKey('boton-reintentar-clasificacion'),
+              onPressed: _reintentar,
+              child: const Text('Intentar de nuevo'),
             ),
           ],
+        );
+      }
+      // Quieto a propósito: sin animaciones sin fin.
+      return const Center(
+        child: Icon(
+          Icons.hourglass_top_rounded,
+          key: ValueKey('cargando-clasificacion'),
+          size: 32,
+          color: Paleta.tintaSuave,
         ),
-        const SizedBox(height: 6),
-        if (error != null) ...[
-          RecuadroDeAviso(
-            error,
-            key: const ValueKey('error-de-la-clasificacion'),
-            icono: Icons.error_outline_rounded,
+      );
+    }
+    final total = _trozos.total!;
+    if (total == 0) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Todavía nadie terminó sus partidas de clasificación.',
+            key: const ValueKey('clasificacion-vacia'),
+            textAlign: TextAlign.center,
+            style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
           ),
-          const SizedBox(height: 8),
-          TextButton(
-            key: const ValueKey('boton-reintentar-clasificacion'),
-            onPressed: _cargar,
-            child: const Text('Intentar de nuevo'),
-          ),
-        ] else if (tabla == null)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 32),
-            child: Center(child: CircularProgressIndicator(key: ValueKey('cargando-clasificacion'))),
-          )
-        else ...[
-          EntradaEscalonada(child: _TuRango(tabla: tabla, yo: yo)),
-          const SizedBox(height: 12),
-          if (tabla.jugadores.isEmpty)
-            Text(
-              'Todavía nadie terminó sus partidas de clasificación.',
-              key: const ValueKey('clasificacion-vacia'),
-              textAlign: TextAlign.center,
-              style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
-            )
-          else
-            for (final (i, fila) in tabla.jugadores.indexed) ...[
-              // Las filas entran una tras otra (las de más abajo, todas juntas).
-              EntradaEscalonada(
-                key: ValueKey('entrada-${fila.usuario}'),
-                orden: i + 1,
-                child: _Fila(fila: fila, esMia: fila.usuario == yo),
-              ),
-              const SizedBox(height: 8),
-            ],
-          if (tabla.enClasificacion > 0)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                tabla.enClasificacion == 1
-                    ? '1 jugador sigue en sus partidas de clasificación.'
-                    : '${tabla.enClasificacion} jugadores siguen en sus partidas de clasificación.',
-                key: const ValueKey('en-clasificacion'),
-                textAlign: TextAlign.center,
-                style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
-              ),
-            ),
+          const Spacer(),
+          const LineaDeTinta(),
+          SizedBox(height: _altoDeFila, child: _MiFila(yo: _miLugar(usuario))),
         ],
-      ],
+      );
+    }
+    final lugar = _miLugar(usuario);
+    final mio = lugar?.puesto;
+    return ListaPorPaginas<FilaDeClasificacion>(
+      clave: 'clasificacion',
+      total: total,
+      altoDeFila: _altoDeFila,
+      controlador: _controlador,
+      elemento: (i) => _trozos[i],
+      necesita: _trozos.necesita,
+      fila: (context, fila, _) => _Fila(fila: fila, esMia: fila.usuario == usuario),
+      fijaAbajo: _MiFila(yo: lugar),
+      accionDelPaginador: mio == null
+          ? null
+          : IconButton(
+              key: const ValueKey('ir-a-mi-pagina'),
+              tooltip: 'Ir a mi página',
+              icon: const Icon(Icons.my_location_rounded),
+              onPressed: () => _controlador.irAlIndice(mio - 1),
+            ),
+    );
+  }
+}
+
+/// Alto de cada fila de la tabla.
+const _altoDeFila = 52.0;
+
+FilaDeClasificacion _filaEnClasificacion(JugadorEnClasificacion c) => FilaDeClasificacion(
+  puesto: null,
+  usuario: c.usuario,
+  rango: RangoDeJugador(clasificado: false, jugadasDeClasificacion: c.jugadas, deClasificacion: 5),
+  estadisticas: const Estadisticas(partidas: 0, victorias: 0, porcentajeDeVictorias: 0),
+  marco: c.marco,
+);
+
+/// Lo de arriba: la temporada (y cuándo termina), buscar y actualizar.
+class _Cabecera extends StatelessWidget {
+  final TemporadaActual? temporada;
+  final VoidCallback? alBuscar;
+  final VoidCallback? alActualizar;
+
+  const _Cabecera({required this.temporada, required this.alBuscar, required this.alActualizar});
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = Theme.of(context).textTheme;
+    final dias = temporada?.diasQueFaltan(DateTime.now());
+    return SizedBox(
+      height: 48,
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Se achica en vez de partirse en dos líneas.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    temporada == null ? 'Clasificación' : 'Temporada ${temporada!.numero}',
+                    key: const ValueKey('titulo-de-la-clasificacion'),
+                    maxLines: 1,
+                    style: textos.titleLarge,
+                  ),
+                ),
+                if (dias != null)
+                  Text(
+                    switch (dias) {
+                      0 => 'Termina hoy',
+                      1 => 'Termina mañana',
+                      _ => 'Termina en $dias días',
+                    },
+                    key: const ValueKey('termina-la-temporada'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
+                  ),
+              ],
+            ),
+          ),
+          IconButton(
+            key: const ValueKey('boton-buscar-jugador'),
+            tooltip: 'Buscar jugador',
+            icon: const Icon(Icons.search_rounded),
+            onPressed: alBuscar,
+          ),
+          IconButton(
+            key: const ValueKey('boton-actualizar-clasificacion'),
+            tooltip: 'Actualizar',
+            icon: const Icon(Icons.refresh_rounded),
+            onPressed: alActualizar,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// El campo para buscar a alguien por su nombre, en lugar de la cabecera.
+class _CampoDeBusqueda extends StatelessWidget {
+  final TextEditingController controlador;
+  final ValueChanged<String> alEscribir;
+  final VoidCallback alCerrar;
+
+  const _CampoDeBusqueda({required this.controlador, required this.alEscribir, required this.alCerrar});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 48,
+      child: TextField(
+        key: const ValueKey('campo-buscar-jugador'),
+        controller: controlador,
+        autofocus: true,
+        onChanged: alEscribir,
+        textInputAction: TextInputAction.search,
+        decoration: InputDecoration(
+          hintText: 'Buscar jugador',
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+          prefixIcon: const Icon(Icons.search_rounded),
+          suffixIcon: IconButton(
+            key: const ValueKey('boton-cerrar-busqueda'),
+            tooltip: 'Cerrar la búsqueda',
+            icon: const Icon(Icons.close_rounded),
+            onPressed: alCerrar,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Lo que se encontró al buscar: por páginas, sin mi fila fija (la búsqueda es de otros también).
+class _Resultados extends StatelessWidget {
+  final List<FilaDeClasificacion>? encontrados;
+  final String? error;
+  final String? usuario;
+
+  const _Resultados({required this.encontrados, required this.error, required this.usuario});
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = Theme.of(context).textTheme;
+    final lista = encontrados;
+    if (error != null) {
+      return RecuadroDeAviso(error!, key: const ValueKey('error-de-la-busqueda'), icono: Icons.error_outline_rounded);
+    }
+    if (lista == null) {
+      return const Center(
+        child: Icon(Icons.hourglass_top_rounded, key: ValueKey('buscando-jugador'), size: 32, color: Paleta.tintaSuave),
+      );
+    }
+    if (lista.isEmpty) {
+      return Text(
+        'No hay nadie con ese nombre.',
+        key: const ValueKey('sin-resultados'),
+        textAlign: TextAlign.center,
+        style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
+      );
+    }
+    return ListaPorPaginas<FilaDeClasificacion>(
+      clave: 'resultados',
+      total: lista.length,
+      altoDeFila: _altoDeFila,
+      elemento: (i) => lista[i],
+      fila: (context, fila, _) => _Fila(fila: fila, esMia: fila.usuario == usuario),
     );
   }
 }
@@ -141,47 +411,77 @@ class _ContenidoDeClasificacionState extends State<ContenidoDeClasificacion> {
 /// El amarillo de ficha suave, pero opaco: la sombra de la pieza no debe verse a través.
 final Color _fichaClara = Color.alphaBlend(Paleta.ficha.withValues(alpha: 0.35), Paleta.cartonClaro);
 
-/// Mi lugar: mi fila si ya estoy en la tabla, o qué me falta para entrar.
-class _TuRango extends StatelessWidget {
-  final TablaDeClasificacion tabla;
-  final String? yo;
+/// Mi lugar, fijo abajo: mi puesto y mi rango, cuántas de clasificación llevo, o qué me falta.
+class _MiFila extends StatelessWidget {
+  final MiPuestoEnLaTabla? yo;
 
-  const _TuRango({required this.tabla, required this.yo});
+  const _MiFila({required this.yo});
 
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
-    final mia = tabla.jugadores.where((f) => f.usuario == yo).firstOrNull;
-
+    final rango = yo?.rango;
+    final fila = yo?.fila;
     return Container(
       key: const ValueKey('tu-rango'),
-      padding: const EdgeInsets.all(14),
-      decoration: decoracionDePieza(color: _fichaClara, radio: 16),
-      child: mia == null
-          ? Text(
-              'Todavía no tienes rango. Juega 5 partidas en línea para clasificarte.',
-              style: textos.bodyMedium?.copyWith(color: Paleta.tinta),
-            )
-          : Row(
-              children: [
-                EmblemaDeRango(rango: mia.rango, tamano: 40),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Tu rango', style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave)),
-                      Text(
-                        mia.rango.detalle,
-                        key: const ValueKey('mi-rango'),
-                        style: textos.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-                      ),
-                    ],
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(color: _fichaClara, borderRadius: BorderRadius.circular(12)),
+      child: switch ((fila, rango)) {
+        (final fila?, _) => Row(
+          children: [
+            EmblemaDeRango(rango: fila.rango, tamano: 34),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Tu rango', style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave)),
+                  Text(
+                    fila.rango.detalle,
+                    key: const ValueKey('mi-rango'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textos.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                   ),
-                ),
-                Text('${mia.puesto}.º', style: textos.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-              ],
+                ],
+              ),
             ),
+            Text('${fila.puesto}.º', key: const ValueKey('mi-puesto'), style: textos.titleLarge),
+          ],
+        ),
+        (_, final rango?) when rango.jugadasDeClasificacion > 0 => Row(
+          children: [
+            const Icon(Icons.hourglass_top_rounded, size: 26, color: Paleta.tinta),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Tu rango', style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave)),
+                  Text(
+                    'En clasificación · ${rango.jugadasDeClasificacion} de ${rango.deClasificacion}',
+                    key: const ValueKey('mi-rango'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textos.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        _ => Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            'Todavía no tienes rango. Juega 5 partidas en línea para clasificarte.',
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: textos.bodySmall?.copyWith(color: Paleta.tinta),
+          ),
+        ),
+      },
     );
   }
 }
@@ -195,15 +495,12 @@ class _Fila extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
-    final forma = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(14),
-      side: const BorderSide(color: Paleta.tinta, width: grosorDeTinta),
-    );
     final estadisticas = fila.estadisticas;
+    final clasificado = fila.rango.clasificado;
 
     return Material(
-      color: esMia ? _fichaClara : Paleta.cartonClaro,
-      shape: forma,
+      color: esMia ? _fichaClara : Colors.transparent,
+      borderRadius: BorderRadius.circular(12),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: ValueKey('jugador-${fila.usuario}'),
@@ -211,22 +508,23 @@ class _Fila extends StatelessWidget {
           MaterialPageRoute(builder: (_) => PantallaPerfilDeJugador(usuario: fila.usuario)),
         ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
+          padding: const EdgeInsets.symmetric(horizontal: 6),
           child: Row(
             children: [
               SizedBox(
                 width: 30,
                 child: Text(
-                  '${fila.puesto}',
+                  fila.puesto == null ? '–' : '${fila.puesto}',
                   textAlign: TextAlign.center,
-                  style: textos.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                  style: textos.titleMedium,
                 ),
               ),
               const SizedBox(width: 6),
-              EmblemaDeRango(rango: fila.rango, tamano: 38),
+              EmblemaDeRango(rango: fila.rango, tamano: 34),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
@@ -236,7 +534,9 @@ class _Fila extends StatelessWidget {
                       style: textos.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     Text(
-                      fila.rango.detalle,
+                      clasificado
+                          ? fila.rango.detalle
+                          : 'En clasificación · ${fila.rango.jugadasDeClasificacion} de ${fila.rango.deClasificacion}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
@@ -244,28 +544,30 @@ class _Fila extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-              // Las cifras se achican antes que quitarle lugar al nombre.
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 76),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerRight,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        '${estadisticas.porcentajeDeVictorias} %',
-                        style: textos.bodyMedium?.copyWith(fontWeight: FontWeight.w800),
-                      ),
-                      Text(
-                        estadisticas.partidas == 1 ? '1 partida' : '${estadisticas.partidas} partidas',
-                        style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
-                      ),
-                    ],
+              if (clasificado) ...[
+                const SizedBox(width: 8),
+                // Las cifras se achican antes que quitarle lugar al nombre.
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 76),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          '${estadisticas.porcentajeDeVictorias} %',
+                          style: textos.bodyMedium?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                        Text(
+                          estadisticas.partidas == 1 ? '1 partida' : '${estadisticas.partidas} partidas',
+                          style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
+              ],
             ],
           ),
         ),

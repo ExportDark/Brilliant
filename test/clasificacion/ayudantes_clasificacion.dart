@@ -314,14 +314,19 @@ class ClasificacionFalsa implements ClienteClasificacion {
     } else if (conClasificandose) {
       filas = [...filas, for (final c in base.clasificandose) enClasificacion(c)];
     }
+    var clasificandose = base.clasificandose;
     if (buscar != null) {
-      filas = [for (final f in filas) if (f.usuario.toLowerCase().contains(buscar.toLowerCase())) f];
+      // Como el servidor: los clasificados que coinciden van en `jugadores`, y los que siguen en su
+      // clasificación, aparte, en `clasificandose`.
+      bool coincide(String usuario) => usuario.toLowerCase().contains(buscar.toLowerCase());
+      filas = [for (final f in base.jugadores) if (coincide(f.usuario)) f];
+      clasificandose = [for (final c in base.clasificandose) if (coincide(c.usuario)) c];
     }
     final inicio = desde ?? 0;
     return TablaDeClasificacion(
       jugadores: filas.skip(inicio).take(cuantos ?? 200).toList(),
       enClasificacion: base.enClasificacion,
-      clasificandose: base.clasificandose,
+      clasificandose: clasificandose,
       temporada: base.temporada,
       total: filas.length,
       desde: inicio,

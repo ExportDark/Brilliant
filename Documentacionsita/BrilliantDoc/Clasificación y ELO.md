@@ -172,10 +172,18 @@ ver las cuentas de otros (ver [[Servidor de cuentas]]). Pide sesión, como todo.
 
 - **El inicio en línea** (`vista_inicio_en_linea.dart`) muestra tu rango, tu última partida y
   el podio, y tiene la opción **"Clasificación"**. Ver [[Buscar partida#El inicio en línea]].
-- **`PantallaClasificacion`:** "Tu rango" arriba (o qué falta para entrar), y una fila por
-  jugador: el puesto, su **emblema**, su nombre, "Oro II · 45 LP", su % de victorias y sus
-  partidas. Mi fila va resaltada. Al tocar a uno se abre su perfil. El botón de actualizar
-  vuelve a pedirla; sin conexión lo dice y deja "Intentar de nuevo".
+- **La pestaña "Clasificación"** (`pantalla_clasificacion.dart`, 2026-11-30): una hoja que **no se
+  desplaza**. Arriba, la temporada (y cuánto falta para que termine, si tiene fecha), **buscar
+  jugador** y actualizar; debajo, **la tabla por páginas que caben** ("◀ 2 de 9 ▶", o deslizando el
+  dedo), con una fila por jugador: el puesto **de toda la tabla**, su emblema, su nombre, "Oro II ·
+  45 LP", su % de victorias y sus partidas. Al final de la lista, los que **siguen en su
+  clasificación** (sin puesto, con su "3 de 5"). **Fija abajo, tu fila**: tu puesto y tu rango (aunque
+  estés en la página 40), o "En clasificación · 3 de 5", o "Juega 5 partidas en línea para
+  clasificarte"; con un botón para **ir a mi página**. La tabla se pide por trozos de 50 (solo lo que
+  se ve). **Buscar** abre un campo en la cabecera: espera a que dejes de escribir y trae los
+  jugadores cuyo nombre contiene ese texto, con su puesto real (también los que siguen
+  clasificándose). Al tocar a uno se abre su perfil. Sin conexión lo dice y deja "Intentar de nuevo".
+  (Antes decía "Todavía no tienes rango" a quien estaba fuera de los 200 primeros: ya no.)
 - **`PantallaPerfilDeJugador`:** el emblema grande, el rango, la barra de LP (de 0 a 100),
   partidas, victorias y % ganadas, la mejor liga y **"Últimas partidas"**: la fecha, el puesto
   ("1.º de 4"), el mapa, si se rindió y **+18 LP** o **−12 LP** ("Clasificación" mientras se

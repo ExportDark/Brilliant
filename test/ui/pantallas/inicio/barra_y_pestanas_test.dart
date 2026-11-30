@@ -82,7 +82,7 @@ void main() {
 
   testWidgets('Las pestañas se arman al visitarlas y se conservan: no se vuelve a pedir todo', (tester) async {
     final (falsa, _, _) = await _abrir(tester);
-    int tablas() => falsa.llamadas.where((l) => l == 'tabla').length;
+    int tablas() => falsa.llamadas.where((l) => l == 'tabla' || l.startsWith('tabla desde')).length;
     expect(tablas(), 1, reason: 'solo el podio de Jugar');
 
     await tocar(tester, pestana('clasificacion'));

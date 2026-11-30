@@ -78,3 +78,10 @@ Las decisiones:
 
 Cuánto ocupa Jugar en 360×800: unos 390 dp de 414 disponibles (con racha y el podio de una fila);
 en 360×640 también cabe, con el podio en una fila.
+
+### Clasificación (2026-11-30)
+
+Cabecera de 48 dp (temporada, buscar, actualizar) · línea · la **lista por páginas**, que se queda
+con el alto que sobra y lleva tu fila **fija abajo**. A 360×800 caben unas 6 filas por página; a
+360×640, 4. Mientras se escribe en el buscador, el campo reemplaza la cabecera. Detalle en
+[[Clasificación y ELO#En la app (solo en línea)]].

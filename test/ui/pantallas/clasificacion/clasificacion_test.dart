@@ -57,7 +57,6 @@ void main() {
     expect(find.text('1 partida'), findsOneWidget);
     expect(find.text('70 %'), findsOneWidget);
     expect(tester.widget<Text>(find.byKey(const ValueKey('mi-rango'))).data, 'Oro II · 45 LP');
-    expect(find.text('4 jugadores siguen en sus partidas de clasificación.'), findsOneWidget);
     final orden = ['carla', 'ana', 'beto']
         .map((u) => tester.getTopLeft(find.byKey(ValueKey('jugador-$u'))).dy)
         .toList();
@@ -169,7 +168,7 @@ void main() {
     await tocar(tester, find.byKey(const ValueKey('boton-actualizar-clasificacion')));
 
     // Una al abrir el inicio (el podio), otra al abrir la tabla y otra al actualizar.
-    expect(falsa.llamadas.where((l) => l == 'tabla'), hasLength(3));
+    expect(falsa.llamadas.where((l) => l == 'tabla' || l.startsWith('tabla desde')), hasLength(3));
     expect(find.byKey(const ValueKey('jugador-dani')), findsOneWidget);
   });
 
