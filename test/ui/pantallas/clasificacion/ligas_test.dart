@@ -355,6 +355,7 @@ void main() {
       );
 
       expect(find.text('Temporada 3'), findsWidgets);
+      await tocar(tester, find.byKey(const ValueKey('ver-temporadas')));
       expect(find.byKey(const ValueKey('temporadas-pasadas')), findsOneWidget);
       expect(find.text('T2'), findsOneWidget);
       expect(find.text('Plata I · 10 LP'), findsOneWidget);

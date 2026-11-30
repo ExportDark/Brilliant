@@ -3,19 +3,22 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../clasificacion/cliente_clasificacion.dart';
 import '../../../clasificacion/modelos.dart';
+import '../../../clasificacion/tabla_por_trozos.dart';
 import '../../../cuenta/sesion_bloc.dart';
 import '../../../modelo/mapa.dart';
 import '../../animacion/entradas.dart';
 import '../../tema.dart';
 import '../../widgets/emblema_de_rango.dart';
-import '../../widgets/piezas.dart';
+import '../../widgets/hoja_de_pantalla.dart';
+import '../../widgets/lista_por_paginas.dart';
 import '../../widgets/recuadro_de_aviso.dart';
-import '../multijugador/marcador.dart';
 import '../multijugador/textos_multijugador.dart';
+import 'hoja_de_la_partida.dart';
 import 'textos_clasificacion.dart';
 
-/// El perfil de un jugador del servidor: su rango, sus estadísticas y sus últimas partidas
-/// (el mapa, su puesto y cuántos LP ganó o perdió). Solo en línea.
+/// El perfil de un jugador del servidor, en una hoja que no se desplaza: su rango y sus cifras
+/// arriba, y debajo, por páginas que caben, sus partidas (al tocar una se ve quién jugó y cuántos LP
+/// ganó o perdió cada uno) o sus temporadas pasadas. Solo en línea.
 class PantallaPerfilDeJugador extends StatefulWidget {
   final String usuario;
 
@@ -55,143 +58,249 @@ class _PantallaPerfilDeJugadorState extends State<PantallaPerfilDeJugador> {
 
     return Scaffold(
       appBar: AppBar(title: Text(widget.usuario == yo ? 'Tu perfil' : 'Perfil')),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
-          child: Center(
-            child: Bandeja(
-              anchoMaximo: 480,
-              child: error != null
-                  ? Column(
-                      children: [
-                        RecuadroDeAviso(
-                          error,
-                          key: const ValueKey('error-del-perfil'),
-                          icono: Icons.error_outline_rounded,
-                        ),
-                        const SizedBox(height: 8),
-                        TextButton(onPressed: _cargar, child: const Text('Intentar de nuevo')),
-                      ],
-                    )
-                  : perfil == null
-                  ? const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 32),
-                      child: Center(child: CircularProgressIndicator(key: ValueKey('cargando-perfil'))),
-                    )
-                  : _Contenido(perfil: perfil),
+      body: perfil != null
+          ? _Contenido(perfil: perfil)
+          : HojaDePantalla(
+              cuerpo: [
+                if (error != null) ...[
+                  RecuadroDeAviso(error, key: const ValueKey('error-del-perfil'), icono: Icons.error_outline_rounded),
+                  const SizedBox(height: 8),
+                  TextButton(onPressed: _cargar, child: const Text('Intentar de nuevo')),
+                ] else
+                  // Quieto a propósito: sin animaciones sin fin.
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 32),
+                    child: Center(
+                      child: Icon(
+                        Icons.hourglass_top_rounded,
+                        key: ValueKey('cargando-perfil'),
+                        size: 32,
+                        color: Paleta.tintaSuave,
+                      ),
+                    ),
+                  ),
+              ],
             ),
-          ),
-        ),
-      ),
     );
   }
 }
 
-class _Contenido extends StatelessWidget {
+enum _Vista { partidas, temporadas }
+
+class _Contenido extends StatefulWidget {
   final PerfilDeJugador perfil;
 
   const _Contenido({required this.perfil});
 
   @override
-  Widget build(BuildContext context) {
-    final textos = Theme.of(context).textTheme;
-    final rango = perfil.rango;
-    final estadisticas = perfil.estadisticas;
-    final lp = rango.lp;
+  State<_Contenido> createState() => _ContenidoState();
+}
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // El emblema entra con su "¡ding!"; lo demás, una cosa tras otra.
-        Center(child: EmblemaConDing(rango: rango, tamano: 96)),
+class _ContenidoState extends State<_Contenido> {
+  /// Las partidas de la 21.ª en adelante, que no vienen con el perfil (trae las últimas 20).
+  late final TablaPorTrozos<PartidaDeJugador> _masPartidas;
+  var _vista = _Vista.partidas;
+
+  static const _delPerfil = 20;
+
+  List<PartidaDeJugador> get _recientes => widget.perfil.partidasRecientes;
+
+  @override
+  void initState() {
+    super.initState();
+    _masPartidas = TablaPorTrozos<PartidaDeJugador>(pedir: _pedir, tamanoDelTrozo: _delPerfil)
+      ..addListener(() {
+        if (mounted) setState(() {});
+      });
+    // Con 20 ya se sabe que puede haber más: se pide la segunda tanda para saber cuántas son.
+    if (_recientes.length >= _delPerfil) _masPartidas.necesita(_delPerfil, _delPerfil + 1);
+  }
+
+  @override
+  void dispose() {
+    _masPartidas.dispose();
+    super.dispose();
+  }
+
+  Future<({int total, List<PartidaDeJugador> filas})> _pedir(int desde, int cuantos) async {
+    final pagina = await context.read<ClienteClasificacion>().partidasDe(
+      widget.perfil.usuario,
+      desde: desde,
+      cuantos: cuantos,
+    );
+    return (total: pagina.total, filas: pagina.partidas);
+  }
+
+  int get _total => _masPartidas.total ?? _recientes.length;
+
+  PartidaDeJugador? _partida(int i) => i < _recientes.length ? _recientes[i] : _masPartidas[i];
+
+  void _pedirPartidas(int desde, int hasta) {
+    if (hasta > _delPerfil) _masPartidas.necesita(desde < _delPerfil ? _delPerfil : desde, hasta);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final perfil = widget.perfil;
+    final textos = Theme.of(context).textTheme;
+    final hayPasadas = perfil.temporadasPasadas.isNotEmpty;
+    final vista = hayPasadas ? _vista : _Vista.partidas;
+
+    return HojaDePantalla(
+      cuerpo: [
+        _Cabecera(perfil: perfil),
         const SizedBox(height: 10),
-        Text(
-          perfil.usuario,
-          key: const ValueKey('usuario-del-perfil'),
-          textAlign: TextAlign.center,
-          style: textos.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
-        ),
-        Text(
-          rango.clasificado ? rango.nombre : 'En clasificación',
-          key: const ValueKey('rango-del-perfil'),
-          textAlign: TextAlign.center,
-          style: textos.titleMedium?.copyWith(color: rango.liga?.color == null ? Paleta.tintaSuave : Paleta.tinta),
-        ),
-        if (rango.clasificado && lp != null && rango.division != null) ...[
-          const SizedBox(height: 10),
-          _BarraDeLp(lp: lp),
-        ] else if (rango.clasificado && lp != null)
-          NumeroQueCuenta(
-            valor: lp,
-            construir: (context, n) => Text('$n LP', textAlign: TextAlign.center, style: textos.bodyMedium),
-          )
-        else
-          Text(
-            '${rango.jugadasDeClasificacion} de ${rango.deClasificacion} partidas de clasificación',
-            key: const ValueKey('progreso-de-clasificacion'),
-            textAlign: TextAlign.center,
-            style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
-          ),
-        const SizedBox(height: 16),
         Row(
           children: [
-            _Cifra(valor: estadisticas.partidas, nombre: 'Partidas'),
-            _Cifra(valor: estadisticas.victorias, nombre: 'Victorias'),
-            _Cifra(valor: estadisticas.porcentajeDeVictorias, sufijo: ' %', nombre: 'Ganadas'),
+            _Cifra(valor: perfil.estadisticas.partidas, nombre: 'Partidas'),
+            _Cifra(valor: perfil.estadisticas.victorias, nombre: 'Victorias'),
+            _Cifra(valor: perfil.estadisticas.porcentajeDeVictorias, sufijo: ' %', nombre: 'Ganadas'),
           ],
         ),
-        if (perfil.temporada != null) ...[
-          const SizedBox(height: 6),
-          Text(
-            'Temporada ${perfil.temporada!.numero}',
-            key: const ValueKey('temporada-del-perfil'),
-            textAlign: TextAlign.center,
-            style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
+        if (perfil.temporada != null || perfil.mejorLiga != null) ...[
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              if (perfil.temporada != null)
+                Expanded(
+                  child: Text(
+                    'Temporada ${perfil.temporada!.numero}',
+                    key: const ValueKey('temporada-del-perfil'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
+                  ),
+                )
+              else
+                const Spacer(),
+              if (perfil.mejorLiga != null)
+                Flexible(
+                  child: Text(
+                    'Mejor liga: ${perfil.mejorLiga}',
+                    key: const ValueKey('mejor-liga'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
+                  ),
+                ),
+            ],
           ),
         ],
-        if (perfil.mejorLiga != null) ...[
-          const SizedBox(height: 10),
-          Text(
-            'Mejor liga: ${perfil.mejorLiga}',
-            key: const ValueKey('mejor-liga'),
-            textAlign: TextAlign.center,
-            style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
+        const LineaDeTinta(),
+        if (hayPasadas) ...[
+          Row(
+            children: [
+              _Ficha(
+                clave: 'ver-partidas',
+                texto: 'Partidas',
+                elegida: vista == _Vista.partidas,
+                alTocar: () => setState(() => _vista = _Vista.partidas),
+              ),
+              const SizedBox(width: 8),
+              _Ficha(
+                clave: 'ver-temporadas',
+                texto: 'Temporadas',
+                elegida: vista == _Vista.temporadas,
+                alTocar: () => setState(() => _vista = _Vista.temporadas),
+              ),
+            ],
           ),
+          const SizedBox(height: 8),
         ],
-        const SizedBox(height: 16),
-        TarjetaDeSeccion(
-          titulo: 'Últimas partidas',
-          child: perfil.partidasRecientes.isEmpty
+        ParteFlexible(
+          minimo: 2 * _altoDeFila + ListaPorPaginas.altoDelPaginador,
+          child: vista == _Vista.temporadas
+              ? KeyedSubtree(
+                  key: const ValueKey('temporadas-pasadas'),
+                  child: ListaPorPaginas<TemporadaPasada>(
+                    clave: 'temporadas',
+                    total: perfil.temporadasPasadas.length,
+                    altoDeFila: _altoDeFila,
+                    elemento: (i) => perfil.temporadasPasadas[i],
+                    fila: (context, pasada, _) => _FilaDeTemporada(pasada: pasada),
+                  ),
+                )
+              : _total == 0
               ? Text(
                   'Todavía no jugó en línea.',
                   key: const ValueKey('sin-partidas'),
                   style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
                 )
-              : Column(
-                  children: [
-                    // Las partidas entran una tras otra.
-                    for (final (i, partida) in perfil.partidasRecientes.indexed)
-                      EntradaEscalonada(
-                        key: ValueKey('entrada-${partida.codigo}'),
-                        orden: i,
-                        desliz: 10,
-                        child: _FilaDePartida(partida: partida),
-                      ),
-                  ],
+              : ListaPorPaginas<PartidaDeJugador>(
+                  clave: 'partidas',
+                  total: _total,
+                  altoDeFila: _altoDeFila,
+                  elemento: _partida,
+                  necesita: _pedirPartidas,
+                  fila: (context, partida, _) => _FilaDePartida(partida: partida),
                 ),
         ),
-        if (perfil.temporadasPasadas.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          TarjetaDeSeccion(
-            key: const ValueKey('temporadas-pasadas'),
-            titulo: 'Temporadas pasadas',
-            child: Column(
-              children: [
-                for (final pasada in perfil.temporadasPasadas) _FilaDeTemporada(pasada: pasada),
-              ],
-            ),
+      ],
+    );
+  }
+}
+
+/// El alto de cada fila de las listas.
+const _altoDeFila = 52.0;
+
+/// Arriba: el emblema, el nombre, el rango, la barra de LP y el puesto en la tabla.
+class _Cabecera extends StatelessWidget {
+  final PerfilDeJugador perfil;
+
+  const _Cabecera({required this.perfil});
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = Theme.of(context).textTheme;
+    final rango = perfil.rango;
+    final lp = rango.lp;
+
+    return Row(
+      children: [
+        // El emblema entra con su "¡ding!"; lo demás, una cosa tras otra.
+        EmblemaConDing(rango: rango, tamano: 72),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(perfil.usuario, key: const ValueKey('usuario-del-perfil'), style: textos.titleLarge),
+              ),
+              Text(
+                rango.clasificado ? rango.nombre : 'En clasificación',
+                key: const ValueKey('rango-del-perfil'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textos.titleMedium,
+              ),
+              const SizedBox(height: 4),
+              if (rango.clasificado && lp != null && rango.division != null)
+                _BarraDeLp(lp: lp)
+              else if (rango.clasificado && lp != null)
+                NumeroQueCuenta(
+                  valor: lp,
+                  construir: (context, n) => Text('$n LP', style: textos.bodyMedium),
+                )
+              else
+                Text(
+                  '${rango.jugadasDeClasificacion} de ${rango.deClasificacion} partidas de clasificación',
+                  key: const ValueKey('progreso-de-clasificacion'),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
+                ),
+              if (perfil.puesto != null)
+                Text(
+                  '${perfil.puesto}.º en la tabla',
+                  key: const ValueKey('puesto-del-perfil'),
+                  style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
+                ),
+            ],
           ),
-        ],
+        ),
       ],
     );
   }
@@ -213,10 +322,43 @@ class _Cifra extends StatelessWidget {
           // Las cifras cuentan hasta su valor.
           NumeroQueCuenta(
             valor: valor,
-            construir: (context, n) => Text('$n$sufijo', style: textos.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+            construir: (context, n) => Text('$n$sufijo', style: textos.titleLarge),
           ),
           Text(nombre, style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave)),
         ],
+      ),
+    );
+  }
+}
+
+/// Un botón de elegir entre dos vistas.
+class _Ficha extends StatelessWidget {
+  final String clave;
+  final String texto;
+  final bool elegida;
+  final VoidCallback alTocar;
+
+  const _Ficha({required this.clave, required this.texto, required this.elegida, required this.alTocar});
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = Theme.of(context).textTheme;
+    return Expanded(
+      child: Material(
+        color: elegida ? Paleta.ficha : Paleta.cartonClaro,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: Paleta.tinta, width: 2),
+        ),
+        child: InkWell(
+          key: ValueKey(clave),
+          borderRadius: BorderRadius.circular(12),
+          onTap: alTocar,
+          child: SizedBox(
+            height: 38,
+            child: Center(child: Text(texto, style: textos.labelLarge)),
+          ),
+        ),
       ),
     );
   }
@@ -232,6 +374,7 @@ class _BarraDeLp extends StatelessWidget {
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
           key: const ValueKey('barra-de-lp'),
@@ -252,7 +395,7 @@ class _BarraDeLp extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 2),
         NumeroQueCuenta(
           valor: lp,
           construir: (context, n) => Text('$n / 100 LP', style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave)),
@@ -277,10 +420,13 @@ class _FilaDePartida extends StatelessWidget {
         : cambio > 0
         ? Paleta.disponible
         : Paleta.peligro;
+    final id = partida.id;
 
-    return Padding(
+    return InkWell(
       key: ValueKey('partida-${partida.codigo}'),
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      borderRadius: BorderRadius.circular(10),
+      // El detalle solo está si el servidor le dio un número a la partida.
+      onTap: id == null ? null : () => mostrarHojaDeLaPartida(context, id: id, partida: partida),
       child: Row(
         children: [
           SizedBox(
@@ -289,10 +435,13 @@ class _FilaDePartida extends StatelessWidget {
           ),
           Expanded(
             child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   puestoDe(partida.puesto, partida.jugadores),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: textos.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 Text(
@@ -301,16 +450,20 @@ class _FilaDePartida extends StatelessWidget {
                     if (partida.anulada) 'Anulada',
                     if (partida.estado != 'activo') estadoDeSalida(partida.estado),
                   ].join(' · '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
                 ),
               ],
             ),
           ),
+          const SizedBox(width: 6),
           Text(
             cambioDeLp(partida),
             key: ValueKey('cambio-${partida.codigo}'),
             style: textos.bodyMedium?.copyWith(color: color, fontWeight: FontWeight.w800),
           ),
+          if (id != null) const Icon(Icons.chevron_right_rounded, color: Paleta.tintaSuave, size: 20),
         ],
       ),
     );
@@ -327,38 +480,40 @@ class _FilaDeTemporada extends StatelessWidget {
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
     final rango = pasada.rango;
-    return Padding(
+    return Row(
       key: ValueKey('temporada-${pasada.temporada}'),
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 34,
-            child: Text('T${pasada.temporada}', style: textos.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+      children: [
+        SizedBox(
+          width: 34,
+          child: Text('T${pasada.temporada}', style: textos.titleMedium),
+        ),
+        EmblemaDeRango(rango: rango, tamano: 32),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                rango.clasificado ? rango.detalle : 'Sin clasificar',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textos.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              Text(
+                [
+                  pasada.partidas == 1 ? '1 partida' : '${pasada.partidas} partidas',
+                  '${pasada.victorias} ${pasada.victorias == 1 ? 'victoria' : 'victorias'}',
+                  if (pasada.mejorLiga != null) 'mejor: ${pasada.mejorLiga}',
+                ].join(' · '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
+              ),
+            ],
           ),
-          EmblemaDeRango(rango: rango, tamano: 34),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  rango.clasificado ? rango.detalle : 'Sin clasificar',
-                  style: textos.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                Text(
-                  [
-                    pasada.partidas == 1 ? '1 partida' : '${pasada.partidas} partidas',
-                    '${pasada.victorias} ${pasada.victorias == 1 ? 'victoria' : 'victorias'}',
-                    if (pasada.mejorLiga != null) 'mejor: ${pasada.mejorLiga}',
-                  ].join(' · '),
-                  style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

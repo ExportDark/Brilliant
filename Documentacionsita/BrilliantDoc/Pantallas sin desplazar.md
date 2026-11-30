@@ -108,3 +108,10 @@ bandeja con desplazamiento que usaban antes.
   entre las flechas y tu fila fija.
 - El podio de Jugar muestra hasta **cinco** (si caben) y se llama "Los mejores".
 - Los nombres de las ligas se achican en vez de cortarse con "…".
+
+### Perfil (2026-11-30)
+
+Cabecera horizontal (el emblema de 72 y al lado el nombre, el rango, la barra de LP y el puesto) ·
+cifras · una línea con la temporada y la mejor liga · línea · las fichas Partidas/Temporadas · **la lista
+por páginas**. Con 20 partidas, antes sumaba unos 800 dp de más y se desplazaba; ahora son unas 6 filas por
+página en 360×800. El **detalle de una partida** es una hoja de abajo con los jugadores por páginas.

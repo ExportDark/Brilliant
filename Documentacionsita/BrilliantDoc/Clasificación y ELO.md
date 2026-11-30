@@ -184,10 +184,17 @@ ver las cuentas de otros (ver [[Servidor de cuentas]]). Pide sesión, como todo.
   jugadores cuyo nombre contiene ese texto, con su puesto real (también los que siguen
   clasificándose). Al tocar a uno se abre su perfil. Sin conexión lo dice y deja "Intentar de nuevo".
   (Antes decía "Todavía no tienes rango" a quien estaba fuera de los 200 primeros: ya no.)
-- **`PantallaPerfilDeJugador`:** el emblema grande, el rango, la barra de LP (de 0 a 100),
-  partidas, victorias y % ganadas, la mejor liga y **"Últimas partidas"**: la fecha, el puesto
-  ("1.º de 4"), el mapa, si se rindió y **+18 LP** o **−12 LP** ("Clasificación" mientras se
-  clasifica). "Mi cuenta" suma **"Ver mi perfil"**.
+- **`PantallaPerfilDeJugador`** (2026-11-30: una hoja que no se desplaza): arriba el emblema (72), el
+  nombre, el rango, la barra de LP (de 0 a 100) y su **puesto en la tabla**; las cifras (partidas,
+  victorias y % ganadas); y "Temporada 3 · Mejor liga: Oro I". Debajo, dos fichas, **Partidas** y
+  **Temporadas** (la segunda solo si tiene temporadas pasadas), y la **lista por páginas** de lo que se
+  eligió. Las partidas: la fecha, el puesto ("1.º de 4"), el mapa, si se rindió o fue anulada y **+18 LP**
+  o **−12 LP** (el que se aplicó; "Clasificación" mientras se clasifica). Vienen las últimas 20 con el
+  perfil y las demás se piden al servidor por páginas. **Al tocar una partida** se abre el **detalle**
+  (`hoja_de_la_partida.dart`): quién jugó, el puesto, los puntos y los LP de cada uno, con una nota si
+  subió, bajó o lo protegió el colchón; "Cuenta borrada" si ya no existe, y al tocar a otro se abre su
+  perfil. Las temporadas pasadas: T1, T2… con el rango en que terminó, sus partidas y victorias y su mejor
+  liga. "Mi cuenta" suma **"Ver mi perfil"**.
 - **El emblema** (`EmblemaDeRango`) es un escudo dibujado, del color de su liga, con el número
   de su división; una estrella en Maestro y un trofeo en Retador; gris con "?" en clasificación.
   Está dibujado aquí: no son las imágenes de Riot. Colores: Bronce cobre, Plata gris azulado,
