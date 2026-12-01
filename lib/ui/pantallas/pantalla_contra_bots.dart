@@ -7,6 +7,7 @@ import '../../multijugador/bots/bot.dart';
 import '../../multijugador/bots/conductor_de_bots.dart';
 import '../../multijugador/motor/cliente_salas_local.dart';
 import '../../multijugador/motor/motor_de_salas.dart';
+import '../widgets/fichas_de_opcion.dart';
 import '../widgets/piezas.dart';
 import '../widgets/tarjeta_de_mapa.dart';
 import 'multijugador/pantalla_multijugador.dart';
@@ -99,29 +100,23 @@ class _PantallaContraBotsState extends State<PantallaContraBots> {
                         const SizedBox(height: 16),
                         Text('Bots', style: textos.titleMedium),
                         const SizedBox(height: 8),
-                        SegmentedButton<int>(
-                          key: const ValueKey('cuantos-bots'),
-                          showSelectedIcon: false,
-                          segments: [
-                            for (var n = 1; n <= 5; n++)
-                              ButtonSegment(value: n, label: Text('$n'), tooltip: _cuantosBots(n)),
-                          ],
-                          selected: {_bots},
-                          onSelectionChanged: (elegidos) => setState(() => _bots = elegidos.single),
+                        FichasDeOpcion<int>(
+                          clave: 'cuantos-bots',
+                          valores: const [1, 2, 3, 4, 5],
+                          elegida: _bots,
+                          etiqueta: (n) => '$n',
+                          ayuda: _cuantosBots,
+                          alElegir: (n) => setState(() => _bots = n),
                         ),
                         const SizedBox(height: 16),
                         Text('Dificultad', style: textos.titleMedium),
                         const SizedBox(height: 8),
-                        SegmentedButton<Dificultad>(
-                          key: const ValueKey('dificultad'),
-                          showSelectedIcon: false,
-                          segments: [
-                            for (final dificultad in Dificultad.values)
-                              ButtonSegment(value: dificultad, label: Text(dificultad.nombre)),
-                          ],
-                          selected: {_dificultad},
-                          onSelectionChanged: (elegidas) =>
-                              setState(() => _dificultad = elegidas.single),
+                        FichasDeOpcion<Dificultad>(
+                          clave: 'dificultad',
+                          valores: Dificultad.values,
+                          elegida: _dificultad,
+                          etiqueta: (d) => d.nombre,
+                          alElegir: (d) => setState(() => _dificultad = d),
                         ),
                       ],
                     ),

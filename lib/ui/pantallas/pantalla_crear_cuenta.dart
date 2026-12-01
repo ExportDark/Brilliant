@@ -13,6 +13,7 @@ import '../widgets/recuadro_de_aviso.dart';
 import '../widgets/servidor_para_entrar.dart';
 import 'dialogo_del_servidor.dart';
 import '../widgets/piezas.dart';
+import '../widgets/dialogo_de_carton.dart';
 
 /// "Crear cuenta": usuario y contraseña, escrita dos veces. Al crearla se
 /// inicia sesión sola y se pasa a elegir el mapa.
@@ -224,7 +225,7 @@ class _PantallaCrearCuentaState extends State<PantallaCrearCuenta> {
                             IndicadorDelServidor(
                               alTocar: state.ocupado
                                   ? null
-                                  : () => showDialog<void>(
+                                  : () => mostrarDialogoDeCarton<void>(
                                       context: context,
                                       builder: (_) =>
                                           const DialogoDelServidor(),

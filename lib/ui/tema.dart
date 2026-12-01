@@ -254,11 +254,12 @@ ThemeData temaBrilliant() {
       helperMaxLines: 3,
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: Paleta.carton,
+      // Todos los diálogos, iguales: el cartón claro y el mismo redondeo que los que arman su propio Dialog.
+      backgroundColor: Paleta.cartonClaro,
       surfaceTintColor: Colors.transparent,
       iconColor: Paleta.tinta,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(22),
         side: const BorderSide(color: Paleta.tinta, width: grosorDeTinta),
       ),
       titleTextStyle: const TextStyle(

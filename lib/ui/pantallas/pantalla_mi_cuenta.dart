@@ -12,6 +12,7 @@ import '../widgets/recuadro_de_aviso.dart';
 import '../widgets/inicial_del_usuario.dart';
 import '../widgets/piezas.dart';
 import 'clasificacion/pantalla_perfil_de_jugador.dart';
+import '../widgets/dialogo_de_carton.dart';
 
 /// "Mi cuenta": el usuario de la sesión, cerrar sesión, pasar a jugar sin conexión y
 /// borrar la cuenta. Se abre desde el ícono de persona del inicio en línea.
@@ -24,7 +25,7 @@ class PantallaMiCuenta extends StatelessWidget {
 
   Future<void> _preguntarSiBorrar(BuildContext context) {
     context.read<SesionBloc>().add(const AvisosDescartados());
-    return showDialog<void>(
+    return mostrarDialogoDeCarton<void>(
       context: context,
       builder: (_) => const _DialogoBorrarCuenta(),
     );

@@ -11,11 +11,12 @@ import '../../widgets/tablero_widget.dart';
 import 'marcador.dart';
 import 'tablero_chico.dart';
 import 'textos_multijugador.dart';
+import '../../widgets/dialogo_de_carton.dart';
 
 /// Abre el tablero de [usuario] en grande, encima de la partida.
 Future<void> mostrarTableroDe(BuildContext context, String usuario) {
   final bloc = context.read<SalaBloc>();
-  return showDialog<void>(
+  return mostrarDialogoDeCarton<void>(
     context: context,
     builder: (_) => BlocProvider.value(
       value: bloc,

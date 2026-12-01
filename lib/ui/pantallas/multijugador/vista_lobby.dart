@@ -9,6 +9,7 @@ import '../../../multijugador/sala_bloc.dart';
 import '../../../multijugador/sala_event.dart';
 import '../../../multijugador/sala_state.dart';
 import '../../../modelo/mapa.dart';
+import '../../animacion/cartoon.dart';
 import '../../tema.dart';
 import '../../widgets/tarjeta_de_mapa.dart';
 import 'confirmar_salida.dart';
@@ -262,7 +263,15 @@ class _BotonDeCopiarState extends State<_BotonDeCopiar> {
     return IconButton(
       key: const ValueKey('copiar-codigo'),
       tooltip: _copiado ? 'Copiado' : 'Copiar el código',
-      icon: Icon(_copiado ? Icons.check_rounded : Icons.copy_rounded),
+      // El ícono pasa a la palomita con un rebote de goma.
+      icon: AnimatedSwitcher(
+        duration: Cartoon.duracion(context, Cartoon.toque),
+        transitionBuilder: (hijo, animacion) => ScaleTransition(
+          scale: CurvedAnimation(parent: animacion, curve: curvaDeGoma),
+          child: hijo,
+        ),
+        child: Icon(_copiado ? Icons.check_rounded : Icons.copy_rounded, key: ValueKey(_copiado)),
+      ),
       onPressed: _copiar,
     );
   }

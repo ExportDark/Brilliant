@@ -76,3 +76,19 @@ emulador (que dibuja por software: en un celular real gasta menos). **2026-11-29
 
 Es decir, de ~7 % de un núcleo a ~1,3 % (y ~0,4 % sin nada ambiental). Por eso la frecuencia bajó
 (brinco cada 15 s, brillo cada 20 s) y todo va a 12 cuadros.
+
+## Diálogos, fichas y el lobby (2026-11-30)
+
+Todo esto pasa cuando algo pasa (nada se mueve solo) y con "Quitar animaciones" se ve directo el final:
+
+- **Todos los diálogos** se abren con `mostrarDialogoDeCarton` (en lugar de `showDialog`): crecen desde un poco más
+  chicos con el **rebote de goma** y un fundido de 320 ms. Y se ven iguales: el tema (`dialogTheme`) usa el cartón claro
+  con borde de tinta y redondeo de 22, el mismo de los que arman su propio `Dialog` (invitación, partida encontrada,
+  resumen de fin de temporada). Antes había tres estilos.
+- **`FichasDeOpcion<T>`** reemplaza al `SegmentedButton` de Material en "Contra bots" (los bots y la dificultad): fichas de
+  cartón en una fila, la elegida en amarillo, que se hunden al tocarlas.
+- **"¡Partida encontrada!"**: el anillo de los segundos se vacía **de a poquito, "en dos" (12 cuadros por segundo)**, en lugar
+  de saltar una vez por segundo; en los últimos 5 segundos se pone rojo y el número **tiembla** con cada segundo; y cada
+  marca de "aceptó" entra con rebote.
+- **Lobby**: el que llega después **entra con un rebote de goma** (los que ya estaban, no), y copiar el código pasa del ícono
+  a la palomita con rebote.

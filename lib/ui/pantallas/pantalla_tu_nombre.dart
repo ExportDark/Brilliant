@@ -10,6 +10,7 @@ import '../widgets/indicador_del_servidor.dart';
 import '../widgets/inicial_del_usuario.dart';
 import '../widgets/piezas.dart';
 import 'dialogo_del_servidor.dart';
+import '../widgets/dialogo_de_carton.dart';
 
 /// "Tu nombre": sin conexión, el nombre con que se juega, para cambiarlo, y la puerta a
 /// jugar en línea ("Iniciar sesión"). Se abre desde el ícono de persona de "Elige un
@@ -130,7 +131,7 @@ class _PantallaTuNombreState extends State<PantallaTuNombre> {
                         ),
                         const SizedBox(height: 12),
                         IndicadorDelServidor(
-                          alTocar: () => showDialog<void>(
+                          alTocar: () => mostrarDialogoDeCarton<void>(
                             context: context,
                             builder: (_) => const DialogoDelServidor(),
                           ),

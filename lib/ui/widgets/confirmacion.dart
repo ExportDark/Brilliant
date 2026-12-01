@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tema.dart';
+import 'dialogo_de_carton.dart';
 
 /// Pregunta antes de algo que no tiene vuelta (salir de la partida, rendirse) y devuelve
 /// si dijo que sí. El botón de hacerlo va en rojo; el de quedarse, como texto.
@@ -12,7 +13,7 @@ Future<bool> confirmar(
   String no = 'Seguir jugando',
   Key? claveSi,
 }) async {
-  final respuesta = await showDialog<bool>(
+  final respuesta = await mostrarDialogoDeCarton<bool>(
     context: context,
     builder: (contexto) => AlertDialog(
       title: Text(titulo),

@@ -5,8 +5,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../multijugador/cola.dart';
 import '../../../multijugador/cola_cubit.dart';
+import '../../animacion/cartoon.dart';
 import '../../tema.dart';
 import '../../widgets/piezas.dart';
+import '../../widgets/dialogo_de_carton.dart';
 
 /// "¡Partida encontrada!": con el tiempo que queda para aceptar, una marca por cada jugador
 /// (llena si ya aceptó), y "Aceptar" y "Rechazar". Nunca dice contra quién se juega. Se cierra
@@ -14,7 +16,7 @@ import '../../widgets/piezas.dart';
 ///
 /// Se abre con [mostrarPartidaEncontrada]; necesita un [ColaCubit] más arriba.
 Future<void> mostrarPartidaEncontrada(BuildContext context, ColaCubit cola) {
-  return showDialog<void>(
+  return mostrarDialogoDeCarton<void>(
     context: context,
     barrierDismissible: false,
     builder: (_) => BlocProvider.value(value: cola, child: const DialogoPartidaEncontrada()),
@@ -102,19 +104,31 @@ class _Contenido extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
+                // El anillo se vacía de a poquito, a 12 cuadros por segundo ("en dos"), en vez de saltar
+                // una vez por segundo.
                 SizedBox.expand(
-                  child: CircularProgressIndicator(
-                    key: const ValueKey('anillo-de-aceptar'),
-                    value: fraccion,
-                    strokeWidth: 7,
-                    backgroundColor: Paleta.baseTablero,
-                    color: segundos <= 5 ? Paleta.peligro : Paleta.ficha,
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(end: fraccion),
+                    duration: Cartoon.duracion(context, const Duration(seconds: 1)),
+                    curve: const EnDos(Curves.linear, Duration(seconds: 1)),
+                    builder: (context, valor, _) => CircularProgressIndicator(
+                      key: const ValueKey('anillo-de-aceptar'),
+                      value: valor,
+                      strokeWidth: 7,
+                      backgroundColor: Paleta.baseTablero,
+                      color: segundos <= 5 ? Paleta.peligro : Paleta.ficha,
+                    ),
                   ),
                 ),
-                Text(
-                  '$segundos',
-                  key: const ValueKey('segundos-para-aceptar'),
-                  style: textos.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+                // En los últimos 5 segundos, el número tiembla un instante con cada uno.
+                Sacudida(
+                  disparador: segundos,
+                  activa: segundos <= 5,
+                  child: Text(
+                    '$segundos',
+                    key: const ValueKey('segundos-para-aceptar'),
+                    style: textos.headlineSmall?.copyWith(color: segundos <= 5 ? Paleta.peligro : Paleta.tinta),
+                  ),
                 ),
               ],
             ),
@@ -129,15 +143,24 @@ class _Contenido extends StatelessWidget {
             key: const ValueKey('marcas-de-aceptar'),
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              // Cada marca de "aceptó" entra con rebote de goma.
               for (var i = 0; i < propuesta.jugadores; i++)
-                Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: 16,
-                  height: 16,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: i < propuesta.aceptaron ? Paleta.disponible : Paleta.cartonClaro,
-                    border: Border.all(color: Paleta.tinta, width: 2),
+                TweenAnimationBuilder<double>(
+                  tween: Tween(end: i < propuesta.aceptaron ? 1.0 : 0.0),
+                  duration: Cartoon.duracion(context, Cartoon.toque),
+                  curve: curvaDeGoma,
+                  builder: (context, v, _) => Transform.scale(
+                    scale: 0.85 + 0.15 * v,
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      width: 16,
+                      height: 16,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Color.lerp(Paleta.cartonClaro, Paleta.disponible, v.clamp(0.0, 1.0)),
+                        border: Border.all(color: Paleta.tinta, width: 2),
+                      ),
+                    ),
                   ),
                 ),
             ],

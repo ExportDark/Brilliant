@@ -3,13 +3,14 @@ import 'package:flutter/material.dart';
 import '../../../amigos/modelos.dart';
 import '../../tema.dart';
 import '../../widgets/piezas.dart';
+import '../../widgets/dialogo_de_carton.dart';
 
 /// "beto te invita a su sala": "Unirme" o "Ahora no". Devuelve `true` si se quiere unir.
 Future<bool> mostrarDialogoDeInvitacion(
   BuildContext context,
   InvitacionRecibida invitacion,
 ) async {
-  final unirse = await showDialog<bool>(
+  final unirse = await mostrarDialogoDeCarton<bool>(
     context: context,
     barrierDismissible: false,
     builder: (contexto) {

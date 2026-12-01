@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../../multijugador/modelos.dart';
+import '../../animacion/cartoon.dart';
 import '../../tema.dart';
 import 'textos_multijugador.dart';
 
 /// Los jugadores de la sala: el anfitrión marcado, sus puntos, y si ya jugó la ronda
 /// (o ya repartió, en la preparación). Solo lo público: nunca sus números.
-class ListaDeJugadores extends StatelessWidget {
+class ListaDeJugadores extends StatefulWidget {
   final List<JugadorEnSala> jugadores;
   final String yo;
 
@@ -31,6 +32,21 @@ class ListaDeJugadores extends StatelessWidget {
     this.conAnfitrion = true,
     this.columnas = 1,
   });
+
+  @override
+  State<ListaDeJugadores> createState() => _ListaDeJugadoresState();
+}
+
+class _ListaDeJugadoresState extends State<ListaDeJugadores> {
+  /// Los que ya estaban al abrirse la pantalla: los que llegan después entran con un rebote.
+  late final _vistos = {for (final j in widget.jugadores) j.usuario};
+
+  List<JugadorEnSala> get jugadores => widget.jugadores;
+  String get yo => widget.yo;
+  bool get conPuntos => widget.conPuntos;
+  bool get conListo => widget.conListo;
+  bool get conAnfitrion => widget.conAnfitrion;
+  int get columnas => widget.columnas;
 
   @override
   Widget build(BuildContext context) {
@@ -60,6 +76,15 @@ class ListaDeJugadores extends StatelessWidget {
   }
 
   Widget _fila(TextTheme textos, JugadorEnSala jugador) {
+    final llegaAhora = _vistos.add(jugador.usuario);
+    return _EntraConRebote(
+      key: ValueKey('entra-${jugador.usuario}'),
+      animar: llegaAhora,
+      child: _contenidoDeLaFila(textos, jugador),
+    );
+  }
+
+  Widget _contenidoDeLaFila(TextTheme textos, JugadorEnSala jugador) {
     return
           Padding(
             key: ValueKey('jugador-${jugador.usuario}'),
@@ -131,5 +156,45 @@ class ListaDeJugadores extends StatelessWidget {
     return etiquetas.isEmpty
         ? jugador.usuario
         : '${jugador.usuario} (${etiquetas.join(', ')})';
+  }
+}
+
+/// Aparece creciendo con un rebote de goma, una sola vez, si [animar]; si no, ya está. Con "Quitar animaciones",
+/// ya está.
+class _EntraConRebote extends StatefulWidget {
+  final bool animar;
+  final Widget child;
+
+  const _EntraConRebote({super.key, required this.animar, required this.child});
+
+  @override
+  State<_EntraConRebote> createState() => _EntraConReboteState();
+}
+
+class _EntraConReboteState extends State<_EntraConRebote> with SingleTickerProviderStateMixin {
+  late final _controlador = AnimationController(vsync: this, duration: Cartoon.entrada, value: 1);
+  var _arrancada = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_arrancada) {
+      _arrancada = true;
+      if (widget.animar && !Cartoon.quieto(context)) _controlador.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controlador.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ScaleTransition(
+      scale: _controlador.drive(CurveTween(curve: curvaDeGoma)),
+      child: widget.child,
+    );
   }
 }

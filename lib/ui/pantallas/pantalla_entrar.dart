@@ -17,6 +17,7 @@ import '../widgets/servidor_para_entrar.dart';
 import 'dialogo_del_servidor.dart';
 import 'pantalla_crear_cuenta.dart';
 import '../widgets/piezas.dart';
+import '../widgets/dialogo_de_carton.dart';
 
 /// "Entrar": la pantalla con la que arranca la app si no hay sesión. Tiene dos caras, una
 /// por [ModoDeJuego]:
@@ -148,7 +149,7 @@ class _PantallaEntrarState extends State<PantallaEntrar> {
 
   void _cambiarServidor() {
     _sesion.add(const AvisosDescartados());
-    showDialog<void>(
+    mostrarDialogoDeCarton<void>(
       context: context,
       builder: (_) => const DialogoDelServidor(),
     );

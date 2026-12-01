@@ -5,12 +5,13 @@ import '../../animacion/entradas.dart';
 import '../../tema.dart';
 import '../../widgets/insignia_de_temporada.dart';
 import '../../widgets/piezas.dart';
+import '../../widgets/dialogo_de_carton.dart';
 
 /// El resumen de fin de temporada, que se muestra una sola vez: la primera vez que se abre la app después de
 /// que cerró una temporada en la que se jugó. Dice en qué liga se terminó, en qué puesto, la insignia que se
 /// lleva y que el emblema lleva el marco de esa liga hasta el próximo cierre.
 Future<void> mostrarResumenDeTemporada(BuildContext context, ResumenDeTemporada resumen) {
-  return showDialog<void>(
+  return mostrarDialogoDeCarton<void>(
     context: context,
     barrierDismissible: false,
     builder: (contexto) {
