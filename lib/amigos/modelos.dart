@@ -1,3 +1,4 @@
+import '../clasificacion/ligas.dart';
 import '../clasificacion/modelos.dart';
 
 /// Qué está haciendo un amigo, como lo cuenta el servidor.
@@ -31,10 +32,14 @@ class AmigoEnLista {
   final EstadoDeAmigo estado;
   final RangoDeJugador rango;
 
+  /// La liga del marco de su emblema (su mejor liga de la última temporada que cerró), si tiene.
+  final Liga? marco;
+
   const AmigoEnLista({
     required this.usuario,
     required this.estado,
     required this.rango,
+    this.marco,
   });
 
   factory AmigoEnLista.desdeJson(Map<String, dynamic> json) {
@@ -46,6 +51,7 @@ class AmigoEnLista {
       usuario: json['usuario'] as String,
       estado: estado,
       rango: RangoDeJugador.desdeJson(json['rango'] as Map<String, dynamic>),
+      marco: json['marco'] is String ? Liga.desdeCodigo(json['marco'] as String) : null,
     );
   }
 }

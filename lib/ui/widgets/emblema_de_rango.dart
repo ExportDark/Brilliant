@@ -15,7 +15,12 @@ class EmblemaDeRango extends StatelessWidget {
   final RangoDeJugador? rango;
   final double tamano;
 
-  const EmblemaDeRango({super.key, required this.rango, this.tamano = 44});
+  /// La liga del marco: un aro de su color alrededor del escudo. Es lo que se lleva quien se
+  /// clasificó en la última temporada que cerró (su mejor liga), hasta que cierre la siguiente. El
+  /// emblema mide lo mismo con marco que sin él: el escudo se achica un poco por dentro.
+  final Liga? marco;
+
+  const EmblemaDeRango({super.key, required this.rango, this.tamano = 44, this.marco});
 
   @override
   Widget build(BuildContext context) {
@@ -36,26 +41,83 @@ class EmblemaDeRango extends StatelessWidget {
       centro = Text(romano(division), style: _estilo(lado * (division == 3 || division == 4 ? 0.85 : 1), tinta));
     }
 
-    return Semantics(
-      label: rango?.nombre ?? 'En clasificación',
-      excludeSemantics: true,
-      child: SizedBox(
-        key: const ValueKey('emblema-de-rango'),
-        width: tamano,
-        height: tamano * 1.1,
-        child: CustomPaint(
-          painter: _PintorDelEscudo(color, liga == Liga.retador),
-          child: Padding(
-            padding: EdgeInsets.only(bottom: tamano * 0.1),
-            child: Center(child: centro),
-          ),
+    final escudo = SizedBox(
+      key: const ValueKey('emblema-de-rango'),
+      width: tamano,
+      height: tamano * 1.1,
+      child: CustomPaint(
+        painter: _PintorDelEscudo(color, liga == Liga.retador),
+        child: Padding(
+          padding: EdgeInsets.only(bottom: tamano * 0.1),
+          child: Center(child: centro),
         ),
       ),
+    );
+    final marco = this.marco;
+    return Semantics(
+      label: marco == null
+          ? rango?.nombre ?? 'En clasificación'
+          : '${rango?.nombre ?? 'En clasificación'}, marco de ${marco.nombre}',
+      excludeSemantics: true,
+      child: marco == null
+          ? escudo
+          : SizedBox(
+              key: ValueKey('marco-${marco.codigo}'),
+              width: tamano,
+              height: tamano * 1.1,
+              child: CustomPaint(
+                painter: _PintorDelMarco(marco.color, marco == Liga.retador),
+                child: Center(child: Transform.scale(scale: 0.74, child: escudo)),
+              ),
+            ),
     );
   }
 
   static TextStyle _estilo(double tamano, Color color) =>
       TextStyle(fontFamily: familiaDeTitulos, fontSize: tamano, color: color, height: 1);
+}
+
+/// El aro de un marco: un anillo del color de la liga con su contorno de tinta; el de Retador lleva además
+/// un hilo azul por dentro, para no confundirlo con el de Oro.
+class _PintorDelMarco extends CustomPainter {
+  final Color color;
+  final bool conHiloAzul;
+
+  _PintorDelMarco(this.color, this.conHiloAzul);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centro = size.center(Offset.zero);
+    final radio = math.min(size.width, size.height) / 2;
+    final grosor = math.max(2.5, size.width * 0.1);
+    final aro = Rect.fromCircle(center: centro, radius: radio - grosor / 2);
+    canvas.drawOval(aro, Paint()..color = Colors.transparent);
+    canvas.drawOval(
+      aro,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = grosor,
+    );
+    final contorno = Paint()
+      ..color = Paleta.tinta
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = math.max(1.2, size.width * 0.035);
+    canvas.drawOval(Rect.fromCircle(center: centro, radius: radio - 0.6), contorno);
+    canvas.drawOval(Rect.fromCircle(center: centro, radius: radio - grosor + 0.6), contorno);
+    if (conHiloAzul) {
+      canvas.drawOval(
+        Rect.fromCircle(center: centro, radius: radio - grosor / 2),
+        Paint()
+          ..color = const Color(0xFF2D6CDF)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = grosor * 0.25,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PintorDelMarco antes) => antes.color != color || antes.conHiloAzul != conHiloAzul;
 }
 
 class _PintorDelEscudo extends CustomPainter {

@@ -463,7 +463,7 @@ class _FilaDeAmigo extends StatelessWidget {
         padding: const EdgeInsets.only(left: 6),
         child: Row(
           children: [
-            EmblemaDeRango(rango: amigo.rango, tamano: 34),
+            EmblemaDeRango(rango: amigo.rango, tamano: 34, marco: amigo.marco),
             const SizedBox(width: 10),
             Expanded(
               child: Column(

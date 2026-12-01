@@ -7,6 +7,7 @@ import '../../../cuenta/servidor_state.dart';
 import '../../../cuenta/sesion_bloc.dart';
 import '../../../cuenta/sesion_event.dart';
 import '../../../amigos/avisos_cubit.dart';
+import '../../../clasificacion/cliente_clasificacion.dart';
 import '../../../amigos/cliente_amigos.dart';
 import '../../../multijugador/cliente_cola.dart';
 import '../../../multijugador/cliente_salas.dart';
@@ -25,6 +26,7 @@ import '../inicio/pestanas.dart';
 import '../inicio/pestanas_del_inicio.dart';
 import '../clasificacion/pantalla_clasificacion.dart';
 import '../clasificacion/pantalla_ligas.dart';
+import '../clasificacion/resumen_de_temporada.dart';
 import 'avisos_de_zona.dart';
 import 'rendirse.dart';
 import 'hoja_como_va.dart';
@@ -151,6 +153,29 @@ class _PantallaInicioEnLineaState extends State<PantallaInicioEnLinea> {
 
   /// La pestaña que se ve en el inicio: se conserva al entrar a una sala y volver.
   final _pestana = ValueNotifier(PestanaDelInicio.jugar);
+
+  @override
+  void initState() {
+    super.initState();
+    // Al abrir: si cerró una temporada en la que se jugó, el resumen se muestra una vez.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _revisarElResumen());
+  }
+
+  /// Pide mi clasificación y, si tengo un resumen de fin de temporada pendiente, lo muestra y avisa al
+  /// servidor que ya lo vi (así no vuelve). No molesta si algo falla, ni si hay una partida encontrada por
+  /// aceptar.
+  Future<void> _revisarElResumen() async {
+    if (!mounted) return;
+    final cliente = context.read<ClienteClasificacion>();
+    try {
+      final resumen = (await cliente.yo()).resumenPendiente;
+      if (resumen == null || !mounted || _cola.state.hayPropuesta) return;
+      await mostrarResumenDeTemporada(context, resumen);
+      await cliente.marcarResumenVisto(resumen.temporada);
+    } on Object {
+      // Es un adorno: si no se pudo, queda para la próxima.
+    }
+  }
 
   @override
   void dispose() {

@@ -13,6 +13,7 @@ import '../../widgets/hoja_de_pantalla.dart';
 import '../../widgets/lista_por_paginas.dart';
 import '../../widgets/recuadro_de_aviso.dart';
 import '../inicio/barra_del_inicio.dart';
+import 'hoja_de_temporadas.dart';
 import 'pantalla_perfil_de_jugador.dart';
 import 'textos_clasificacion.dart';
 
@@ -41,6 +42,11 @@ class _ContenidoDeClasificacionState extends State<ContenidoDeClasificacion> {
   TemporadaActual? _temporada;
   MiPuestoEnLaTabla? _yo;
 
+  /// La temporada ya terminada cuya tabla final se está viendo (`null`: la actual).
+  int? _vista;
+  TablaPorTrozos<FilaDeTemporada>? _final;
+  FilaDeTemporada? _miFilaFinal;
+
   /// Si se está buscando a alguien por su nombre, y lo que se encontró.
   var _buscando = false;
   List<FilaDeClasificacion>? _encontrados;
@@ -60,7 +66,45 @@ class _ContenidoDeClasificacionState extends State<ContenidoDeClasificacion> {
     _campo.dispose();
     _controlador.dispose();
     _trozos.dispose();
+    _final?.dispose();
     super.dispose();
+  }
+
+  Future<void> _elegirTemporada() async {
+    final elegida = await mostrarTemporadas(context, actual: _temporada?.numero, viendo: _vista);
+    if (elegida == null || !mounted) return;
+    if (elegida.numero == null) {
+      _volverALaActual();
+    } else if (elegida.numero != _vista) {
+      _verLaFinal(elegida.numero!);
+    }
+  }
+
+  /// Muestra la tabla final de la temporada [numero] (ya terminada).
+  void _verLaFinal(int numero) {
+    final cliente = context.read<ClienteClasificacion>();
+    _final?.dispose();
+    _miFilaFinal = null;
+    _final = TablaPorTrozos<FilaDeTemporada>(
+      pedir: (desde, cuantos) async {
+        final tabla = await cliente.tablaDeTemporada(numero, desde: desde, cuantos: cuantos);
+        _miFilaFinal = tabla.yo;
+        return (total: tabla.total, filas: tabla.jugadores);
+      },
+    )..addListener(_alCambiar);
+    _final!.necesita(0, 1);
+    _espera?.cancel();
+    setState(() {
+      _vista = numero;
+      _buscando = false;
+      _encontrados = null;
+    });
+  }
+
+  void _volverALaActual() {
+    _final?.dispose();
+    _final = null;
+    setState(() => _vista = null);
   }
 
   void _alCambiar() {
@@ -146,15 +190,19 @@ class _ContenidoDeClasificacionState extends State<ContenidoDeClasificacion> {
     return HojaDePantalla(
       sobresaleLaBarra: BarraDelInicio.sobresale,
       cuerpo: [
-        _buscando
-            ? _CampoDeBusqueda(controlador: _campo, alEscribir: _alEscribir, alCerrar: _cerrarLaBusqueda)
-            : _Cabecera(
-                temporada: _temporada,
-                alBuscar: _trozos.total == null ? null : _abrirLaBusqueda,
-                alActualizar: _trozos.cargando ? null : _actualizar,
-              ),
+        if (_vista != null)
+          _CabeceraFinal(numero: _vista!, alElegir: _elegirTemporada, alVolver: _volverALaActual)
+        else if (_buscando)
+          _CampoDeBusqueda(controlador: _campo, alEscribir: _alEscribir, alCerrar: _cerrarLaBusqueda)
+        else
+          _Cabecera(
+            temporada: _temporada,
+            alElegirTemporada: _elegirTemporada,
+            alBuscar: _trozos.total == null ? null : _abrirLaBusqueda,
+            alActualizar: _trozos.cargando ? null : _actualizar,
+          ),
         const LineaDeTinta(),
-        ParteFlexible(minimo: _altoMinimoDeLaLista, child: _cuerpo(usuario)),
+        ParteFlexible(minimo: _altoMinimoDeLaLista, child: _vista != null ? _cuerpoFinal(usuario) : _cuerpo(usuario)),
       ],
     );
   }
@@ -171,6 +219,61 @@ class _ContenidoDeClasificacionState extends State<ContenidoDeClasificacion> {
       }
     }
     return null;
+  }
+
+  /// La tabla final de una temporada que ya terminó.
+  Widget _cuerpoFinal(String? usuario) {
+    final textos = Theme.of(context).textTheme;
+    final tabla = _final!;
+    final error = tabla.error;
+    if (tabla.total == null) {
+      if (error != null) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            RecuadroDeAviso(
+              textoDelError(error) ?? 'No se pudo leer la tabla. Intenta de nuevo.',
+              key: const ValueKey('error-de-la-tabla-final'),
+              icono: Icons.error_outline_rounded,
+            ),
+            TextButton(
+              onPressed: () {
+                tabla.reintentar();
+                tabla.necesita(0, 1);
+              },
+              child: const Text('Intentar de nuevo'),
+            ),
+          ],
+        );
+      }
+      return const Center(
+        child: Icon(Icons.hourglass_top_rounded, key: ValueKey('cargando-la-tabla-final'), size: 32, color: Paleta.tintaSuave),
+      );
+    }
+    if (tabla.total == 0) {
+      return Text(
+        'Nadie terminó su clasificación en esa temporada.',
+        key: const ValueKey('tabla-final-vacia'),
+        textAlign: TextAlign.center,
+        style: textos.bodyMedium?.copyWith(color: Paleta.tintaSuave),
+      );
+    }
+    final mia = _miFilaFinal;
+    return ListaPorPaginas<FilaDeTemporada>(
+      clave: 'tabla-final',
+      total: tabla.total!,
+      altoDeFila: _altoDeFila,
+      elemento: (i) => tabla[i],
+      necesita: tabla.necesita,
+      fila: (context, fila, _) => _FilaFinal(fila: fila, esMia: fila.usuario == usuario),
+      fijaAbajo: mia == null
+          ? null
+          : Container(
+              key: const ValueKey('tu-lugar-final'),
+              decoration: BoxDecoration(color: _fichaClara, borderRadius: BorderRadius.circular(12)),
+              child: _FilaFinal(fila: mia, esMia: true, conPuesto: true),
+            ),
+    );
   }
 
   Widget _cuerpo(String? usuario) {
@@ -273,10 +376,16 @@ FilaDeClasificacion _filaEnClasificacion(JugadorEnClasificacion c) => FilaDeClas
 /// Lo de arriba: la temporada (y cuándo termina), buscar y actualizar.
 class _Cabecera extends StatelessWidget {
   final TemporadaActual? temporada;
+  final VoidCallback alElegirTemporada;
   final VoidCallback? alBuscar;
   final VoidCallback? alActualizar;
 
-  const _Cabecera({required this.temporada, required this.alBuscar, required this.alActualizar});
+  const _Cabecera({
+    required this.temporada,
+    required this.alElegirTemporada,
+    required this.alBuscar,
+    required this.alActualizar,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -287,7 +396,12 @@ class _Cabecera extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Column(
+            // Al tocar el título se elige otra temporada (para ver una tabla final).
+            child: InkWell(
+              key: const ValueKey('boton-temporadas'),
+              borderRadius: BorderRadius.circular(10),
+              onTap: alElegirTemporada,
+              child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -295,11 +409,17 @@ class _Cabecera extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(
-                    temporada == null ? 'Clasificación' : 'Temporada ${temporada!.numero}',
-                    key: const ValueKey('titulo-de-la-clasificacion'),
-                    maxLines: 1,
-                    style: textos.titleLarge,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        temporada == null ? 'Clasificación' : 'Temporada ${temporada!.numero}',
+                        key: const ValueKey('titulo-de-la-clasificacion'),
+                        maxLines: 1,
+                        style: textos.titleLarge,
+                      ),
+                      const Icon(Icons.arrow_drop_down_rounded),
+                    ],
                   ),
                 ),
                 if (dias != null)
@@ -316,6 +436,7 @@ class _Cabecera extends StatelessWidget {
                   ),
               ],
             ),
+            ),
           ),
           IconButton(
             key: const ValueKey('boton-buscar-jugador'),
@@ -330,6 +451,118 @@ class _Cabecera extends StatelessWidget {
             onPressed: alActualizar,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// La cabecera mientras se ve la tabla final de una temporada que ya terminó: cuál es y cómo volver a la
+/// actual.
+class _CabeceraFinal extends StatelessWidget {
+  final int numero;
+  final VoidCallback alElegir;
+  final VoidCallback alVolver;
+
+  const _CabeceraFinal({required this.numero, required this.alElegir, required this.alVolver});
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = Theme.of(context).textTheme;
+    return SizedBox(
+      height: 48,
+      child: Row(
+        children: [
+          Expanded(
+            child: InkWell(
+              key: const ValueKey('boton-temporadas'),
+              borderRadius: BorderRadius.circular(10),
+              onTap: alElegir,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text('Temporada $numero', key: const ValueKey('titulo-de-la-clasificacion'), maxLines: 1, style: textos.titleLarge),
+                        const Icon(Icons.arrow_drop_down_rounded),
+                      ],
+                    ),
+                  ),
+                  Text('Tabla final', key: const ValueKey('tabla-final'), style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave, height: 1.1)),
+                ],
+              ),
+            ),
+          ),
+          TextButton(
+            key: const ValueKey('volver-a-la-actual'),
+            onPressed: alVolver,
+            child: const Text('La actual'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Una fila de la tabla final de una temporada: el puesto con que terminó, su emblema con el marco de su
+/// insignia, su nombre y su rango final.
+class _FilaFinal extends StatelessWidget {
+  final FilaDeTemporada fila;
+  final bool esMia;
+  final bool conPuesto;
+
+  const _FilaFinal({required this.fila, required this.esMia, this.conPuesto = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = Theme.of(context).textTheme;
+    return Material(
+      color: esMia && !conPuesto ? _fichaClara : Colors.transparent,
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: ValueKey(conPuesto ? 'final-mia' : 'final-${fila.usuario}'),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => PantallaPerfilDeJugador(usuario: fila.usuario)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 34,
+                child: Text('${fila.puesto}', textAlign: TextAlign.center, style: textos.titleMedium),
+              ),
+              const SizedBox(width: 4),
+              EmblemaDeRango(rango: fila.rango, tamano: 34, marco: fila.insignia),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      esMia ? '${fila.usuario} (tú)' : fila.usuario,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textos.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    Text(
+                      fila.rango.detalle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textos.bodySmall?.copyWith(color: Paleta.tintaSuave),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -429,7 +662,7 @@ class _MiFila extends StatelessWidget {
       child: switch ((fila, rango)) {
         (final fila?, _) => Row(
           children: [
-            EmblemaDeRango(rango: fila.rango, tamano: 34),
+            EmblemaDeRango(rango: fila.rango, tamano: 34, marco: fila.marco),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -520,7 +753,7 @@ class _Fila extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              EmblemaDeRango(rango: fila.rango, tamano: 34),
+              EmblemaDeRango(rango: fila.rango, tamano: 34, marco: fila.marco),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(

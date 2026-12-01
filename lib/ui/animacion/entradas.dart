@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../clasificacion/ligas.dart';
 import '../../clasificacion/modelos.dart';
 import '../widgets/emblema_de_rango.dart';
 import 'ambiente.dart';
@@ -123,7 +124,10 @@ class EmblemaConDing extends StatefulWidget {
   /// Cada cuánto vuelve a brillar en reposo; `null` no brilla solo.
   final Duration? brilloCada;
 
-  const EmblemaConDing({super.key, required this.rango, this.tamano = 44, this.brilloCada});
+  /// La liga de su marco, si lo tiene (ver `EmblemaDeRango.marco`).
+  final Liga? marco;
+
+  const EmblemaConDing({super.key, required this.rango, this.tamano = 44, this.brilloCada, this.marco});
 
   @override
   State<EmblemaConDing> createState() => _EmblemaConDingState();
@@ -183,7 +187,7 @@ class _EmblemaConDingState extends State<EmblemaConDing> with TickerProviderStat
               ),
               child: Transform.scale(
                 scale: _entrada.value >= 1 ? 1 : curvaDeGoma.transform(_entrada.value),
-                child: EmblemaDeRango(rango: widget.rango, tamano: tamano),
+                child: EmblemaDeRango(rango: widget.rango, tamano: tamano, marco: widget.marco),
               ),
             );
           },

@@ -168,6 +168,7 @@ class _FilaDeRango extends StatelessWidget {
                 rango: rango,
                 tamano: 56,
                 brilloCada: const Duration(seconds: 20),
+                marco: perfil.marco,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -498,7 +499,7 @@ class _FilaDelPodio extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            EmblemaDeRango(rango: fila.rango, tamano: 32),
+            EmblemaDeRango(rango: fila.rango, tamano: 32, marco: fila.marco),
             const SizedBox(width: 10),
             Expanded(
               child: Column(

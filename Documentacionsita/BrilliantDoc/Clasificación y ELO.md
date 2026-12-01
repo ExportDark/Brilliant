@@ -118,6 +118,25 @@ La tabla, "mi rango" y el perfil dicen en qué temporada estamos.
 - **La tabla final** de cada temporada que ya cerró se puede ver por páginas
   (`GET clasificacion/temporadas/<n>/`), con el puesto final de cada cuenta.
 
+**En la app** (2026-11-30):
+
+- **La cuenta regresiva**: "Temporada 3 · termina en 12 días" en Jugar, y "Termina en 12 días" bajo el título de
+  la pestaña Clasificación (solo si la temporada tiene fecha).
+- **El marco**: `EmblemaDeRango(marco: liga)` pinta un aro del color de esa liga (el de Retador, con un hilo
+  azul) alrededor del escudo, **sin cambiar el tamaño del emblema**. Se ve en la tabla, tu fila fija, Jugar,
+  el podio, el perfil, los amigos y las tablas finales. El lector de pantalla dice "marco de Oro".
+- **La insignia** ("T2 · Oro", una píldora con un punto del color de la liga) sale en el perfil, en una fila
+  de hasta tres con un "+N" si sobran.
+- **La tabla final**: al tocar el título de la pestaña Clasificación ("Temporada 3 ▾") se abre la lista de
+  temporadas (la actual y las que ya terminaron, con cuántos se clasificaron); al elegir una ya terminada, la
+  pestaña muestra su tabla final por páginas (el puesto con que terminó cada uno, con el marco de su insignia) y
+  tu puesto final fijo abajo si jugaste; "La actual" vuelve. Sin buscar ni actualizar.
+- **El resumen** (`resumen_de_temporada.dart`): al abrir el inicio en línea, la app pide `yo`; si trae
+  `resumen_pendiente`, abre un diálogo con tu emblema (con su "¡ding!" y su marco), "La temporada 2 terminó",
+  "Quedaste Oro II · 17.º de 140" (o "No llegaste a clasificarte"), la insignia y "Tu emblema lleva el marco de
+  Oro hasta que cierre la próxima temporada". Al cerrarlo avisa al servidor (`visto`), y no vuelve. Si el
+  servidor no contesta no molesta; tampoco se muestra encima de una partida encontrada por aceptar.
+
 ## Partidas anuladas
 
 Como el *remake* del LoL: si la partida termina **por abandono antes de la ronda 3**

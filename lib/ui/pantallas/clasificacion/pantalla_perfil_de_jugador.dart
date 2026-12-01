@@ -10,6 +10,7 @@ import '../../animacion/entradas.dart';
 import '../../tema.dart';
 import '../../widgets/emblema_de_rango.dart';
 import '../../widgets/hoja_de_pantalla.dart';
+import '../../widgets/insignia_de_temporada.dart';
 import '../../widgets/lista_por_paginas.dart';
 import '../../widgets/recuadro_de_aviso.dart';
 import '../multijugador/textos_multijugador.dart';
@@ -186,6 +187,10 @@ class _ContenidoState extends State<_Contenido> {
             ],
           ),
         ],
+        if (perfil.insignias.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          FilaDeInsignias(insignias: perfil.insignias),
+        ],
         const LineaDeTinta(),
         if (hayPasadas) ...[
           Row(
@@ -258,7 +263,7 @@ class _Cabecera extends StatelessWidget {
     return Row(
       children: [
         // El emblema entra con su "¡ding!"; lo demás, una cosa tras otra.
-        EmblemaConDing(rango: rango, tamano: 72),
+        EmblemaConDing(rango: rango, tamano: 72, marco: perfil.marco),
         const SizedBox(width: 14),
         Expanded(
           child: Column(
