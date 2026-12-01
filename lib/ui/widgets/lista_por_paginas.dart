@@ -24,11 +24,12 @@ class ControladorDePaginas extends ChangeNotifier {
 ///
 /// Las filas pueden no estar todas cargadas (una tabla del servidor): [elemento] devuelve `null`
 /// para las que faltan (se ve una fila vacía del mismo alto) y [necesita] pide el rango de la
-/// página que se está viendo. [fijaAbajo] es una fila que queda fija al pie (la tuya), separada por
-/// una línea de tinta.
+/// página que se está viendo. Si no se pudieron traer, con [alReintentar] la primera que falta dice
+/// "No se pudo cargar" con un botón para intentar de nuevo. [fijaAbajo] es una fila que queda fija
+/// al pie (la tuya), separada por una línea de tinta.
 ///
-/// Claves, con [clave]: `'$clave-anterior'`, `'$clave-siguiente'` y `'$clave-pagina'` (el texto
-/// "2 de 5").
+/// Claves, con [clave]: `'$clave-anterior'`, `'$clave-siguiente'`, `'$clave-pagina'` (el texto
+/// "2 de 5") y `'$clave-reintentar'`.
 class ListaPorPaginas<T> extends StatefulWidget {
   final int total;
   final T? Function(int indice) elemento;
@@ -49,6 +50,9 @@ class ListaPorPaginas<T> extends StatefulWidget {
   final Widget? accionDelPaginador;
   final ControladorDePaginas? controlador;
 
+  /// Si las filas que faltan no se pudieron traer: vuelve a intentarlo (`null` si no hubo error).
+  final VoidCallback? alReintentar;
+
   const ListaPorPaginas({
     super.key,
     required this.total,
@@ -61,6 +65,7 @@ class ListaPorPaginas<T> extends StatefulWidget {
     this.vacia,
     this.accionDelPaginador,
     this.controlador,
+    this.alReintentar,
   });
 
   /// Lo que ocupan las flechas de abajo.
@@ -74,8 +79,8 @@ class _ListaPorPaginasState<T> extends State<ListaPorPaginas<T>> with SingleTick
   /// La primera fila que se ve. Si cambia el alto (el teclado), se conserva y la página se recalcula.
   var _primero = 0;
   var _porPagina = 1;
+  var _paginas = 1;
   var _direccion = 1.0;
-  (int, int)? _pedido;
 
   late final _controladorDeTurno = AnimationController(vsync: this, duration: Cartoon.encender, value: 1);
   late final _curva = CurvedAnimation(parent: _controladorDeTurno, curve: Curves.easeOutCubic);
@@ -119,7 +124,13 @@ class _ListaPorPaginasState<T> extends State<ListaPorPaginas<T>> with SingleTick
     if (!Cartoon.quieto(context)) _controladorDeTurno.forward(from: 0);
   }
 
-  void _pasar(int paginas) => _irA(((_primero ~/ _porPagina) + paginas) * _porPagina);
+  /// Pasa [paginas] páginas (para atrás si es negativo). Más allá de la primera o la última no hace nada:
+  /// ni siquiera la animación de cambiar de página.
+  void _pasar(int paginas) {
+    final destino = (_primero ~/ _porPagina) + paginas;
+    if (destino < 0 || destino >= _paginas) return;
+    _irA(destino * _porPagina);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -135,6 +146,7 @@ class _ListaPorPaginasState<T> extends State<ListaPorPaginas<T>> with SingleTick
         final cabeTodo = total <= sinPaginador;
         _porPagina = math.max(1, cabeTodo ? math.max(total, 1) : conPaginador);
         final paginas = cabeTodo ? 1 : (total / _porPagina).ceil();
+        _paginas = paginas;
         // La página que se ve: la que tiene la primera fila de antes (el alto pudo cambiar).
         final pagina = math.min(_primero ~/ _porPagina, paginas - 1);
         final desde = pagina * _porPagina;
@@ -150,11 +162,18 @@ class _ListaPorPaginasState<T> extends State<ListaPorPaginas<T>> with SingleTick
           altoDeCadaFila = (sobra / _porPagina).clamp(alto, alto * 1.3);
           if (hasta - desde < _porPagina) altoDeCadaFila = alto;
         }
+        // Si no se pudieron traer, la primera fila que falta lo dice (las demás quedan con "…").
+        int? conElAviso;
+        if (widget.alReintentar != null) {
+          for (var i = desde; i < hasta && conElAviso == null; i++) {
+            if (widget.elemento(i) == null) conElAviso = i;
+          }
+        }
         final filas = <Widget>[
           for (var i = desde; i < hasta; i++)
             SizedBox(
               height: altoDeCadaFila,
-              child: _construirFila(context, i),
+              child: i == conElAviso ? _noSePudoCargar(context) : _construirFila(context, i),
             ),
         ];
         final Widget cuerpo = total == 0
@@ -210,6 +229,36 @@ class _ListaPorPaginasState<T> extends State<ListaPorPaginas<T>> with SingleTick
     return widget.fila(context, elemento, indice);
   }
 
+  /// La fila que dice que la página no llegó, con "Intentar de nuevo".
+  Widget _noSePudoCargar(BuildContext context) {
+    final textos = Theme.of(context).textTheme;
+    return Row(
+      children: [
+        const Icon(Icons.cloud_off_rounded, size: 20, color: Paleta.tintaSuave),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            'No se pudo cargar.',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: textos.bodyMedium!.copyWith(color: Paleta.tintaSuave),
+          ),
+        ),
+        // Con el texto grande o un celular angosto, el botón se achica en vez de desbordar la fila.
+        Flexible(
+          child: TextButton(
+            key: ValueKey('${widget.clave}-reintentar'),
+            onPressed: widget.alReintentar,
+            child: const FittedBox(fit: BoxFit.scaleDown, child: Text('Intentar de nuevo')),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Pide las filas de la página que faltan. Se puede pedir en cada armado: quien las trae
+  /// (`TablaPorTrozos`) no vuelve a pedir lo que ya tiene, lo que está en camino ni lo que falló (hasta
+  /// que se reintente).
   void _pedirLoQueFalta(int desde, int hasta) {
     final pide = widget.necesita;
     if (pide == null) return;
@@ -220,8 +269,7 @@ class _ListaPorPaginasState<T> extends State<ListaPorPaginas<T>> with SingleTick
         break;
       }
     }
-    if (!falta || _pedido == (desde, hasta)) return;
-    _pedido = (desde, hasta);
+    if (!falta) return;
     // Después de construir: pedir puede cambiar el estado de quien la usa.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) pide(desde, hasta);

@@ -102,7 +102,8 @@ La tabla, "mi rango" y el perfil dicen en qué temporada estamos.
   máquina donde se corre el comando; el servidor guarda en UTC. La temporada nueva **empieza sin
   fecha**.
 - **Se cierra sola, sin programar nada**: la primera petición después de la fecha (la tabla, mi rango,
-  una partida que se guarda, buscar partida o la lista de amigos) la cierra, bajo un cerrojo y con un
+  una partida que se guarda, buscar partida, la lista de amigos, la lista de temporadas o una tabla
+  final) la cierra, bajo un cerrojo y con un
   `UPDATE` condicional, así que cierra una sola aunque lleguen varias a la vez. `termino` y el
   `empezo` de la siguiente son la fecha planeada, no la hora de esa petición.
 - **Una partida que termina después de la fecha** cuenta en la temporada nueva, como la primera de
@@ -121,7 +122,9 @@ La tabla, "mi rango" y el perfil dicen en qué temporada estamos.
 **En la app** (2026-11-30):
 
 - **La cuenta regresiva**: "Temporada 3 · termina en 12 días" en Jugar, y "Termina en 12 días" bajo el título de
-  la pestaña Clasificación (solo si la temporada tiene fecha).
+  la pestaña Clasificación (solo si la temporada tiene fecha). Son **días de calendario** en la hora del
+  aparato: el último día dice "termina hoy" y el anterior "termina mañana" (antes se contaban bloques de 24 h
+  y el último día decía "mañana"). El comando `fin_de_temporada` cuenta igual, en la hora de la máquina.
 - **El marco**: `EmblemaDeRango(marco: liga)` pinta un aro del color de esa liga (el de Retador, con un hilo
   azul) alrededor del escudo, **sin cambiar el tamaño del emblema**. Se ve en la tabla, tu fila fija, Jugar,
   el podio, el perfil, los amigos y las tablas finales. El lector de pantalla dice "marco de Oro".

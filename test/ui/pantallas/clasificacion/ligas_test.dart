@@ -206,6 +206,26 @@ void main() {
       expect(falsa.llamadas, contains('tabla desde=50 cuantos=50 liga=oro buscar=null conClasificandose=false'));
     });
 
+    testWidgets('si una página de la liga no llega, lo dice y se puede intentar de nuevo', (tester) async {
+      final oros = [for (var i = 0; i < 70; i++) filaJson(i + 1, 'oro${i.toString().padLeft(2, '0')}', rangoJson('oro', 3, i))];
+      final falsa = await _abrirLigas(
+        tester,
+        tabla: TablaDeClasificacion.desdeJson(tablaJson(oros, total: 70, clasificados: 70, ligas: {'oro': 70})),
+      );
+      falsa.desdesQueFallan.add(50);
+      await tocar(tester, _abrir('oro'));
+
+      await irALaPaginaCon(tester, find.text('No se pudo cargar.'), 'liga');
+      expect(find.text('No se pudo cargar.'), findsOneWidget);
+
+      falsa.desdesQueFallan.clear();
+      await tocar(tester, find.byKey(const ValueKey('liga-reintentar')));
+      await irALaPaginaCon(tester, find.byKey(const ValueKey('jugador-de-liga-oro60')), 'liga');
+
+      expect(find.byKey(const ValueKey('jugador-de-liga-oro60')), findsOneWidget);
+      expect(find.text('No se pudo cargar.'), findsNothing);
+    });
+
     testWidgets('mi fila queda fija abajo si estoy en esa liga', (tester) async {
       final oros = [
         for (var i = 0; i < 40; i++)

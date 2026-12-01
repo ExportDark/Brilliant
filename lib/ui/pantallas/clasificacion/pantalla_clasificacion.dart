@@ -265,6 +265,7 @@ class _ContenidoDeClasificacionState extends State<ContenidoDeClasificacion> {
       altoDeFila: _altoDeFila,
       elemento: (i) => tabla[i],
       necesita: tabla.necesita,
+      alReintentar: error != null ? tabla.reintentar : null,
       fila: (context, fila, _) => _FilaFinal(fila: fila, esMia: fila.usuario == usuario),
       fijaAbajo: mia == null
           ? null
@@ -348,6 +349,8 @@ class _ContenidoDeClasificacionState extends State<ContenidoDeClasificacion> {
       controlador: _controlador,
       elemento: (i) => _trozos[i],
       necesita: _trozos.necesita,
+      // Una página que no llegó (sin red al pasar de página) dice que no se pudo y deja intentar de nuevo.
+      alReintentar: error != null ? _trozos.reintentar : null,
       fila: (context, fila, _) => _Fila(fila: fila, esMia: fila.usuario == usuario),
       fijaAbajo: _MiFila(yo: lugar),
       accionDelPaginador: mio == null

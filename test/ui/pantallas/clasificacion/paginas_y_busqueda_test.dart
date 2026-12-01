@@ -98,6 +98,24 @@ void main() {
       expect(_pedidosDeTabla(falsa).any((l) => l.startsWith('tabla desde=100')), isFalse, reason: 'el de 100 todavía no');
     });
 
+    testWidgets('una página que no llegó dice que no se pudo y deja intentar de nuevo (antes quedaba en "…")', (
+      tester,
+    ) async {
+      final falsa = await _abrir(tester, filas: _filas(160));
+      falsa.desdesQueFallan.add(50);
+
+      await irALaPaginaCon(tester, find.text('No se pudo cargar.'), 'clasificacion');
+      expect(find.text('No se pudo cargar.'), findsOneWidget);
+      expect(nadaSeDesplaza(tester), isTrue);
+
+      falsa.desdesQueFallan.clear();
+      await tocar(tester, find.byKey(const ValueKey('clasificacion-reintentar')));
+
+      expect(find.text('No se pudo cargar.'), findsNothing);
+      expect(find.text('…'), findsNothing, reason: 'llegaron las filas');
+      expect(_pedidosDeTabla(falsa).where((l) => l.startsWith('tabla desde=50')).length, 2);
+    });
+
     testWidgets('mi puesto queda fijo abajo aunque esté lejos, y "ir a mi página" me lleva a mi fila', (tester) async {
       final falsa = await _abrir(
         tester,
@@ -170,11 +188,11 @@ void main() {
         tester,
         filas: _filas(3),
         temporada: 3,
-        termina: DateTime.now().add(const Duration(days: 12, hours: 3)).toUtc().toIso8601String(),
+        termina: finDeDiaDentroDe(12),
       );
 
       expect(tester.widget<Text>(find.byKey(const ValueKey('titulo-de-la-clasificacion'))).data, 'Temporada 3');
-      expect(tester.widget<Text>(find.byKey(const ValueKey('termina-la-temporada'))).data, 'Termina en 13 días');
+      expect(tester.widget<Text>(find.byKey(const ValueKey('termina-la-temporada'))).data, 'Termina en 12 días');
     });
 
     testWidgets('una temporada sin fecha no dice nada de cuándo termina', (tester) async {

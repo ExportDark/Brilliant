@@ -7,6 +7,20 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
 
 ---
 
+## 2026-11-30 — Revisión de los cambios de rankings
+
+Pedido: "revisa los cambios". Lo que se encontró y se arregló:
+
+- **"Termina mañana" el último día** (servidor `a21ce38` y app): los días que faltan se contaban en bloques de
+  24 h redondeando para arriba; ahora son días de calendario en la hora del aparato (o de la máquina, en el
+  comando). El último día dice "termina hoy", y el comando ya no dice "en 1 días".
+- **Servidor**: la lista de temporadas y la tabla final cierran la temporada vencida antes de leer (antes podía
+  faltar la que acababa de cerrar, o dar "en curso"). Buscar cuesta una consulta por resultado, no dos, y cada
+  página de la tabla lee los marcos solo de las cuentas que manda.
+- **App: una página que no llegó** (sin red al pasar de página) quedaba en "…" para siempre; ahora la primera fila
+  que falta dice "No se pudo cargar" con "Intentar de nuevo" (la tabla, la tabla final, cada liga y las partidas
+  del perfil). Deslizar más allá de la última página ya no hace parpadear la lista.
+
 ## 2026-11-30 — Rankings terminados, pantallas sin desplazar y más animaciones
 
 Pedido: "terminar el tema de rankings", "minimalista y cómodo", "que no tengas que bajar para ver más".

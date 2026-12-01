@@ -187,6 +187,7 @@ class _HojaDeLigaState extends State<HojaDeLiga> {
                         altoDeFila: 52,
                         elemento: _elemento,
                         necesita: _trozos?.necesita,
+                        alReintentar: error != null ? _trozos?.reintentar : null,
                         fila: (context, fila, _) => liga == null
                             ? _FilaEnClasificacion(usuario: fila.usuario, jugadas: fila.rango.jugadasDeClasificacion, esMia: fila.usuario == widget.usuario)
                             : _FilaDeLiga(fila: fila, esMia: fila.usuario == widget.usuario),

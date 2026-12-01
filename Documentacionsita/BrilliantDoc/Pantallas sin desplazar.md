@@ -35,8 +35,12 @@ Las decisiones:
   Pasa de página con las flechas o con un deslizamiento del dedo; el cambio se anima (un desliz corto
   con fundido, solo transformaciones, y nada con "Quitar animaciones"). Si cambia el alto (el
   teclado), conserva la fila de arriba. Las filas pueden no estar cargadas: `elemento(i)` devuelve
-  `null` y `necesita(desde, hasta)` pide el rango de la página que se ve. `fijaAbajo` es la fila fija
-  (la tuya). `ControladorDePaginas.irAlIndice` lleva a la página de una fila ("ir a mi página").
+  `null` y `necesita(desde, hasta)` pide el rango de la página que se ve (se pide en cada armado:
+  `TablaPorTrozos` no vuelve a pedir lo que ya tiene, lo que está en camino ni lo que falló). Si no se
+  pudo traer, con `alReintentar` la primera fila que falta dice **"No se pudo cargar"** con "Intentar de
+  nuevo" (clave `'$clave-reintentar'`); antes la página quedaba en "…" para siempre. `fijaAbajo` es la
+  fila fija (la tuya). `ControladorDePaginas.irAlIndice` lleva a la página de una fila ("ir a mi
+  página"). Deslizar más allá de la primera o la última página no hace nada (antes parpadeaba).
 
 ## Cuánto ocupa (360×800, con 24 dp de zona segura arriba y abajo)
 

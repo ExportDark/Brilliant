@@ -23,8 +23,10 @@ Future<ClasificacionFalsa> _abrirPerfil(
   required Map<String, dynamic> perfil,
   List<Map<String, dynamic>> todas = const [],
   Size tamano = const Size(360, 800),
+  Set<int> fallan = const {},
 }) async {
   final falsa = ClasificacionFalsa()..perfiles['ana'] = _perfil(perfil);
+  falsa.desdesQueFallan.addAll(fallan);
   if (todas.isNotEmpty) {
     falsa.partidasPorJugador['ana'] = [for (final p in todas) PartidaDeJugador.desdeJson(p)];
   }
@@ -94,6 +96,30 @@ void main() {
       await irALaPaginaCon(tester, find.byKey(const ValueKey('partida-P044')), 'partidas');
 
       expect(find.byKey(const ValueKey('partida-P044')), findsOneWidget);
+    });
+
+    testWidgets('si las partidas de la 21.ª en adelante no llegan, lo dice al final y se puede reintentar', (
+      tester,
+    ) async {
+      final todas = [for (var i = 0; i < 45; i++) _partida(i)];
+      final falsa = await _abrirPerfil(
+        tester,
+        perfil: perfilJson('ana', rangoJson('oro', 2, 45), recientes: todas.take(20).toList()),
+        todas: todas,
+        fallan: {20},
+      );
+
+      // Antes se quedaba en 20 sin decir nada.
+      await irALaPaginaCon(tester, find.text('No se pudo cargar.'), 'partidas');
+      expect(find.text('No se pudo cargar.'), findsOneWidget);
+      expect(nadaSeDesplaza(tester), isTrue);
+
+      falsa.desdesQueFallan.clear();
+      await tocar(tester, find.byKey(const ValueKey('partidas-reintentar')));
+      await irALaPaginaCon(tester, find.byKey(const ValueKey('partida-P044')), 'partidas');
+
+      expect(find.byKey(const ValueKey('partida-P044')), findsOneWidget);
+      expect(find.text('No se pudo cargar.'), findsNothing);
     });
 
     testWidgets('los botones Partidas y Temporadas cambian lo que se ve, y sin temporadas no hay botones', (tester) async {

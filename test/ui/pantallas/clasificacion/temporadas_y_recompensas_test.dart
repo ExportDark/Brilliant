@@ -186,12 +186,12 @@ void main() {
     testWidgets('el título de la clasificación cuenta cuánto falta si la temporada tiene fecha', (tester) async {
       final falsa = ClasificacionFalsa()
         ..tablaDeLaClasificacion = TablaDeClasificacion.desdeJson(
-          tablaJson([filaJson(1, 'ana', rangoJson('oro', 3, 45))], temporada: 3, termina: DateTime.now().add(const Duration(days: 4, hours: 2)).toUtc().toIso8601String()),
+          tablaJson([filaJson(1, 'ana', rangoJson('oro', 3, 45))], temporada: 3, termina: finDeDiaDentroDe(4)),
         );
       await _abrir(tester, falsa);
       await tocar(tester, pestana('clasificacion'));
 
-      expect(tester.widget<Text>(find.byKey(const ValueKey('termina-la-temporada'))).data, 'Termina en 5 días');
+      expect(tester.widget<Text>(find.byKey(const ValueKey('termina-la-temporada'))).data, 'Termina en 4 días');
     });
   });
 

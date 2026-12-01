@@ -50,6 +50,13 @@ Map<String, dynamic> filaJson(
   'marco': ?marco,
 };
 
+/// El final del día (23:59:59, hora del aparato) dentro de [dias] días, como lo manda el servidor: siempre
+/// faltan [dias] días de calendario, a cualquier hora que se corra la prueba.
+String finDeDiaDentroDe(int dias) {
+  final hoy = DateTime.now();
+  return DateTime(hoy.year, hoy.month, hoy.day + dias, 23, 59, 59).toUtc().toIso8601String();
+}
+
 /// La `temporada` que manda el servidor.
 Map<String, dynamic> temporadaJson(int numero, {String? termina}) =>
     {'numero': numero, 'empezo': '2026-11-01T00:00:00Z', 'termina': ?termina};
@@ -282,6 +289,9 @@ class ClasificacionFalsa implements ClienteClasificacion {
   /// Cuántos pedidos de [partida] fallan con "no encontrada" antes de contestar.
   int noEncontradasAntes = 0;
 
+  /// Los `desde` de [tabla] y [partidasDe] que fallan sin conexión (una página que no llega).
+  final desdesQueFallan = <int>{};
+
   @override
   Future<TablaDeClasificacion> tabla({
     int? desde,
@@ -297,6 +307,7 @@ class ClasificacionFalsa implements ClienteClasificacion {
           : 'tabla desde=$desde cuantos=$cuantos liga=$liga buscar=$buscar conClasificandose=$conClasificandose',
     );
     _fallarSiToca();
+    if (desdesQueFallan.contains(desde)) throw sinConexion;
     final base = tablaDeLaClasificacion;
     if (sinParametros) return base;
     FilaDeClasificacion enClasificacion(JugadorEnClasificacion c) => FilaDeClasificacion(
@@ -376,6 +387,7 @@ class ClasificacionFalsa implements ClienteClasificacion {
   Future<PaginaDePartidas> partidasDe(String usuario, {int desde = 0, int cuantos = 20}) async {
     llamadas.add('partidas-de $usuario desde=$desde cuantos=$cuantos');
     _fallarSiToca();
+    if (desdesQueFallan.contains(desde)) throw sinConexion;
     final todas = partidasPorJugador[usuario] ?? perfiles[usuario]?.partidasRecientes ?? const [];
     return PaginaDePartidas(total: todas.length, desde: desde, partidas: todas.skip(desde).take(cuantos).toList());
   }

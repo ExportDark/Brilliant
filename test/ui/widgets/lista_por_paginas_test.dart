@@ -17,6 +17,7 @@ Widget _lista({
   void Function(int, int)? necesita,
   ControladorDePaginas? controlador,
   bool reducir = false,
+  VoidCallback? alReintentar,
 }) {
   return MaterialApp(
     theme: temaBrilliant(),
@@ -32,6 +33,7 @@ Widget _lista({
             necesita: necesita,
             fijaAbajo: fija,
             controlador: controlador,
+            alReintentar: alReintentar,
             vacia: const Text('No hay nadie'),
             fila: (context, texto, i) => Text(texto, key: ValueKey('f$i')),
           ),
@@ -139,6 +141,62 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(pedidos, [(5, 10)], reason: 'no lo vuelve a pedir mientras sigue en la misma página');
+    });
+
+    testWidgets('si la página no se pudo traer, la primera fila que falta lo dice y deja intentar de nuevo', (
+      tester,
+    ) async {
+      final pedidos = <(int, int)>[];
+      var reintentos = 0;
+      Widget lista({required bool conError}) => _lista(
+        total: 12,
+        alto: 52 * 5 + 44,
+        faltan: (i) => i < 5 ? 'esta' : null,
+        necesita: (desde, hasta) => pedidos.add((desde, hasta)),
+        alReintentar: conError ? () => reintentos++ : null,
+      );
+      await tester.pumpWidget(lista(conError: false));
+      await tocar(tester, find.byKey(const ValueKey('$_clave-siguiente')));
+      expect(pedidos, [(5, 10)]);
+
+      // El pedido falló: quien trae las filas avisa con `alReintentar`.
+      await tester.pumpWidget(lista(conError: true));
+      expect(find.text('No se pudo cargar.'), findsOneWidget);
+      expect(find.text('…'), findsNWidgets(4), reason: 'solo la primera que falta lo dice');
+      expect(nadaSeDesplaza(tester), isTrue);
+
+      await tocar(tester, find.byKey(const ValueKey('$_clave-reintentar')));
+      expect(reintentos, 1);
+
+      // Al reintentar se limpia el error: la lista vuelve a pedir la misma página (antes no la pedía
+      // otra vez porque ya la había pedido).
+      await tester.pumpWidget(lista(conError: false));
+      await tester.pump();
+      expect(pedidos.last, (5, 10));
+      expect(pedidos.length, greaterThan(1));
+      expect(find.text('No se pudo cargar.'), findsNothing);
+    });
+
+    testWidgets('deslizar más allá de la última o de la primera página no hace nada, ni la animación', (tester) async {
+      await tester.pumpWidget(_lista(total: 12, alto: 52 * 5 + 44));
+      await tocar(tester, find.byKey(const ValueKey('$_clave-siguiente')));
+      await tocar(tester, find.byKey(const ValueKey('$_clave-siguiente')));
+      expect(tester.widget<Text>(find.byKey(const ValueKey('$_clave-pagina'))).data, '3 de 3');
+
+      await tester.fling(find.byKey(const ValueKey('f10')), const Offset(-300, 0), 1000);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 40));
+      expect(tester.hasRunningAnimations, isFalse, reason: 'antes parpadeaba sin cambiar de página');
+      expect(tester.widget<Text>(find.byKey(const ValueKey('$_clave-pagina'))).data, '3 de 3');
+
+      await tester.pumpAndSettle();
+      await tocar(tester, find.byKey(const ValueKey('$_clave-anterior')));
+      await tocar(tester, find.byKey(const ValueKey('$_clave-anterior')));
+      await tester.fling(find.byKey(const ValueKey('f1')), const Offset(300, 0), 1000);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 40));
+      expect(tester.hasRunningAnimations, isFalse);
+      expect(tester.widget<Text>(find.byKey(const ValueKey('$_clave-pagina'))).data, '1 de 3');
     });
 
     testWidgets('si cambia el alto (el teclado), conserva la fila de arriba y recalcula la página', (tester) async {

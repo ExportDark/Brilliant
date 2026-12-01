@@ -124,13 +124,16 @@ class TemporadaActual {
 
   const TemporadaActual({required this.numero, required this.empezo, this.termina});
 
-  /// Cuántos días faltan para que termine (0 si es hoy o ya pasó), o `null` si no tiene fecha.
+  /// Cuántos días **de calendario** faltan para que termine, en la hora del aparato: 0 si termina hoy (o
+  /// ya pasó), 1 si mañana. `null` si no tiene fecha.
   int? diasQueFaltan(DateTime ahora) {
     final fin = termina;
     if (fin == null) return null;
-    final falta = fin.difference(ahora);
-    if (falta.isNegative) return 0;
-    return (falta.inHours / 24).ceil();
+    final dia = fin.toLocal();
+    final hoy = ahora.toLocal();
+    // Los dos días a medianoche en UTC: así un cambio de horario no corre la cuenta una hora.
+    final dias = DateTime.utc(dia.year, dia.month, dia.day).difference(DateTime.utc(hoy.year, hoy.month, hoy.day)).inDays;
+    return dias < 0 ? 0 : dias;
   }
 
   static TemporadaActual? desdeJson(Object? json) => json is Map<String, dynamic>

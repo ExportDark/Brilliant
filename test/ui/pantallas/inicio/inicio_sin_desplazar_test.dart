@@ -127,12 +127,12 @@ void main() {
             'ana',
             rangoJson('oro', 2, 45),
             temporada: 3,
-            termina: DateTime.now().add(const Duration(days: 12, hours: 3)).toUtc().toIso8601String(),
+            termina: finDeDiaDentroDe(12),
           ),
         );
       await abrirApp(tester, salas: SalasFalsas(), clasificacion: falsa, cola: ColaFalsa());
 
-      expect(tester.widget<Text>(find.byKey(const ValueKey('temporada-del-inicio'))).data, 'Temporada 3 · termina en 13 días');
+      expect(tester.widget<Text>(find.byKey(const ValueKey('temporada-del-inicio'))).data, 'Temporada 3 · termina en 12 días');
     });
   });
 }

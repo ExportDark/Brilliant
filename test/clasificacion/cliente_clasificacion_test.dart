@@ -4,6 +4,7 @@ import 'package:brilliant/clasificacion/cliente_clasificacion.dart';
 import 'package:brilliant/clasificacion/ligas.dart';
 import 'package:brilliant/clasificacion/modelos.dart';
 import 'package:brilliant/cuenta/cliente_cuentas.dart';
+import 'package:brilliant/ui/pantallas/clasificacion/textos_clasificacion.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -419,14 +420,20 @@ void main() {
       expect(perfil.temporadasPasadas.single.insignia, Liga.platino);
     });
 
-    test('cuántos días faltan se redondea para arriba y nunca es negativo', () {
-      final termina = DateTime.utc(2027, 1, 31, 12);
-      final temporada = TemporadaActual(numero: 1, empezo: DateTime.utc(2026, 11), termina: termina);
+    test('cuántos días faltan son días de calendario en la hora del aparato, y nunca negativos', () {
+      // Termina al final del 31 de enero (como la pone `fin_de_temporada 2027-01-31`), en hora local.
+      final termina = DateTime(2027, 1, 31, 23, 59, 59);
+      final temporada = TemporadaActual(numero: 1, empezo: DateTime.utc(2026, 11), termina: termina.toUtc());
 
-      expect(temporada.diasQueFaltan(DateTime.utc(2027, 1, 30, 18)), 1);
-      expect(temporada.diasQueFaltan(DateTime.utc(2027, 1, 1)), 31);
-      expect(temporada.diasQueFaltan(DateTime.utc(2027, 1, 31, 11)), 1);
-      expect(temporada.diasQueFaltan(DateTime.utc(2027, 2, 5)), 0);
+      // El último día, a cualquier hora, termina hoy (antes decía "mañana").
+      expect(temporada.diasQueFaltan(DateTime(2027, 1, 31, 0, 1)), 0);
+      expect(temporada.diasQueFaltan(DateTime(2027, 1, 31, 11)), 0);
+      expect(temporada.diasQueFaltan(DateTime(2027, 1, 30, 10)), 1);
+      expect(temporada.diasQueFaltan(DateTime(2027, 1, 30, 23, 59)), 1);
+      expect(temporada.diasQueFaltan(DateTime(2027, 1, 1, 12)), 30);
+      expect(temporada.diasQueFaltan(DateTime(2027, 2, 5)), 0, reason: 'si ya pasó, 0');
+      expect(textoDeTemporada(temporada, DateTime(2027, 1, 31, 11)), 'Temporada 1 · termina hoy');
+      expect(textoDeTemporada(temporada, DateTime(2027, 1, 30, 10)), 'Temporada 1 · termina mañana');
       expect(TemporadaActual(numero: 1, empezo: DateTime.utc(2026, 11)).diasQueFaltan(DateTime.utc(2027)), isNull);
     });
   });

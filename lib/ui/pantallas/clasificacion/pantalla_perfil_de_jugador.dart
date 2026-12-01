@@ -132,12 +132,22 @@ class _ContenidoState extends State<_Contenido> {
     return (total: pagina.total, filas: pagina.partidas);
   }
 
-  int get _total => _masPartidas.total ?? _recientes.length;
+  /// Cuántas partidas hay. Mientras no se sabe (o si la segunda tanda no llegó) son las que vinieron con el
+  /// perfil, y si falló, una más: esa fila dice que no se pudo cargar, con "Intentar de nuevo".
+  int get _total =>
+      _masPartidas.total ?? (_masPartidas.error != null ? _recientes.length + 1 : _recientes.length);
 
   PartidaDeJugador? _partida(int i) => i < _recientes.length ? _recientes[i] : _masPartidas[i];
 
   void _pedirPartidas(int desde, int hasta) {
     if (hasta > _delPerfil) _masPartidas.necesita(desde < _delPerfil ? _delPerfil : desde, hasta);
+  }
+
+  /// Vuelve a pedir lo que falló. Si era la segunda tanda (la que dice cuántas hay), se pide de nuevo
+  /// aunque al limpiar el error la lista vuelva a tener 20 y ya no la pida sola.
+  void _reintentar() {
+    _masPartidas.reintentar();
+    if (_masPartidas.total == null) _masPartidas.necesita(_delPerfil, _delPerfil + 1);
   }
 
   @override
@@ -237,6 +247,7 @@ class _ContenidoState extends State<_Contenido> {
                   altoDeFila: _altoDeFila,
                   elemento: _partida,
                   necesita: _pedirPartidas,
+                  alReintentar: _masPartidas.error != null ? _reintentar : null,
                   fila: (context, partida, _) => _FilaDePartida(partida: partida),
                 ),
         ),
