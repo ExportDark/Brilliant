@@ -210,6 +210,15 @@ Future<ErrorDeSala> errorDe(Future<Object?> pedido) async {
   fail('El servidor no rechazó el pedido');
 }
 
+Future<ErrorDeClasificacion> errorDeClasificacion(Future<Object?> pedido) async {
+  try {
+    await pedido;
+  } on ErrorDeClasificacion catch (error) {
+    return error;
+  }
+  fail('El servidor no rechazó el pedido');
+}
+
 void main() {
   setUpAll(() async {
     if (!_conServidor) return;
@@ -383,6 +392,36 @@ void main() {
       await ana.salas.rendirse(sala.codigo);
       await ana.amigos.quitar(beto.usuario);
       expect((await beto.amigos.lista()).amigos, isEmpty);
+    },
+    skip: _conServidor ? false : _sinServidor,
+  );
+
+  test(
+    'La clasificación nueva: la tabla por páginas, mi puesto, las temporadas y buscar (sin cerrar ninguna temporada)',
+    () async {
+      // Nunca se cierra una temporada contra este servidor: es el que se usa de verdad.
+      final yo = await ana.clasificacion.yo();
+      expect(yo.usuario, ana.usuario);
+      expect(yo.temporada, isNotNull);
+      expect(yo.puesto, isNull, reason: 'una cuenta de prueba sin las 5 partidas de clasificación no tiene puesto');
+
+      final tabla = await ana.clasificacion.tabla(desde: 0, cuantos: 5, conClasificandose: true);
+      expect(tabla.jugadores.length, lessThanOrEqualTo(5));
+      expect(tabla.total, greaterThanOrEqualTo(tabla.jugadores.length));
+      expect(tabla.ligas, isNotEmpty, reason: 'el servidor dice cuántos hay en cada liga');
+      expect(tabla.yo, isNotNull);
+      expect(tabla.temporada?.numero, yo.temporada?.numero);
+
+      final buscada = await ana.clasificacion.tabla(cuantos: 20, buscar: ana.usuario.substring(0, 6));
+      expect(buscada.jugadores.length + buscada.clasificandose.length, lessThanOrEqualTo(40));
+
+      final temporadas = await ana.clasificacion.temporadas();
+      expect(temporadas.actual?.numero, yo.temporada?.numero);
+      final perfil = await ana.clasificacion.perfil(ana.usuario);
+      final pagina = await ana.clasificacion.partidasDe(ana.usuario, desde: 0, cuantos: 5);
+      expect(pagina.total, greaterThanOrEqualTo(perfil.partidasRecientes.length > 5 ? 5 : perfil.partidasRecientes.length));
+      final error = await errorDeClasificacion(ana.clasificacion.tablaDeTemporada(yo.temporada!.numero));
+      expect(error.codigo, 'temporada_en_curso');
     },
     skip: _conServidor ? false : _sinServidor,
   );
