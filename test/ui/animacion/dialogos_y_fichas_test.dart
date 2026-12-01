@@ -110,6 +110,42 @@ void main() {
       expect(color(3), color(3));
       expect(color(2), color(1), reason: 'ya no está elegida');
     });
+
+    testWidgets('el lector de pantalla dice cuál está elegida, como el SegmentedButton de antes', (tester) async {
+      final semantica = tester.ensureSemantics();
+      var elegida = 2;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: StatefulBuilder(
+            builder: (context, setState) => Scaffold(
+              body: FichasDeOpcion<int>(
+                clave: 'cuantos',
+                valores: const [1, 2, 3],
+                elegida: elegida,
+                etiqueta: (n) => '$n',
+                alElegir: (n) => setState(() => elegida = n),
+              ),
+            ),
+          ),
+        ),
+      );
+      void elegidaParaElLector(int n, bool si) => expect(
+        tester.getSemantics(find.byKey(ValueKey('cuantos-$n'))),
+        isSemantics(isSelected: si, isInMutuallyExclusiveGroup: true, isButton: true),
+        reason: 'la ficha $n',
+      );
+
+      elegidaParaElLector(1, false);
+      elegidaParaElLector(2, true);
+      elegidaParaElLector(3, false);
+
+      await tester.tap(find.byKey(const ValueKey('cuantos-1')));
+      await tester.pumpAndSettle();
+
+      elegidaParaElLector(1, true);
+      elegidaParaElLector(2, false);
+      semantica.dispose();
+    });
   });
 
   group('"Partida encontrada" y el lobby', () {

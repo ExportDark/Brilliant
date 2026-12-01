@@ -20,6 +20,12 @@ Pedido: "revisa los cambios". Lo que se encontró y se arregló:
 - **App: una página que no llegó** (sin red al pasar de página) quedaba en "…" para siempre; ahora la primera fila
   que falta dice "No se pudo cargar" con "Intentar de nuevo" (la tabla, la tabla final, cada liga y las partidas
   del perfil). Deslizar más allá de la última página ya no hace parpadear la lista.
+- **App: la escena de LP** pide "mi rango" (`yo()`) para el "x de 5" en vez del perfil entero, y si eso falla la
+  escena sale igual (antes desaparecía la tarjeta). La espera al iris se mide con el reloj de los cuadros, no con
+  un cronómetro de verdad (en una máquina lenta las pruebas podían fallar al azar).
+- **App: el resumen de fin de temporada** ya no puede salir encima de una sala: si llega con una sala abierta, se
+  muestra al volver al inicio. **Las fichas de opción** (Contra bots) le dicen al lector de pantalla cuál está
+  elegida, como el `SegmentedButton` de antes.
 
 ## 2026-11-30 — Rankings terminados, pantallas sin desplazar y más animaciones
 

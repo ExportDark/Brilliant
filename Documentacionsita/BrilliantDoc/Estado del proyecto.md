@@ -190,7 +190,7 @@ Ver también: [[Cómo trabajar en el proyecto]] · [[Arquitectura general]] · [
 
 **Ya se puede jugar sin conexión y en línea**, en la PC (web) y en un teléfono Android.
 Sin conexión: contra bots y (en Android) en esta WiFi. En línea, de 2 a 6 jugadores con
-puntos por zona. 1383 tests de la app y 1345 del servidor, todos pasando, más 23 que
+puntos por zona. 1387 tests de la app y 1345 del servidor, todos pasando, más 23 que
 juegan contra el servidor de verdad.
 
 ## Qué falta

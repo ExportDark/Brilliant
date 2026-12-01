@@ -8,6 +8,7 @@ import '../../../cuenta/sesion_bloc.dart';
 import '../../../cuenta/sesion_event.dart';
 import '../../../amigos/avisos_cubit.dart';
 import '../../../clasificacion/cliente_clasificacion.dart';
+import '../../../clasificacion/modelos.dart';
 import '../../../amigos/cliente_amigos.dart';
 import '../../../multijugador/cliente_cola.dart';
 import '../../../multijugador/cliente_salas.dart';
@@ -86,6 +87,10 @@ class PantallaMultijugador extends StatelessWidget {
   /// El código de una sala a la que unirse al empezar (una invitación de un amigo).
   final String? codigoParaUnirse;
 
+  /// Se pone en `true` mientras se ve una sala (no el inicio): quien está arriba espera a volver para
+  /// mostrar algo que no debe tapar una partida (el resumen de fin de temporada). Solo en el inicio.
+  final ValueNotifier<bool>? enSala;
+
   const PantallaMultijugador({
     super.key,
     this.intervalo = const Duration(seconds: 1),
@@ -98,6 +103,7 @@ class PantallaMultijugador extends StatelessWidget {
     this.codigoDeCola,
     this.pestana,
     this.codigoParaUnirse,
+    this.enSala,
   });
 
   @override
@@ -120,7 +126,14 @@ class PantallaMultijugador extends StatelessWidget {
           if (codigoParaUnirse case final paraUnirse?) bloc.add(UnirseConCodigo(paraUnirse));
           return bloc;
         },
-        child: const _Cuerpo(),
+        child: switch (enSala) {
+          null => const _Cuerpo(),
+          final aviso => BlocListener<SalaBloc, SalaState>(
+            listenWhen: (antes, ahora) => _Cuerpo._enUnaSala(antes) != _Cuerpo._enUnaSala(ahora),
+            listener: (_, estado) => aviso.value = _Cuerpo._enUnaSala(estado),
+            child: const _Cuerpo(),
+          ),
+        },
       ),
     );
   }
@@ -154,31 +167,58 @@ class _PantallaInicioEnLineaState extends State<PantallaInicioEnLinea> {
   /// La pestaña que se ve en el inicio: se conserva al entrar a una sala y volver.
   final _pestana = ValueNotifier(PestanaDelInicio.jugar);
 
+  /// Si se está viendo una sala (lo avisa `PantallaMultijugador`): el resumen de fin de temporada no la tapa.
+  final _enSala = ValueNotifier(false);
+
+  /// El resumen de fin de temporada que llegó mientras se estaba en una sala: se muestra al volver al inicio.
+  ResumenDeTemporada? _resumenGuardado;
+
   @override
   void initState() {
     super.initState();
+    _enSala.addListener(_alCambiarLaSala);
     // Al abrir: si cerró una temporada en la que se jugó, el resumen se muestra una vez.
     WidgetsBinding.instance.addPostFrameCallback((_) => _revisarElResumen());
   }
 
-  /// Pide mi clasificación y, si tengo un resumen de fin de temporada pendiente, lo muestra y avisa al
-  /// servidor que ya lo vi (así no vuelve). No molesta si algo falla, ni si hay una partida encontrada por
-  /// aceptar.
+  void _alCambiarLaSala() {
+    // Al volver al inicio, después de armar la pantalla nueva.
+    if (!_enSala.value) WidgetsBinding.instance.addPostFrameCallback((_) => _mostrarElResumen());
+  }
+
+  /// Pide mi clasificación y, si tengo un resumen de fin de temporada pendiente, lo muestra (ahora, o al
+  /// volver al inicio si ya se entró a una sala). No molesta si algo falla.
   Future<void> _revisarElResumen() async {
     if (!mounted) return;
     final cliente = context.read<ClienteClasificacion>();
     try {
       final resumen = (await cliente.yo()).resumenPendiente;
-      if (resumen == null || !mounted || _cola.state.hayPropuesta) return;
-      await mostrarResumenDeTemporada(context, resumen);
-      await cliente.marcarResumenVisto(resumen.temporada);
+      if (resumen == null || !mounted) return;
+      _resumenGuardado = resumen;
+      await _mostrarElResumen();
     } on Object {
       // Es un adorno: si no se pudo, queda para la próxima.
     }
   }
 
+  /// Muestra el resumen guardado si se está en el inicio (sin sala y sin una partida encontrada por aceptar),
+  /// y avisa al servidor que ya lo vi (así no vuelve). Si no se puede ahora, queda guardado.
+  Future<void> _mostrarElResumen() async {
+    final resumen = _resumenGuardado;
+    if (resumen == null || !mounted || _enSala.value || _cola.state.hayPropuesta) return;
+    _resumenGuardado = null;
+    final cliente = context.read<ClienteClasificacion>();
+    try {
+      await mostrarResumenDeTemporada(context, resumen);
+      await cliente.marcarResumenVisto(resumen.temporada);
+    } on Object {
+      // Si no se pudo avisar, vuelve a salir la próxima vez que se abra la app.
+    }
+  }
+
   @override
   void dispose() {
+    _enSala.dispose();
     _pestana.dispose();
     _avisos.close();
     _cola.close();
@@ -247,6 +287,7 @@ class _PantallaInicioEnLineaState extends State<PantallaInicioEnLinea> {
           codigoDeCola: _codigoDeCola,
           codigoParaUnirse: _codigoParaUnirse,
           pestana: _pestana,
+          enSala: _enSala,
           alVolverAlInicio: () {
             if (mounted) {
               setState(() {
@@ -254,6 +295,8 @@ class _PantallaInicioEnLineaState extends State<PantallaInicioEnLinea> {
                 _codigoDeCola = null;
                 _codigoParaUnirse = null;
               });
+              // La sala de antes se va sin avisar que salió (la pantalla nueva empieza en el inicio).
+              _enSala.value = false;
             }
           },
         ),

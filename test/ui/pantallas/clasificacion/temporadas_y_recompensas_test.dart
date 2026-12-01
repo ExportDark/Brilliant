@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:brilliant/amigos/modelos.dart';
 import 'package:brilliant/clasificacion/ligas.dart';
 import 'package:brilliant/clasificacion/modelos.dart';
@@ -31,6 +33,17 @@ TablaDeTemporada _final(int numero, {bool conmigo = true}) => TablaDeTemporada.d
   ],
   'yo': {'puesto': conmigo ? 2 : null, 'fila': conmigo ? {...filaJson(2, 'ana', rangoJson('oro', 3, 40)), 'insignia': 'platino'} : null},
 });
+
+/// Una clasificación cuyo "mi rango" no contesta hasta que se complete [listo] (un servidor lento).
+class _ConYoLento extends ClasificacionFalsa {
+  final listo = Completer<void>();
+
+  @override
+  Future<MiClasificacion> yo() async {
+    await listo.future;
+    return super.yo();
+  }
+}
 
 Future<ClasificacionFalsa> _abrir(WidgetTester tester, ClasificacionFalsa falsa, {AmigosFalsos? amigos}) async {
   await abrirApp(tester, salas: SalasFalsas(), clasificacion: falsa, amigos: amigos, tamano: _tamano, conZonaSegura: true);
@@ -219,6 +232,29 @@ void main() {
       await tocar(tester, find.byKey(const ValueKey('cerrar-resumen-de-temporada')));
 
       expect(find.byKey(const ValueKey('resumen-de-temporada')), findsNothing);
+      expect(falsa.resumenesVistos, [2]);
+    });
+
+    testWidgets('si se entra a una sala antes de que llegue, sale al volver al inicio y no tapa la sala', (
+      tester,
+    ) async {
+      final falsa = _ConYoLento()..miClasificacion = yoConResumen();
+      final salas = SalasFalsas();
+      await abrirApp(tester, salas: salas, clasificacion: falsa, tamano: _tamano, conZonaSegura: true);
+      await crearSala(tester, salas, vistaDePrueba());
+
+      // Llega con la sala abierta: no se muestra encima del lobby (antes sí, y no se cerraba tocando afuera).
+      falsa.listo.complete();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('resumen-de-temporada')), findsNothing);
+      expect(falsa.resumenesVistos, isEmpty);
+
+      salas.alRendirse = null; // el servidor contesta 204
+      await tocar(tester, find.byKey(const ValueKey('boton-salir')));
+      await tocar(tester, find.byKey(const ValueKey('confirmar-cerrar-sala')));
+
+      expect(find.byKey(const ValueKey('resumen-de-temporada')), findsOneWidget, reason: 'al volver al inicio');
+      await tocar(tester, find.byKey(const ValueKey('cerrar-resumen-de-temporada')));
       expect(falsa.resumenesVistos, [2]);
     });
 

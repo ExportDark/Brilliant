@@ -89,6 +89,29 @@ void main() {
       expectQuieto(tester);
     });
 
+    testWidgets('si los datos llegan tarde (el iris ya cerró), la escena empieza enseguida, sin volver a esperar', (
+      tester,
+    ) async {
+      // La partida todavía no está guardada: se vuelve a pedir dos veces, de a 1 s (más que el iris).
+      final falsa = ClasificacionFalsa()
+        ..partidas[_codigo] = _partida(cambio: 18, antes: rangoJson('plata', 3, 27), despues: rangoJson('plata', 3, 45))
+        ..noEncontradasAntes = 2;
+
+      await _hastaElResultado(tester, falsa);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(_texto(tester, 'lp-de-la-escena'), '27 / 100', reason: 'acaban de llegar');
+
+      // El tiempo se mide con el reloj de los cuadros (antes, con uno de verdad: aquí casi no pasaba nada y
+      // la escena esperaba otra vez el iris entero, 1,1 s).
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 700));
+      expect(_texto(tester, 'lp-de-la-escena'), isNot('27 / 100'), reason: 'ya arrancó');
+
+      await tester.pumpAndSettle();
+      expect(_texto(tester, 'lp-de-la-escena'), '45 / 100');
+    });
+
     testWidgets('al subir de división, la barra llega a 100 y el emblema nuevo entra con su ¡ding!', (tester) async {
       final falsa = ClasificacionFalsa()
         ..partidas[_codigo] = _partida(
@@ -179,7 +202,7 @@ void main() {
     testWidgets('en las partidas de clasificación no hay barra, solo cuántas lleva', (tester) async {
       final falsa = ClasificacionFalsa()
         ..partidas[_codigo] = _partida()
-        ..perfiles['ana'] = PerfilDeJugador.desdeJson(perfilJson('ana', rangoEnClasificacionJson(3)));
+        ..miClasificacion = MiClasificacion.desdeJson(yoJson('ana', rangoEnClasificacionJson(3)));
 
       await _hastaElResultado(tester, falsa);
       await tester.pumpAndSettle();

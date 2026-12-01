@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../clasificacion/cliente_clasificacion.dart';
@@ -59,7 +60,10 @@ class _TarjetaClasificatoriaState extends State<TarjetaClasificatoria> with Sing
   int? _puesto;
   var _fallo = false;
   Timer? _reintento;
-  final _montada = Stopwatch()..start();
+
+  /// Cuándo se montó, en el reloj de los cuadros (el mismo con que corre el iris; en las pruebas, el
+  /// de mentira): con un cronómetro de verdad, una máquina lenta podía saltarse la espera.
+  final _montadaEn = SchedulerBinding.instance.currentSystemFrameTimeStamp;
 
   /// El reloj de toda la escena: la espera a que se cierre el iris y después la escena misma. Empieza
   /// terminado: sin datos no hay nada que animar.
@@ -86,9 +90,13 @@ class _TarjetaClasificatoriaState extends State<TarjetaClasificatoria> with Sing
       int? jugadas;
       int? puesto;
       if (partida.cambio == null && partida.rangoDespues == null && !partida.anulada) {
-        // Una de las 5 de clasificación: el perfil dice cuántas lleva (esta fue la última).
-        final perfil = await cliente.perfil(widget.usuario);
-        jugadas = perfil.rango.jugadasDeClasificacion;
+        // Una de las 5 de clasificación: mi rango dice cuántas llevo (esta fue la última). Es un
+        // adorno: si no llega, la escena sale igual, sin el "x de 5".
+        try {
+          jugadas = (await cliente.yo()).rango.jugadasDeClasificacion;
+        } on Object {
+          jugadas = null;
+        }
       } else if (partida.rangoDespues != null) {
         // Dónde quedó en la tabla: un adorno, si no llega no pasa nada.
         try {
@@ -118,12 +126,14 @@ class _TarjetaClasificatoriaState extends State<TarjetaClasificatoria> with Sing
   }
 
   /// Arranca la escena cuando ya pasó el cierre del iris (si los datos llegaron antes, espera lo que falta).
+  /// Lo que pasó se mide con la hora del último cuadro: mientras corre el iris hay un cuadro cada 16 ms, y
+  /// si los datos llegan tarde, el iris ya terminó y no hay nada que esperar.
   void _empezarLaEscena() {
     if (Cartoon.quieto(context)) {
       _escena.value = 1;
       return;
     }
-    final pasado = _montada.elapsed;
+    final pasado = SchedulerBinding.instance.currentSystemFrameTimeStamp - _montadaEn;
     _espera = pasado >= Cartoon.irisCierre ? Duration.zero : Cartoon.irisCierre - pasado;
     _escena.duration = _espera + TarjetaClasificatoria.duracionDeLaEscena;
     _escena.forward(from: 0);

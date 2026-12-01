@@ -115,7 +115,8 @@ La tabla, "mi rango" y el perfil dicen en qué temporada estamos.
   cierre la siguiente. Se ve en la tabla, en el perfil y en la lista de amigos.
 - **El resumen de fin de temporada**: la primera vez que abre la app después del cierre, un diálogo con
   su liga final, su puesto y su insignia. Se muestra **una sola vez**: el servidor anota que ya lo vio
-  (`POST clasificacion/temporadas/<n>/visto/`), así que no vuelve ni reinstalando.
+  (`POST clasificacion/temporadas/<n>/visto/`), así que no vuelve ni reinstalando. Nunca tapa una sala: si
+  llega cuando ya se entró a una, se muestra al volver al inicio.
 - **La tabla final** de cada temporada que ya cerró se puede ver por páginas
   (`GET clasificacion/temporadas/<n>/`), con el puesto final de cada cuenta.
 

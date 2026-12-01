@@ -38,6 +38,15 @@ Future<ClasificacionFalsa> _terminar(WidgetTester tester, ClasificacionFalsa fal
 String _texto(WidgetTester tester, String clave) =>
     tester.widget<Text>(find.byKey(ValueKey(clave))).data!;
 
+/// Una clasificación que contesta la partida pero no "mi rango" (sin conexión justo ahí).
+class _ClasificacionSinYo extends ClasificacionFalsa {
+  @override
+  Future<MiClasificacion> yo() async {
+    llamadas.add('yo');
+    throw ClasificacionFalsa.sinConexion;
+  }
+}
+
 void main() {
   final tarjeta = find.byKey(const ValueKey('tarjeta-clasificatoria'));
 
@@ -72,15 +81,27 @@ void main() {
     expect(_texto(tester, 'detalle-clasificatoria'), 'Bajaste a Plata I.');
   });
 
-  testWidgets('En las partidas de clasificación dice cuántas lleva', (tester) async {
+  testWidgets('En las partidas de clasificación dice cuántas lleva (lo dice mi rango, no el perfil entero)', (
+    tester,
+  ) async {
+    // Sin perfil en la falsa: si la escena lo pidiera, no sabría cuántas lleva.
     final falsa = ClasificacionFalsa()
       ..partidas[_codigo] = _partida()
-      ..perfiles['ana'] = PerfilDeJugador.desdeJson(perfilJson('ana', rangoEnClasificacionJson(3)));
+      ..miClasificacion = MiClasificacion.desdeJson(yoJson('ana', rangoEnClasificacionJson(3)));
 
     await _terminar(tester, falsa);
 
     expect(_texto(tester, 'cambio-de-lp'), 'Clasificación');
     expect(_texto(tester, 'detalle-clasificatoria'), 'Partida de clasificación 3 de 5.');
+  });
+
+  testWidgets('Si no se puede saber cuántas lleva, la tarjeta sale igual (antes desaparecía)', (tester) async {
+    final falsa = _ClasificacionSinYo()..partidas[_codigo] = _partida();
+
+    await _terminar(tester, falsa);
+
+    expect(_texto(tester, 'cambio-de-lp'), 'Clasificación');
+    expect(_texto(tester, 'detalle-clasificatoria'), 'Esta partida cuenta para tu clasificación.');
   });
 
   testWidgets('Con la quinta entra a su primera liga y se le dice cuál', (tester) async {
