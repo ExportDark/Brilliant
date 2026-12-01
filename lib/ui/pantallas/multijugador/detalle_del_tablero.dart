@@ -89,7 +89,7 @@ class DetalleDelTablero extends StatelessWidget {
                           jugador.usuario,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: textos.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                          style: textos.titleLarge,
                         ),
                       ),
                       Text(

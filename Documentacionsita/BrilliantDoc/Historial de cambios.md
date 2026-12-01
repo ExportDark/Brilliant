@@ -7,6 +7,28 @@ Ver también: [[Estado del proyecto]] · [[Pruebas]]
 
 ---
 
+## 2026-11-30 — Rankings terminados, pantallas sin desplazar y más animaciones
+
+Pedido: "terminar el tema de rankings", "minimalista y cómodo", "que no tengas que bajar para ver más".
+
+- **Servidor (5 commits)**: el cambio de LP que se muestra es el que se aplicó (colchón y suelo de Bronce V;
+  `efef728`→`73391ff`); la tabla por páginas con mi puesto, cuántos hay por liga y buscar; el detalle de cada
+  partida y el historial por páginas; temporadas con fecha de fin que se cierran solas (una sola petición cierra,
+  `fin_de_temporada`); y las insignias, el marco, el resumen de fin de temporada y las tablas finales. Ver
+  [[Clasificación y ELO]].
+- **App: una sola hoja que no se desplaza** (`HojaDePantalla` y `ListaPorPaginas`) en las 5 pestañas del inicio, el
+  perfil, el lobby, la preparación, la partida y el resultado; las listas largas van en páginas que caben, con tu
+  fila fija. "Rendirme" pasó a la barra de arriba. Ver [[Pantallas sin desplazar]].
+- **App: rankings completos**: tu puesto aunque estés lejos, "x de 5", la tabla y las ligas con los conteos del
+  servidor, buscar jugador, la escalera de ligas, el detalle de cada partida, la tabla final de cada temporada, el
+  marco del emblema, las insignias y el resumen de fin de temporada.
+- **App: animaciones y pulido**: la escena de LP del resultado (sube, baja, colchón), el anillo de "Partida
+  encontrada" a 12 cuadros, los diálogos con rebote de goma y un solo estilo, fichas de opción, jugadores que
+  entran al lobby con rebote. Sin negrita falsa sobre ArchivoBlack ni colores fuera de la paleta. Ver
+  [[Animaciones del menú]].
+- **Pendiente**: pasar a la hoja las pantallas que ya cabían (Mi cuenta, Entrar, Crear cuenta, el inicio sin
+  conexión, En esta WiFi, Contra bots); y con el teclado abierto siguen deslizándose.
+
 ## 2026-11-26 — La barra de abajo y Amigos
 
 - **Servidor: amigos** (`ef9da48`): solicitudes por nombre (con tope por hora), el estado de cada amigo

@@ -49,10 +49,7 @@ class PantallaInicioSinConexion extends StatelessWidget {
                     child: Text(
                       '¿Cómo quieres jugar?',
                       textAlign: TextAlign.center,
-                      style: textos.headlineSmall?.copyWith(
-                        color: Paleta.tinta,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: textos.headlineSmall?.copyWith(color: Paleta.tinta),
                     ),
                   ),
                   const SizedBox(height: 16),

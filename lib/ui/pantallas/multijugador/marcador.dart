@@ -200,10 +200,7 @@ class FilaDePuntos extends StatelessWidget {
                     children: [
                       TextSpan(
                         text: '$puntos',
-                        style: textos.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: tinta,
-                        ),
+                        style: textos.titleLarge?.copyWith(color: tinta),
                       ),
                       TextSpan(
                         text: ' pts',

@@ -192,7 +192,7 @@ class _DadoWidgetState extends State<DadoWidget> with TickerProviderStateMixin {
                         boxShadow: sombraDura(altoAhora),
                       ),
                       child: Material(
-                        color: anclado ? Paleta.ficha : const Color(0xFFFFFCF4),
+                        color: anclado ? Paleta.ficha : Paleta.cartonClaro,
                         shape: forma,
                         child: InkWell(
                           customBorder: forma,

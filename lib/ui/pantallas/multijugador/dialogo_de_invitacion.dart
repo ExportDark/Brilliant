@@ -39,9 +39,7 @@ Future<bool> mostrarDialogoDeInvitacion(
                   '${invitacion.de} te invita a su sala',
                   key: const ValueKey('texto-de-invitacion'),
                   textAlign: TextAlign.center,
-                  style: textos.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: textos.titleLarge,
                 ),
                 const SizedBox(height: 4),
                 Text(

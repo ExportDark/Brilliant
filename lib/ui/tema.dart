@@ -48,6 +48,15 @@ abstract final class Paleta {
 
   /// El punto de "Servidor disponible", y lo que ya está listo.
   static const disponible = Color(0xFF2F8F5B);
+
+  /// El punto de un amigo que está jugando.
+  static const jugando = Color(0xFF3F7FD1);
+
+  /// El punto de un amigo que está buscando partida o en una sala, y los avisos que esperan.
+  static const enEspera = Color(0xFFB98700);
+
+  /// El hilo azul de Retador (en su escudo y en su marco), para no confundirlo con Oro.
+  static const hiloDeRetador = Color(0xFF2D6CDF);
 }
 
 /// El borde de tinta de las piezas.
@@ -235,7 +244,7 @@ ThemeData temaBrilliant() {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: const Color(0xFFFFFBF2),
+      fillColor: Paleta.cartonClaro,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       enabledBorder: _bordeDeCampo(Paleta.tinta, 2),
       focusedBorder: _bordeDeCampo(Paleta.tinta, 3),

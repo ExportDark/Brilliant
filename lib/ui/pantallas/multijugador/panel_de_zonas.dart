@@ -40,7 +40,7 @@ class _FilaDeZona extends StatelessWidget {
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
     final color = colorDeZona(zona.color);
-    final colorFuerte = color == null ? Colors.grey : coloresDeZona[color]!;
+    final colorFuerte = color == null ? Paleta.tintaSuave : coloresDeZona[color]!;
 
     return Opacity(
       key: ValueKey('zona-${zona.id}'),

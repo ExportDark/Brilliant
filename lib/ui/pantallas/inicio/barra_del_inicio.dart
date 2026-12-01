@@ -261,7 +261,7 @@ class _GloboDeAvisosState extends State<_GloboDeAvisos> with SingleTickerProvide
         ),
         child: Text(
           widget.cuantos > 9 ? '9+' : '${widget.cuantos}',
-          style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800, height: 1),
+          style: const TextStyle(color: Paleta.cartonClaro, fontSize: 10, fontWeight: FontWeight.w800, height: 1),
         ),
       ),
     );

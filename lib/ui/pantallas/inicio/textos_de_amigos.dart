@@ -19,7 +19,7 @@ String? textoDelErrorDeAmigos(Object error) => switch (error) {
 /// El color del puntito de cada estado.
 Color colorDelEstado(EstadoDeAmigo estado) => switch (estado) {
   EstadoDeAmigo.enLinea => Paleta.disponible,
-  EstadoDeAmigo.jugando => const Color(0xFF3F7FD1),
-  EstadoDeAmigo.buscando || EstadoDeAmigo.enSala => const Color(0xFFB98700),
+  EstadoDeAmigo.jugando => Paleta.jugando,
+  EstadoDeAmigo.buscando || EstadoDeAmigo.enSala => Paleta.enEspera,
   EstadoDeAmigo.desconectado => Paleta.tintaSuave,
 };

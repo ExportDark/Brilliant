@@ -86,7 +86,7 @@ class _Contenido extends StatelessWidget {
         Text(
           '¡Partida encontrada!',
           textAlign: TextAlign.center,
-          style: textos.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+          style: textos.headlineSmall,
         ),
         const SizedBox(height: 4),
         Text(

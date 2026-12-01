@@ -18,7 +18,7 @@ class VistaSinSala extends StatelessWidget {
         Text(
           'Jugar con otros',
           textAlign: TextAlign.center,
-          style: textos.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+          style: textos.headlineSmall,
         ),
         const SizedBox(height: 6),
         Text(

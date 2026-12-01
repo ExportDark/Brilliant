@@ -109,7 +109,7 @@ class _PintorDelMarco extends CustomPainter {
       canvas.drawOval(
         Rect.fromCircle(center: centro, radius: radio - grosor / 2),
         Paint()
-          ..color = const Color(0xFF2D6CDF)
+          ..color = Paleta.hiloDeRetador
           ..style = PaintingStyle.stroke
           ..strokeWidth = grosor * 0.25,
       );
@@ -163,7 +163,7 @@ class _PintorDelEscudo extends CustomPainter {
       canvas.drawPath(
         escudo,
         Paint()
-          ..color = const Color(0xFF2D6CDF)
+          ..color = Paleta.hiloDeRetador
           ..style = PaintingStyle.stroke
           ..strokeWidth = grosor * 0.6
           ..maskFilter = null,

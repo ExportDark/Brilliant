@@ -80,9 +80,7 @@ class HojaDeReglas extends StatelessWidget {
                 children: [
                   Text(
                     'Reglas del ${mapa.nombre}',
-                    style: textos.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: textos.titleLarge,
                   ),
                   const SizedBox(height: 12),
                   Text(

@@ -1,9 +1,9 @@
 # Pruebas
 
 Cómo está probado el proyecto: qué cubre cada carpeta de `test/`, cómo están organizadas
-las pruebas y qué se aprendió de ellas. 1243 tests, todos pasando, más 22 que hablan con el
-servidor de verdad y solo corren si se piden (2026-11-21). El servidor tiene los suyos
-(1276, ver abajo).
+las pruebas y qué se aprendió de ellas. 1378 tests, todos pasando, más 22 que hablan con el
+servidor de verdad y solo corren si se piden (2026-11-30). El servidor tiene los suyos
+(1342, ver abajo).
 
 Ver también: [[Cómo trabajar en el proyecto]] · [[Estado del proyecto]] · [[Historial de cambios]]
 

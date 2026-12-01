@@ -46,7 +46,7 @@ class HojaDeRangos extends StatelessWidget {
             children: [
               Text(
                 '¿Cómo funcionan los rangos?',
-                style: textos.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                style: textos.titleLarge,
               ),
               const SizedBox(height: 12),
               bloque(
